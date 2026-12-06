@@ -3,7 +3,7 @@
    Data comes from window.SYMS = {secs:{sectionId:[[tex,meaning],...]}, all:[...]} (built by build_syms.py). */
 (function () {
   var S = window.SYMS; if (!S || !S.secs) return;
-  var KEY = 'fina-sym-open', mode = 'sec';
+  var KEY = 'pack-sym-open', mode = 'sec';
   var open; try { open = localStorage.getItem(KEY); } catch (e) {}
   open = open === null || open === undefined ? window.innerWidth >= 1000 : open === '1';
 
