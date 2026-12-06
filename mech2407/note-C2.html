@@ -172,6 +172,8 @@ details.idea[open]>summary::after{content:""}
 button.whyb{font:inherit;font-size:.78em;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:99px;padding:0 9px;margin-left:6px;cursor:pointer;vertical-align:1px;line-height:1.6}
 button.whyb[aria-expanded="true"]{background:transparent;border-color:var(--line)}
 .js .why.shut{display:none}
+.checkpoint{margin:22px 0 10px;padding:4px 0 2px 14px;border-left:3px solid var(--accent)}
+.checkpoint h3{margin-top:6px}
 </style>
 <script>
 window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{
@@ -188,15 +190,17 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
   <p class="h">Chapter 2</p>
   <ol>
     <li><a href="#s0">0 · Where this chapter sits</a></li>
-    <li><a href="#s1">1 · Double integrals</a></li>
-    <li><a href="#s2">2 · Change of variables, polar</a></li>
-    <li><a href="#s3">3 · Triple integrals</a></li>
-    <li><a href="#s4">4 · Cylindrical, spherical</a></li>
+    <li><a href="#s1">1 · Double integral as a sum</a></li>
+    <li><a href="#s2">2 · Evaluating by slicing</a></li>
+    <li><a href="#s3">3 · Change of variables, Jacobian</a></li>
+    <li><a href="#s4">4 · Polar coordinates</a></li>
+    <li><a href="#s5">5 · Triple integrals</a></li>
+    <li><a href="#s6">6 · Change of variables in 3D</a></li>
+    <li><a href="#s7">7 · Cylindrical coordinates</a></li>
+    <li><a href="#s8">8 · Spherical coordinates</a></li>
     <li><a href="#summary">Summary</a></li>
     <li><a href="#mistakes">Common mistakes</a></li>
     <li><a href="#find-mistake">Find the mistake</a></li>
-    <li><a href="#group-work">Practice problems</a></li>
-    <li><a href="#checks">Concept checks</a></li>
     <li><a href="#taster">Exam taster</a></li>
   </ol>
 </nav>
@@ -211,16 +215,20 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <h2><span class="n">0</span>Where this chapter sits</h2>
 <p>This chapter adds things up over a flat plate or through a solid, not just along a line. Picture finding the mass of a metal plate that is thicker in some places than others.</p>
 <div class="box onepage"><span class="tag">Chapter on one page</span><ol>
-<li><a href="#s1">§1</a> <b>A double integral adds up thin slices of a solid.</b> You work it out as two ordinary integrals, one after the other.</li>
-<li><a href="#s2">§2</a> <b>Changing variables turns an awkward region into a simple one.</b> The Jacobian is the stretch factor; polar coordinates are the main case.</li>
-<li><a href="#s3">§3</a> <b>A triple integral adds up tiny boxes filling a solid</b>: volume, mass, charge.</li>
-<li><a href="#s4">§4</a> <b>Cylindrical and spherical coordinates suit round solids</b> such as pipes and balls.</li>
+<li><a href="#s1">§1</a> <b>A double integral adds up (height × tile area) over a region</b>: for a positive height, the volume of a solid.</li>
+<li><a href="#s2">§2</a> <b>You work it out as two ordinary integrals, one after the other</b>, by slicing; on a curved region the inner limits are curves read off a sketch.</li>
+<li><a href="#s3">§3</a> <b>Changing variables turns an awkward region into a simple one.</b> The Jacobian is the stretch factor.</li>
+<li><a href="#s4">§4</a> <b>Polar coordinates are the main case</b>: \(dx\,dy=r\,dr\,d\theta\).</li>
+<li><a href="#s5">§5</a> <b>A triple integral adds up tiny boxes filling a solid</b>: volume, mass, charge.</li>
+<li><a href="#s6">§6</a> <b>In three dimensions the Jacobian is a 3×3 determinant</b>: the volume stretch factor.</li>
+<li><a href="#s7">§7</a> <b>Cylindrical coordinates suit solids round about an axis</b>, such as pipes: factor \(r\).</li>
+<li><a href="#s8">§8</a> <b>Spherical coordinates suit balls and cones</b>: factor \(\rho^2\sin\phi\).</li>
 </ol></div>
-<p><b>You need:</b> single-variable integration, 2×2 and 3×3 determinants, and partial derivatives from <a href="note-C1.html#s2">Chapter 1</a>. <b>In the exam:</b> change of variables with a Jacobian came up in 8 December sittings (usually Q1(b) or Q2(a), 10–15 marks): find the Jacobian, sketch the new region, evaluate. The formula sheet gives <b>nothing</b> from this chapter. See the <a href="guide-C2.html">C2 exam guide</a>.</p>
+<p><b>You need:</b> single-variable integration, 2×2 and 3×3 determinants, and partial derivatives from <a href="note-C1.html#s4">Chapter 1</a>. <b>In the exam:</b> change of variables with a Jacobian came up in 8 December sittings (usually Q1(b) or Q2(a), 10–15 marks): find the Jacobian, sketch the new region, evaluate. The formula sheet gives <b>nothing</b> from this chapter. See the <a href="guide-C2.html">C2 exam guide</a>.</p>
 </section>
 
 <section id="s1">
-<h2><span class="n">1</span>Double integrals <span class="mins">~22 min</span></h2>
+<h2><span class="n">1</span>Double integrals as Riemann sums <span class="mins">~10 min</span></h2>
 <h3>Starting point: the definite integral as a Riemann sum</h3>
 <details class="idea"><summary>What is this? (the integral as a sum)</summary><div><p>Before going to two variables, recall what an ordinary integral really does. To find the area under a curve, cut it into thin vertical strips, pretend each strip is a rectangle (its height read off the curve at one point), and add up the rectangles. The thinner the strips, the less the curve can change across one strip, so the error shrinks to nothing. Everything in this chapter is this same idea: <b>chop into tiny pieces, measure each piece roughly, add, and let the pieces shrink</b>.</p></div></details>
 <p>For a function \(f(x)\) of one variable, chop the interval \([a,b]\) into \(n\) pieces at points</p>
@@ -286,7 +294,18 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 \[\iint_S dS=\text{area of the region }S.\]
 <p class="word"><b>In words:</b> a solid of height 1 standing on \(S\) has volume = area of \(S\) × 1, so integrating 1 gives the area. This is how exam questions ask you to "find the area of the region using double integration".<span class="why">In the snow picture: if the snow is 1 unit deep everywhere, the amount of snow is just the size of the field, because each tile contributes 1 × its own area.</span></p>
 </div>
+<div class="checkpoint" id="chk-s1"><h3>Check yourself</h3>
+<p class="muted small">Every concept section ends with at least one problem like these. Answers checked in sympy.</p>
+<div class="q"><p class="qh">1. Can \(\iint_Rf\,dA\) be negative? What does it mean then?</p>
+<details><summary>Answer</summary><div><p>Yes, if \(f\lt0\) on (most of) \(R\). It is then a signed volume: volume above the floor counts positive, volume below counts negative.</p></div></details></div>
+<div class="q"><p class="qh">2. Without integrating, find \(\displaystyle\iint_{x^2+y^2\le1}xy^2\,dA\).</p>
+<details><summary>Answer</summary><div><p>0. The disc is symmetric under \(x\to-x\) and \(xy^2\) changes sign, so the contributions from left and right halves cancel.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> explain a double integral as adding (height × tile area) over a region; use it with \(f=1\) to find an area.</p>
+</section>
 
+<section id="s2">
+<h2><span class="n">2</span>Evaluating double integrals by slicing <span class="mins">~17 min</span></h2>
 <h3>Rectangular regions: slicing into slabs (Fubini's theorem)</h3>
 <details class="idea"><summary>What is this? (slicing, Fubini's theorem)</summary><div><p>Adding millions of tiny columns one by one is hopeless by hand. Instead, cut the solid like a loaf of bread into thin slices. Each slice is flat, so its face area is an ordinary one-variable integral (the area under one curve). Slice volume = face area × thickness, and adding the slices is a second ordinary integral. You may slice the loaf front-to-back or left-to-right: it is the same loaf, so you get the same total. That is <b>Fubini's theorem</b>.</p></div></details>
 <p>Let \(S\) be the rectangle \(a\le x\le b,\ c\le y\le d\). The region can be cut into thin strips in two ways:</p>
@@ -414,10 +433,19 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
   <div class="readout" id="sl-out"></div>
   <p class="cap">The readout gives the strip's limits. In the second region, move a vertical strip past \(x=1\) (dashed line) and watch its top boundary change from \(y=\sqrt x\) to \(y=2-x\): that is why the \(dy\,dx\) order needs two integrals.</p>
 </div>
-<p class="cannow"><b>You can now:</b> explain a double integral as adding (height × tile area) over a region; set up and evaluate it as two ordinary integrals by slicing, with the limits read off a sketch; reverse the order of integration, splitting the region when the slice ends change.</p>
+<div class="checkpoint" id="chk-s2"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. (§2) Evaluate \(\displaystyle\int_{y=0}^{1}\int_{x=y}^{1}e^{x^2}\,dx\,dy\) by reversing the order of integration.</p>
+<canvas class="plot" id="f-pp1" style="aspect-ratio:16/9;max-width:420px" aria-label="Triangle below y = x"></canvas>
+<details><summary>Hint</summary><div><p>The region (shaded) is the triangle \(0\le y\le x\le1\), with corners \((0,0),(1,0),(1,1)\). With vertical strips, \(y\) runs from 0 to \(x\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(\displaystyle \int_0^1\!\int_0^xe^{x^2}dy\,dx\) \(\displaystyle =\int_0^1xe^{x^2}dx\) \(\displaystyle =\frac{e-1}{2}\) \(\displaystyle \approx0.859\).</p></div></details></div>
+<div class="q"><p class="qh">2. Why does \(\int_0^1\!\int_y^1e^{x^2}dx\,dy\) have to be done in the other order?</p>
+<details><summary>Answer</summary><div><p>\(e^{x^2}\) has no elementary antiderivative in \(x\). In the other order the inner integral is in \(y\) (trivial), and it produces a factor \(x\) that makes \(\int xe^{x^2}dx\) easy.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> set up and evaluate a double integral as two ordinary integrals by slicing, with the limits read off a sketch; reverse the order of integration, splitting the region when the slice ends change.</p>
 </section>
-<section id="s2">
-<h2><span class="n">2</span>Change of variables in double integrals <span class="mins">~17 min</span></h2>
+
+<section id="s3">
+<h2><span class="n">3</span>Change of variables in double integrals: the Jacobian <span class="mins">~12 min</span></h2>
 <details class="idea"><summary>What is this? (change of variables)</summary><div><p>Some fields are awkward to tile with ordinary squares: a slanted parallelogram, a round pond. The fix is to draw a <b>new grid</b> that fits the shape: lines parallel to the parallelogram's sides, or circles and rays for a disc. Think of a square grid printed on a rubber sheet, then stretched and laid over the field so that its lines follow the edges. On the rubber sheet the region is a plain rectangle with easy limits. The price: stretching changes the size of each tile, so every tile must be multiplied by how much it was stretched. That stretch factor is the <b>Jacobian</b>.</p></div></details>
 <p>In first-year calculus, a substitution \(x=g(u)\) turns \(\int f(x)\,dx\) into \(\int f(g(u))\,g'(u)\,du\): the factor \(g'(u)\) says how much a small step \(du\) is stretched into a step \(dx\). Double integrals have the same idea. A clever choice of new variables can turn an awkward region (a slanted parallelogram, a disc) into a rectangle, or an awkward integrand into a simple one; the Jacobian plays the part of \(g'(u)\), stretching areas instead of lengths.</p>
 <p>Start from the double integral</p>
@@ -506,9 +534,19 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 </ol>
 </div></details>
 </div>
+<div class="checkpoint" id="chk-s3"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. (§3) Let \(R\) be the rectangle bounded by \(x+y=0\), \(x+y=2\), \(x-y=0\), \(x-y=1\). Using \(u=x+y,\ v=x-y\), evaluate \(\displaystyle\iint_R(x+y)^2\,dx\,dy\).</p>
+<canvas class="plot" id="f-pp2" style="aspect-ratio:16/9;max-width:420px" aria-label="Tilted rectangle between four lines"></canvas>
+<details><summary>Hint</summary><div><p>\(R^*\) is \(0\le u\le2,\ 0\le v\le1\). \(x=\frac{u+v}2,\ y=\frac{u-v}2\) gives \(J=-\frac12\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(\displaystyle\int_0^2\!\int_0^1u^2\cdot\frac12\,dv\,du=\frac12\cdot\frac83=\frac43\).</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> explain the Jacobian as the stretch factor of tiny tiles and compute it (directly or by the reciprocal rule); change variables to turn a slanted region into a rectangle.</p>
+</section>
 
-<h3>Polar coordinates</h3>
+<section id="s4">
+<h2><span class="n">4</span>Polar coordinates <span class="mins">~10 min</span></h2>
 <details class="idea"><summary>What is this? (polar coordinates)</summary><div><p>For round fields, use a dartboard grid: circles around the centre and rays out from it. A point is then given by its distance \(r\) from the centre and its angle \(\theta\). The dartboard's tiles are not all the same size: between the same two rays, a tile far out is wider than one near the bullseye, because the arc between two rays grows with distance. A tile at distance \(r\) is \(r\) times as wide along the arc, so its area carries an extra factor \(r\): that is the polar Jacobian.</p></div></details>
+<p>The most important change of variables in a double integral (§3) is to polar coordinates.</p>
 <div class="box eg"><span class="tag">Example 2.2.1</span>
 <p><b>Find the moment of inertia of a hollow circular cylinder of inner radius \(a\), outer radius \(b\), height \(h\) and constant density \(\rho\) about the axis of the cylinder.</b></p>
 <p>The <b>moment of inertia</b> about an axis measures how hard it is to spin a body about that axis: each bit of mass \(\Delta m\) at distance \(d\) from the axis contributes \(d^2\,\Delta m\), so mass far from the axis counts more. The cross-section of the cylinder (cut perpendicular to its axis) is an annulus, a ring between the circles of radius \(a\) and \(b\) centred on the axis (figure below).<span class="why">A ring is awkward in \(x,y\) (it is not simple in either direction) but on a dartboard grid it is just "\(r\) from \(a\) to \(b\), any angle": a rectangle with constant limits.</span></p>
@@ -588,10 +626,19 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
   <div class="readout" id="oc-out"></div>
   <p class="cap">The disc \((x-1)^2+y^2\le1\) (here \(a=1\)). Every ray from the origin at angle \(\theta\) between \(-\pi/2\) and \(\pi/2\) enters the disc at \(r=0\) and leaves at \(r=2\cos\theta\) (red segment).</p>
 </div>
-<p class="cannow"><b>You can now:</b> explain the Jacobian as the stretch factor of tiny tiles and compute it (directly or by the reciprocal rule); change variables to turn a slanted region into a rectangle; set up and evaluate integrals in polar coordinates with \(dx\,dy=r\,dr\,d\theta\).</p>
+<div class="checkpoint" id="chk-s4"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. (§4) Evaluate \(\displaystyle\iint_Dx\,dA\) where \(D\) is the right half of the disc \(x^2+y^2\le4\) (\(x\ge0\)).</p>
+<canvas class="plot" id="f-pp3" style="aspect-ratio:16/9;max-width:420px" aria-label="Right half of a disc of radius 2"></canvas>
+<details><summary>Hint</summary><div><p>\(0\le r\le2,\ -\frac\pi2\le\theta\le\frac\pi2\); \(x\,dA=r\cos\theta\cdot r\,dr\,d\theta\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(\displaystyle\int_{-\pi/2}^{\pi/2}\cos\theta\,d\theta\int_0^2r^2dr=2\cdot\frac83=\frac{16}3\).</p></div></details></div>
+<div class="q"><p class="qh">2. A student computes the area of the unit disc as \(\int_0^{2\pi}\!\int_0^1dr\,d\theta\). What do they get, and what went wrong?</p>
+<details><summary>Answer</summary><div><p>\(2\pi\), but the area is \(\pi\). They forgot the Jacobian \(r\): \(\int_0^{2\pi}\!\int_0^1r\,dr\,d\theta=\pi\).</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> set up and evaluate integrals in polar coordinates with \(dx\,dy=r\,dr\,d\theta\).</p>
 </section>
-<section id="s3">
-<h2><span class="n">3</span>Triple integrals <span class="mins">~13 min</span></h2>
+
+<section id="s5">
+<h2><span class="n">5</span>Triple integrals <span class="mins">~15 min</span></h2>
 <details class="idea"><summary>What is this?</summary><div><p>A double integral added up tiny floor tiles. A triple integral adds up tiny <b>boxes</b> that fill a solid. Picture a fruit loaf with raisins packed more tightly in some places: cut it into tiny cubes, find the raisins in each cube (raisins per cubic centimetre × size of the cube) and add up all the cubes to get the raisins in the whole loaf. A triple integral turns a density ("amount per unit volume") into a total.</p></div></details>
 <p>Suppose that a <b>scalar field</b> \(f(x,y,z)\) (a rule giving one number at every point, such as temperature or density) is defined at all points within a region \(D\) of three-dimensional space. Divide \(D\) into \(n\) small subregions; the \(k\)-th has volume \(\Delta V_k\) and contains a point \((x_k,y_k,z_k)\). Multiply the value of \(f\) there by the little volume, add up, and let the pieces shrink:</p>
 <div class="box def"><span class="tag">Definition (triple integral)</span>
@@ -664,7 +711,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <dt>\(x\) from \(a_1\) to \(a_2\)</dt><dd>the two far ends of the whole shadow: plain numbers, because nothing is left to depend on</dd>
 <dt>\(dz\,dy\,dx\) (inside to outside)</dt><dd>the order of the adding: column, then strip, then whole shadow</dd>
 </dl></div>
-<p>The solid region depicted below is <b>\(z\)-simple</b> (every vertical line meets it in one interval) with its projected region \(y\)-simple (as defined in §1). Notice that in practice, it may be more convenient to project \(D\) onto the \(xz\)- or \(yz\)-planes instead.</p>
+<p>The solid region depicted below is <b>\(z\)-simple</b> (every vertical line meets it in one interval) with its projected region \(y\)-simple (as defined in §2). Notice that in practice, it may be more convenient to project \(D\) onto the \(xz\)- or \(yz\)-planes instead.</p>
 </div>
 <div class="figure">
   <p class="ttl">Example 2.3.3: a \(z\)-simple solid, its column, and its projected region</p>
@@ -715,18 +762,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <li><b>Do:</b> <b>find the corners.</b> For planes, set two of \(x,y,z\) to zero in each equation to find where it meets the axes (\(x+2y+z=1\) meets them at \(x=1\), \(y=\tfrac12\), \(z=1\)). <span class="why">The corners let you sketch the loaf, so you can see its crusts and its shadow.</span></li>
 <li><b>Do:</b> <b>choose the innermost variable</b> whose bottom and top surfaces are easy (usually \(z\)). Write them as \(z=\Psi_1(x,y)\) and \(z=\Psi_2(x,y)\). <span class="why">This picks the direction of the skewer: each column must enter through one surface and leave through one other.</span></li>
 <li><b>Do:</b> <b>find the shadow</b> on the plane of the other two variables: set \(\Psi_1=\Psi_2\) (where the top meets the bottom) to get its boundary. Sketch it. <span class="why">Where the top and bottom crusts meet, the column has shrunk to zero length: that is the edge of the shadow.</span></li>
-<li><b>Do:</b> set the shadow's limits exactly as for a double integral (§1). <span class="why">The columns stand on the shadow, so placing them is a 2D problem you have already solved.</span></li>
+<li><b>Do:</b> set the shadow's limits exactly as for a double integral (§2). <span class="why">The columns stand on the shadow, so placing them is a 2D problem you have already solved.</span></li>
 <li><b>Do:</b> <b>to change the order</b>, project onto a different coordinate plane and repeat. <span class="why">Pushing the skewer in from a different side gives different columns and a different shadow, but the same loaf.</span></li>
 </ol>
 <p><b>Example of a change of order.</b> \(\int_0^1\!\int_0^{1-x}\!\int_0^{2-2z}f\,dy\,dz\,dx\) describes \(0\) \(\le x\) \(\le1,\ 0\) \(\le z\) \(\le1-x,\ 0\) \(\le y\) \(\le2-2z\). The solid is bounded by \(x+z=1\), \(y+2z=2\) and the coordinate planes. With \(z\) innermost: \(z\) runs from 0 to the lower of the two planes, \(\min\!\big(1-x,\ 1-\tfrac y2\big)\), so the \(xy\)-shadow (the rectangle \(0\le x\le1,\ 0\le y\le2\)) must be split along \(y=2x\) where the two planes cross.</p>
 <p>Symmetry shortcut: if the region is symmetric under \(x\to-x\) and the integrand is odd in \(x\) (changes sign), the integral is zero, as in May 2025 Q3 (see the exam taster). In the picture, every box on one side has a partner box on the other side with the opposite amount, so the pairs cancel.</p>
 </div>
+<div class="checkpoint" id="chk-s5"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. (§5) Evaluate \(\displaystyle\iiint_Tx\,dV\) where \(T\) is the tetrahedron bounded by \(x=0\), \(y=0\), \(z=0\) and \(x+y+z=2\).</p>
+<canvas class="plot" id="f-pp4" style="aspect-ratio:16/10;max-width:420px" aria-label="Tetrahedron with corners on the axes at 2"></canvas>
+<details><summary>Hint</summary><div><p>Same shape as Example 2.3.4, twice as big: \(0\) \(\le x\) \(\le2,\ 0\) \(\le y\) \(\le2-x,\ 0\) \(\le z\) \(\le2-x-y\). After the \(z\)- and \(y\)-integrals you get \(\frac12x(2-x)^2\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(\displaystyle\int_0^2\frac{x(2-x)^2}{2}dx=\frac23\).</p></div></details></div>
+</div>
 <p class="cannow"><b>You can now:</b> explain a triple integral as density × little volume added over a solid; set up the limits of a triple integral as column, strip and shadow, and evaluate it one integral at a time; rewrite a triple integral in a different order by projecting onto a different coordinate plane.</p>
 </section>
-<section id="s4">
-<h2><span class="n">4</span>Change of variables in triple integrals: cylindrical and spherical coordinates <span class="mins">~18 min</span></h2>
+
+<section id="s6">
+<h2><span class="n">6</span>Change of variables in triple integrals <span class="mins">~4 min</span></h2>
 <details class="idea"><summary>What is this?</summary><div><p>So far we cut the solid into little rectangular boxes. For a round cake or a ball that is clumsy, because the edges are curved. Instead, cut along a curved grid that fits the shape (rings, wedges and layers for a cake; shells and cones for a ball). Each little piece of the new grid is a curved brick, and its volume is not simply "step × step × step": the <b>Jacobian</b> is the factor that says how much the coordinate grid stretches a tiny box into that brick.</p></div></details>
-<p>Everything in §2 carries over to three dimensions, with a \(3\times3\) Jacobian. If</p>
+<p>Everything in §3 carries over to three dimensions, with a \(3\times3\) Jacobian. If</p>
 \[I=\iiint_D f(x,y,z)\,dx\,dy\,dz,\]
 <p>then the change of variables \(x=x(u,v,w),\ y=y(u,v,w),\ z=z(u,v,w)\) gives</p>
 <div class="box thm"><span class="tag">Change of variables in a triple integral</span>
@@ -747,10 +801,13 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <li><b>Do:</b> write \(x\), \(y\), \(z\) in terms of the new variables and rewrite the integrand. <span class="why">The density must be looked up at the same real point, just under its new name.</span></li>
 <li><b>Do:</b> describe the region by the new variables to get the limits of \(D^*\). <span class="why">This lists which bricks of the new grid make up the solid.</span></li>
 <li><b>Do:</b> replace \(dx\,dy\,dz\) by \(|J|\,du\,dv\,dw\) (\(r\) for cylindrical, \(\rho^2\sin\phi\) for spherical). <span class="why">Each brick's true volume is the tiny box times the stretch factor; leaving it out counts every brick as the same size.</span></li>
-<li><b>Do:</b> integrate one variable at a time, as in §3. <span class="why">The adding itself is unchanged: column, then strip, then the whole solid.</span></li>
+<li><b>Do:</b> integrate one variable at a time, as in §5. <span class="why">The adding itself is unchanged: column, then strip, then the whole solid.</span></li>
 </ol>
+<p class="cannow"><b>You can now:</b> change variables in a triple integral using the \(3\times3\) Jacobian as a volume stretch factor.</p>
+</section>
 
-<h3>Cylindrical polar coordinates</h3>
+<section id="s7">
+<h2><span class="n">7</span>Cylindrical polar coordinates <span class="mins">~9 min</span></h2>
 <details class="idea"><summary>What is this? (cylindrical coordinates)</summary><div><p>Think of a round cake on a turntable with a skewer through its centre (the \(z\)-axis). To say where a raisin is, give how far it is from the skewer, which way it lies (a compass direction around the skewer), and how high it is. That is polar coordinates on the floor plus the ordinary height. Cutting the cake along these coordinates gives rings, wedges and layers, which fit a round cake perfectly.</p></div></details>
 <p>Cylindrical coordinates are polar coordinates in the \(xy\)-plane plus the ordinary height \(z\). A point \(P\) is located by: \(r\), its distance from the \(z\)-axis; \(\theta\), the angle from the positive \(x\)-axis to the vertical plane through \(P\) and the \(z\)-axis (measured anticlockwise seen from above); and \(z\), its height above the \(xy\)-plane. Drop a perpendicular from \(P\) to the point \((x,y,0)\) on the floor: that floor point has polar coordinates \((r,\theta)\).</p>
 <p>The transformation between rectangular coordinates and cylindrical polar coordinates is given by</p>
@@ -782,7 +839,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 </div>
 <p>The Jacobian of the transformation is given by</p>
 \[\begin{aligned}J=\frac{\partial(x,y,z)}{\partial(r,\theta,z)}&=\det\begin{pmatrix}\cos\theta&-r\sin\theta&0\\ \sin\theta&r\cos\theta&0\\0&0&1\end{pmatrix}\\&=r\end{aligned}\]
-<p>(expanding along the last row leaves exactly the \(2\times2\) polar Jacobian of §2). Thus we have</p>
+<p>(expanding along the last row leaves exactly the \(2\times2\) polar Jacobian of §4). Thus we have</p>
 \[dV=dx\,dy\,dz\;\to\;r\,dr\,d\theta\,dz.\]
 <p class="word"><b>In words:</b> a cylindrical volume element = polar area element \(r\,dr\,d\theta\) × height \(dz\): a small curved brick with sides \(dr\), \(r\,d\theta\) and \(dz\).</p>
 <div class="box link"><span class="tag">Reading the formula</span><dl class="map">
@@ -792,7 +849,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <p><b>Setting up a cylindrical integral.</b></p>
 <ol class="steps proc">
 <li><b>Do:</b> replace every \(x^2+y^2\) by \(r^2\) (and \(x\), \(y\) by \(r\cos\theta\), \(r\sin\theta\)). <span class="why">Distance from the skewer is what round shapes care about.</span></li>
-<li><b>Do:</b> \(z\)-limits: bottom surface to top surface, written in \(r\) and \(\theta\). <span class="why">This is the column of §3, from the bottom crust to the top crust.</span></li>
+<li><b>Do:</b> \(z\)-limits: bottom surface to top surface, written in \(r\) and \(\theta\). <span class="why">This is the column of §5, from the bottom crust to the top crust.</span></li>
 <li><b>Do:</b> \(r\) and \(\theta\) limits: describe the shadow on the floor in polar form (a disc is \(0\le r\le a\), \(0\le\theta\le2\pi\)). <span class="why">The columns stand on the shadow, and polar coordinates make a round shadow a rectangle.</span></li>
 <li><b>Do:</b> multiply the integrand by \(r\), then integrate. <span class="why">The outer bricks are bigger than the inner ones, and \(r\) accounts for that.</span></li>
 </ol>
@@ -816,8 +873,19 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
   <div class="readout" id="e41-out"></div>
   <p class="cap">Side wall: the cylinder \(r=\sqrt2\) (purple); top: the bowl \(z=r^2+2\) (coloured by height); floor: the disc \(r\le\sqrt2\). The red column at distance \(r\) from the axis runs from \(z=0\) to \(z=r^2+2\): this is the innermost \(z\)-integral.</p>
 </div>
+<div class="checkpoint" id="chk-s7"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. (§7) Find the volume of the solid inside the cylinder \(x^2+y^2=1\), above \(z=0\) and below \(z=4-x^2-y^2\).</p>
+<canvas class="plot" id="f-pp5" style="aspect-ratio:16/10;max-width:420px" aria-label="Cylinder of radius 1 under a downward paraboloid"></canvas>
+<details><summary>Hint</summary><div><p>Like Example 2.4.1 with top \(z=4-r^2\): \(\int_0^{2\pi}\!\int_0^1(4-r^2)\,r\,dr\,d\theta\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(2\pi\left[2r^2-\frac{r^4}4\right]_0^1=2\pi\cdot\frac74=\frac{7\pi}2\).</p></div></details></div>
+<div class="q"><p class="qh">2. Which coordinates suit the solid cone \(x^2+y^2\le z^2,\ 0\le z\le1\)? Find its volume.</p>
+<details><summary>Answer</summary><div><p>Cylindrical: \(0\le r\le z\), \(0\le\theta\le2\pi\), \(0\le z\le1\). Volume \(=\int_0^1\!\int_0^{2\pi}\!\int_0^zr\,dr\,d\theta\,dz=\int_0^1\pi z^2dz=\frac\pi3\) (spherical with \(\phi\le\frac\pi4\) also works).</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> set up and evaluate integrals in cylindrical coordinates (factor \(r\)), choosing them when they turn the solid into a box; explain where \(r\) comes from in terms of the sides of a small curved brick.</p>
+</section>
 
-<h3>Spherical polar coordinates</h3>
+<section id="s8">
+<h2><span class="n">8</span>Spherical polar coordinates <span class="mins">~11 min</span></h2>
 <details class="idea"><summary>What is this? (spherical coordinates)</summary><div><p>Think of a globe with its centre at the origin. To say where a point is, give how far it is from the centre, how far down it is from the North Pole (an angle), and its longitude (the angle round the axis). Cutting along these coordinates gives onion-like shells, cones and wedges, which fit balls and cones perfectly, just as rings and wedges fit a round cake.</p></div></details>
 <p>Spherical coordinates suit balls, spherical shells and cones with their tip at the origin. A point \(P\) is located by: \(\rho\) (Greek "rho"), its distance from the origin \(O\); \(\phi\) ("phi"), the angle between the positive \(z\)-axis and the line \(OP\) (like latitude, but measured down from the North Pole); and \(\theta\), the same angle as in cylindrical coordinates (like longitude). Dropping a perpendicular from \(P\) to the floor gives the foot at horizontal distance \(r=\rho\sin\phi\) from the origin; the height of \(P\) is \(z=\rho\cos\phi\).</p>
 <p>The transformation between rectangular coordinates and spherical polar coordinates is given by</p>
@@ -927,7 +995,14 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 \[\text{Volume of ellipsoid}=abc\cdot\frac43\pi=\frac43\pi abc.\]
 <p class="word"><b>In words:</b> stretching by \(a\), \(b\), \(c\) in the three directions multiplies every volume by \(abc\). In the picture: every tiny box of the unit ball is stretched into a box \(a\) times longer, \(b\) times wider and \(c\) times taller.</p>
 </div>
-<p class="cannow"><b>You can now:</b> change variables in a triple integral using the \(3\times3\) Jacobian as a volume stretch factor; set up and evaluate integrals in cylindrical coordinates (factor \(r\)) and spherical coordinates (factor \(\rho^2\sin\phi\)), choosing the system that turns the solid into a box; explain where \(r\) and \(\rho^2\sin\phi\) come from in terms of the sides of a small curved brick.</p>
+<div class="checkpoint" id="chk-s8"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. (§8) A ball of radius \(R\) has density \(k\rho\) (proportional to the distance \(\rho\) from its centre). Find its mass.</p>
+<details><summary>Hint</summary><div><p>\(\int_0^{2\pi}\!\int_0^\pi\!\int_0^Rk\rho\cdot\rho^2\sin\phi\,d\rho\,d\phi\,d\theta\); the three integrals separate.</p></div></details>
+<details><summary>Answer</summary><div><p>\(k\cdot\frac{R^4}4\cdot2\cdot2\pi=k\pi R^4\).</p></div></details></div>
+<div class="q"><p class="qh">2. In spherical coordinates, why is there no absolute value on \(\rho^2\sin\phi\)?</p>
+<details><summary>Answer</summary><div><p>Because \(0\le\phi\le\pi\), so \(\sin\phi\ge0\), and \(\rho^2\ge0\). The Jacobian is never negative on the allowed ranges.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> set up and evaluate integrals in spherical coordinates (factor \(\rho^2\sin\phi\)), choosing them when they turn the solid into a box; explain where \(\rho^2\sin\phi\) comes from in terms of the sides of a small curved brick.</p>
 </section>
 
 <section id="summary">
@@ -981,50 +1056,6 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <details><summary>Answer</summary><div><p>The factor needed is \(\left|\frac{\partial(x,y)}{\partial(u,v)}\right|=\frac1{|-2|}=\frac12\). Correct area: \(\frac12\times2\times1=1\). Sanity check: \(R\) is a rectangle (rotated by 45°) with sides \(\sqrt2\) and \(\frac1{\sqrt2}\), area 1.</p></div></details></div>
 </section>
 
-<section id="group-work">
-<h2><span class="n">◆</span>Practice problems</h2>
-<p class="muted small">At least one problem per section. Answers checked in sympy.</p>
-<div class="q"><p class="qh">1. (§1) Evaluate \(\displaystyle\int_{y=0}^{1}\int_{x=y}^{1}e^{x^2}\,dx\,dy\) by reversing the order of integration.</p>
-<canvas class="plot" id="f-pp1" style="aspect-ratio:16/9;max-width:420px" aria-label="Triangle below y = x"></canvas>
-<details><summary>Hint</summary><div><p>The region (shaded) is the triangle \(0\le y\le x\le1\), with corners \((0,0),(1,0),(1,1)\). With vertical strips, \(y\) runs from 0 to \(x\).</p></div></details>
-<details><summary>Answer</summary><div><p>\(\displaystyle \int_0^1\!\int_0^xe^{x^2}dy\,dx\) \(\displaystyle =\int_0^1xe^{x^2}dx\) \(\displaystyle =\frac{e-1}{2}\) \(\displaystyle \approx0.859\).</p></div></details></div>
-<div class="q"><p class="qh">2. (§2) Let \(R\) be the rectangle bounded by \(x+y=0\), \(x+y=2\), \(x-y=0\), \(x-y=1\). Using \(u=x+y,\ v=x-y\), evaluate \(\displaystyle\iint_R(x+y)^2\,dx\,dy\).</p>
-<canvas class="plot" id="f-pp2" style="aspect-ratio:16/9;max-width:420px" aria-label="Tilted rectangle between four lines"></canvas>
-<details><summary>Hint</summary><div><p>\(R^*\) is \(0\le u\le2,\ 0\le v\le1\). \(x=\frac{u+v}2,\ y=\frac{u-v}2\) gives \(J=-\frac12\).</p></div></details>
-<details><summary>Answer</summary><div><p>\(\displaystyle\int_0^2\!\int_0^1u^2\cdot\frac12\,dv\,du=\frac12\cdot\frac83=\frac43\).</p></div></details></div>
-<div class="q"><p class="qh">3. (§2, polar) Evaluate \(\displaystyle\iint_Dx\,dA\) where \(D\) is the right half of the disc \(x^2+y^2\le4\) (\(x\ge0\)).</p>
-<canvas class="plot" id="f-pp3" style="aspect-ratio:16/9;max-width:420px" aria-label="Right half of a disc of radius 2"></canvas>
-<details><summary>Hint</summary><div><p>\(0\le r\le2,\ -\frac\pi2\le\theta\le\frac\pi2\); \(x\,dA=r\cos\theta\cdot r\,dr\,d\theta\).</p></div></details>
-<details><summary>Answer</summary><div><p>\(\displaystyle\int_{-\pi/2}^{\pi/2}\cos\theta\,d\theta\int_0^2r^2dr=2\cdot\frac83=\frac{16}3\).</p></div></details></div>
-<div class="q"><p class="qh">4. (§3) Evaluate \(\displaystyle\iiint_Tx\,dV\) where \(T\) is the tetrahedron bounded by \(x=0\), \(y=0\), \(z=0\) and \(x+y+z=2\).</p>
-<canvas class="plot" id="f-pp4" style="aspect-ratio:16/10;max-width:420px" aria-label="Tetrahedron with corners on the axes at 2"></canvas>
-<details><summary>Hint</summary><div><p>Same shape as Example 2.3.4, twice as big: \(0\) \(\le x\) \(\le2,\ 0\) \(\le y\) \(\le2-x,\ 0\) \(\le z\) \(\le2-x-y\). After the \(z\)- and \(y\)-integrals you get \(\frac12x(2-x)^2\).</p></div></details>
-<details><summary>Answer</summary><div><p>\(\displaystyle\int_0^2\frac{x(2-x)^2}{2}dx=\frac23\).</p></div></details></div>
-<div class="q"><p class="qh">5. (§4, cylindrical) Find the volume of the solid inside the cylinder \(x^2+y^2=1\), above \(z=0\) and below \(z=4-x^2-y^2\).</p>
-<canvas class="plot" id="f-pp5" style="aspect-ratio:16/10;max-width:420px" aria-label="Cylinder of radius 1 under a downward paraboloid"></canvas>
-<details><summary>Hint</summary><div><p>Like Example 2.4.1 with top \(z=4-r^2\): \(\int_0^{2\pi}\!\int_0^1(4-r^2)\,r\,dr\,d\theta\).</p></div></details>
-<details><summary>Answer</summary><div><p>\(2\pi\left[2r^2-\frac{r^4}4\right]_0^1=2\pi\cdot\frac74=\frac{7\pi}2\).</p></div></details></div>
-<div class="q"><p class="qh">6. (§4, spherical) A ball of radius \(R\) has density \(k\rho\) (proportional to the distance \(\rho\) from its centre). Find its mass.</p>
-<details><summary>Hint</summary><div><p>\(\int_0^{2\pi}\!\int_0^\pi\!\int_0^Rk\rho\cdot\rho^2\sin\phi\,d\rho\,d\phi\,d\theta\); the three integrals separate.</p></div></details>
-<details><summary>Answer</summary><div><p>\(k\cdot\frac{R^4}4\cdot2\cdot2\pi=k\pi R^4\).</p></div></details></div>
-</section>
-
-<section id="checks">
-<h2><span class="n">◆</span>Concept checks</h2>
-<div class="q"><p class="qh">1. A student computes the area of the unit disc as \(\int_0^{2\pi}\!\int_0^1dr\,d\theta\). What do they get, and what went wrong?</p>
-<details><summary>Answer</summary><div><p>\(2\pi\), but the area is \(\pi\). They forgot the Jacobian \(r\): \(\int_0^{2\pi}\!\int_0^1r\,dr\,d\theta=\pi\).</p></div></details></div>
-<div class="q"><p class="qh">2. Can \(\iint_Rf\,dA\) be negative? What does it mean then?</p>
-<details><summary>Answer</summary><div><p>Yes, if \(f\lt0\) on (most of) \(R\). It is then a signed volume: volume above the floor counts positive, volume below counts negative.</p></div></details></div>
-<div class="q"><p class="qh">3. Without integrating, find \(\displaystyle\iint_{x^2+y^2\le1}xy^2\,dA\).</p>
-<details><summary>Answer</summary><div><p>0. The disc is symmetric under \(x\to-x\) and \(xy^2\) changes sign, so the contributions from left and right halves cancel.</p></div></details></div>
-<div class="q"><p class="qh">4. Why does \(\int_0^1\!\int_y^1e^{x^2}dx\,dy\) have to be done in the other order?</p>
-<details><summary>Answer</summary><div><p>\(e^{x^2}\) has no elementary antiderivative in \(x\). In the other order the inner integral is in \(y\) (trivial), and it produces a factor \(x\) that makes \(\int xe^{x^2}dx\) easy.</p></div></details></div>
-<div class="q"><p class="qh">5. Which coordinates suit the solid cone \(x^2+y^2\le z^2,\ 0\le z\le1\)? Find its volume.</p>
-<details><summary>Answer</summary><div><p>Cylindrical: \(0\le r\le z\), \(0\le\theta\le2\pi\), \(0\le z\le1\). Volume \(=\int_0^1\!\int_0^{2\pi}\!\int_0^zr\,dr\,d\theta\,dz=\int_0^1\pi z^2dz=\frac\pi3\) (spherical with \(\phi\le\frac\pi4\) also works).</p></div></details></div>
-<div class="q"><p class="qh">6. In spherical coordinates, why is there no absolute value on \(\rho^2\sin\phi\)?</p>
-<details><summary>Answer</summary><div><p>Because \(0\le\phi\le\pi\), so \(\sin\phi\ge0\), and \(\rho^2\ge0\). The Jacobian is never negative on the allowed ranges.</p></div></details></div>
-</section>
-
 <section id="taster">
 <h2><span class="n">◆</span>Exam taster</h2>
 <p>Real past-paper questions, one per main question type of this chapter, December papers first (newest first), then May-format papers. Each has a hint and the final answer; the full worked solution with marker notes is in the exam guide (follow the tag). December papers: answer 4 of 5 questions, 25 marks each, 3 hours; the formula sheet gives <b>nothing from this chapter</b> (no Jacobians, no polar, cylindrical or spherical volume elements), so learn \(r\), \(r\) and \(\rho^2\sin\phi\) by heart. May-format papers have no formula sheet and ask you to "explain your reasonings with sketches".</p>
@@ -1056,8 +1087,8 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macr
 <p>(i) Show that the Jacobian of the transformation is \(r^2\sin\theta\).</p>
 <p>(ii) Evaluate \(\displaystyle\iiint_D\frac{1}{x^2+y^2+z^2}\,dx\,dy\,dz\).</p>
 <p>(iii) Evaluate \(\displaystyle\iiint_Dx^2\,dx\,dy\,dz\). (Hint: The evaluation may be simplified by establishing a connection with \(\iiint_D(x^2+y^2+z^2)\,dx\,dy\,dz\).)</p>
-<details><summary>Hint</summary><div><p>Here \(\theta\) is the angle from the \(z\)-axis (the letters are swapped compared with §4). For (iii), by symmetry \(\iiint x^2=\iiint y^2=\iiint z^2\), so each is one third of \(\iiint r^2\,dV\).</p></div></details>
-<details><summary>Answer</summary><div><p>(i) Expand the \(3\times3\) determinant as in §4: \(J=r^2\sin\theta\).</p><p>(ii) \(\displaystyle\int_0^{2\pi}\!\int_0^\pi\!\int_0^a\frac1{r^2}r^2\sin\theta\,dr\,d\theta\,d\phi=\boxed{4\pi a}\).</p><p>(iii) \(\frac13\displaystyle\int_0^{2\pi}\!\int_0^\pi\!\int_0^ar^4\sin\theta\,dr\,d\theta\,d\phi\) \(=\frac13\cdot\frac{4\pi a^5}{5}\) \(=\boxed{\frac{4\pi a^5}{15}}\).</p></div></details>
+<details><summary>Hint</summary><div><p>Here \(\theta\) is the angle from the \(z\)-axis (the letters are swapped compared with §8). For (iii), by symmetry \(\iiint x^2=\iiint y^2=\iiint z^2\), so each is one third of \(\iiint r^2\,dV\).</p></div></details>
+<details><summary>Answer</summary><div><p>(i) Expand the \(3\times3\) determinant as in §8: \(J=r^2\sin\theta\).</p><p>(ii) \(\displaystyle\int_0^{2\pi}\!\int_0^\pi\!\int_0^a\frac1{r^2}r^2\sin\theta\,dr\,d\theta\,d\phi=\boxed{4\pi a}\).</p><p>(iii) \(\frac13\displaystyle\int_0^{2\pi}\!\int_0^\pi\!\int_0^ar^4\sin\theta\,dr\,d\theta\,d\phi\) \(=\frac13\cdot\frac{4\pi a^5}{5}\) \(=\boxed{\frac{4\pi a^5}{15}}\).</p></div></details>
 <details><summary>Show the calculation (outline)</summary><div>
 <ol class="steps">
 <li>(ii) \(x^2+y^2+z^2=r^2\), so the integrand times the Jacobian is \(\frac1{r^2}\cdot r^2\sin\theta=\sin\theta\). The limits are constants (\(0\le r\le a,\ 0\le\theta\le\pi,\ 0\le\phi\le2\pi\)), so it splits: \(\int_0^adr\cdot\int_0^\pi\sin\theta\,d\theta\cdot\int_0^{2\pi}d\phi=a\cdot2\cdot2\pi\).</li>
