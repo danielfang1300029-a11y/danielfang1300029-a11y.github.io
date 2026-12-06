@@ -1,0 +1,96 @@
+# Build per-section symbol lists for FINA1310 notes and guides, and inject them into each page.
+# Entry: (tex, meaning, regex, scope['m'=maths only,'t'=maths+text], optional sections filter (notes only))
+import re, json, glob, os, sys
+
+ROOT = sys.argv[1]
+COURSE = sys.argv[2]
+W = r'(?<![A-Za-z\\_^])'   # not preceded by a letter or backslash
+E = r'(?![A-Za-z])'
+
+def sym(letter, extra=''):
+    return W + letter + r'(?![A-Za-z_' + extra + '])'
+
+# ---------- shared entries ----------
+PV   = (r'PV', 'present value: what a later amount is worth today', r'\bPV', 't')
+FV   = (r'FV_t', 'future value: what an amount grows to after \\(t\\) periods', r'\bFV', 't')
+r_   = (r'r', 'interest (discount) rate per period, as a decimal', sym('r'), 'm')
+t_   = (r't', 'number of periods (or a point in time: \\(t=0\\) is today)', sym('t'), 'm')
+CFt  = (r'CF_t', 'cash flow at time \\(t\\) (\\(+\\) in, \\(-\\) out)', r'CF_', 't')
+g_   = (r'g', 'growth rate per period', sym('g'), 'm')
+AF   = (r'AF(r,t)', 'annuity factor: PV of \\$1 a period for \\(t\\) periods at rate \\(r\\) \\(=\\frac{1-(1+r)^{-t}}{r}\\)', r'AF\s*\(|AF\\!', 't')
+C_   = (r'C', 'the level cash flow paid every period', sym('C', '('), 'm')
+NPV  = (r'NPV', 'net present value = PV of all cash flows − cost today', r'\bNPV\b', 't')
+IRR  = (r'IRR', 'internal rate of return: the rate that makes NPV = 0', r'\bIRR\b', 't')
+Rf   = (r'R_f', 'risk-free rate (e.g. T-bill yield)', r'R_f', 'm')
+RM   = (r'R_M', 'return on the whole market portfolio', r'R_M', 'm')
+MRP  = (r'E(R_M)-R_f', 'market risk premium: extra return for holding the market', r'E\(R_M\)\s*-\s*R_f', 'm')
+beta = (r'\beta', 'beta: how much the asset moves with the market (systematic risk)', r'\\beta(?![_])', 'm')
+P0   = (r'P_0', 'price today', r'P_0', 'm')
+D0   = (r'D_0', 'dividend just paid (today)', r'D_0', 'm')
+D1   = (r'D_1', 'next year\'s dividend \\(=D_0(1+g)\\)', r'D_1', 'm')
+OCF  = (r'OCF', 'operating cash flow = cash the project\'s operations bring in each year', r'\bOCF\b', 't')
+EBIT = (r'EBIT', 'earnings before interest and taxes', r'\bEBIT\b', 't')
+Tt   = (r'T', 'tax rate', sym('T'), 'm')
+Dd   = (r'D', 'depreciation for the year', sym('D'), 'm')
+DT   = (r'D\,T', 'depreciation tax shield: tax saved because depreciation is deductible', r'D\s*(\\,|\\times)?\s*T\b', 'm')
+P_   = (r'P', 'selling price per unit', sym('P', '/'), 'm')
+v_   = (r'v', 'variable cost per unit', sym('v'), 'm')
+Q_   = (r'Q', 'number of units sold per year', sym('Q'), 'm')
+FC   = (r'FC', 'fixed costs per year', r'\bFC\b', 't')
+NWC  = (r'NWC', 'net working capital = current assets − current liabilities (inventory, receivables…)', r'\bNWC', 't')
+dNWC = (r'\Delta NWC', 'change in net working capital (cash tied up or released)', r'\\Delta\s*NWC', 'm')
+TC   = (r'T_C', 'corporate tax rate', r'T_C', 'm')
+RE   = (r'R_E', 'cost of equity: return shareholders require', r'R_E', 'm')
+RD   = (r'R_D', 'cost of debt: return lenders require (pre-tax, ≈ YTM)', r'R_\{?D', 'm')
+WACC = (r'WACC', 'weighted average cost of capital: the firm\'s overall required return', r'\bWACC', 't')
+E_   = (r'E', 'market value of equity', sym('E', '('), 'm')
+D_   = (r'D', 'market value of debt', sym('D', ','), 'm')
+V_   = (r'V', 'value of the whole firm \\(=E+D\\)', sym('V'), 'm')
+DE   = (r'D/E', 'debt-to-equity ratio (leverage)', r'D/E', 'm')
+DV   = (r'E/V,\ D/V', 'weights: share of the firm financed by equity, by debt', r'[ED]/V|\\frac\{[ED]\}\{V\}', 'm')
+CAPM = (r'CAPM', 'capital asset pricing model: \\(E(R)=R_f+\\beta\\,[E(R_M)-R_f]\\)', r'\bCAPM\b', 't')
+
+import importlib.util as _u
+_s=_u.spec_from_file_location('p','/home/claude/symtool/packs/'+COURSE+'.py'); _m=_u.module_from_spec(_s)
+_m.__dict__.update({k:v for k,v in globals().items() if not k.startswith('_')}); _s.loader.exec_module(_m); D=_m.D; LEC=_m.LEC
+MATH = re.compile(r'\\\((.*?)\\\)|\\\[(.*?)\\\]', re.S)
+
+def section_lists(html, lec, is_note):
+    out = {}
+    for sid, body in re.findall(r'<section id="([^"]+)"[^>]*>(.*?)</section>', html, re.S):
+        body = re.sub(r'<script.*?</script>|<style.*?</style>', '', body, flags=re.S)
+        maths = ' '.join(a or b for a, b in MATH.findall(body))
+        text = re.sub(r'<[^>]+>', ' ', MATH.sub(' ', body))
+        items, seen = [], set()
+        for ent in D[lec]:
+            tex, meaning, rx, scope = ent[:4]
+            if is_note and len(ent) > 4 and sid not in ent[4]:
+                continue
+            hay = maths if scope == 'm' else maths + ' ' + text
+            if re.search(rx, hay) and (tex, meaning) not in seen:
+                seen.add((tex, meaning))
+                shown = re.sub(r'\b([A-Z]{2,}(?:/[A-Z]+)?)\b', r'\\text{\1}', tex) if not tex.startswith('\\') else tex
+                items.append([shown, meaning])
+        out[sid] = items
+    return out
+
+START, END = '<!--sym-data-->', '<!--/sym-data-->'
+for f in sorted(glob.glob(os.path.join(ROOT, COURSE, '*.html'))):
+    name = os.path.basename(f)
+    lec = LEC(name)
+    if lec is None or lec not in D: continue
+    html = open(f, encoding='utf-8').read()
+    html = re.sub(re.escape(START) + '.*?' + re.escape(END) + r'\n?', '', html, flags=re.S)
+    secs = section_lists(html, lec, name.startswith('note'))
+    allsyms, seen = [], set()
+    for v in secs.values():
+        for it in v:
+            if tuple(it) not in seen: seen.add(tuple(it)); allsyms.append(it)
+    data = {'secs': secs, 'all': allsyms}
+    block = (START + '<script>window.SYMS=' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') +
+             ';</script><script src="sym.js" defer></script>' + END + '\n')
+    i = html.rfind('</body>')
+    html = html[:i] + block + html[i:]
+    assert block in html, name
+    open(f, 'w', encoding='utf-8').write(html)
+    print(name, {k: len(v) for k, v in secs.items()})
