@@ -51,7 +51,7 @@ DV   = (r'E/V,\ D/V', 'weights: share of the firm financed by equity, by debt', 
 CAPM = (r'CAPM', 'capital asset pricing model: \\(E(R)=R_f+\\beta\\,[E(R_M)-R_f]\\)', r'\bCAPM\b', 't')
 
 import importlib.util as _u
-_s=_u.spec_from_file_location('p','/home/claude/symtool/packs/'+COURSE+'.py'); _m=_u.module_from_spec(_s)
+_s=_u.spec_from_file_location('p',os.path.join(os.path.dirname(os.path.abspath(__file__)),'packs',COURSE+'.py')); _m=_u.module_from_spec(_s)
 _m.__dict__.update({k:v for k,v in globals().items() if not k.startswith('_')}); _s.loader.exec_module(_m); D=_m.D; LEC=_m.LEC
 MATH = re.compile(r'\\\((.*?)\\\)|\\\[(.*?)\\\]', re.S)
 
