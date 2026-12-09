@@ -60,6 +60,7 @@ def section_lists(html, lec, is_note):
     for sid, body in re.findall(r'<section id="([^"]+)"[^>]*>(.*?)</section>', html, re.S):
         body = re.sub(r'<script.*?</script>|<style.*?</style>', '', body, flags=re.S)
         maths = ' '.join(a or b for a, b in MATH.findall(body))
+        maths = re.sub(r'\\(?:u|mathrm|textrm)\s*\{[^{}]*\}', ' ', maths)
         text = re.sub(r'<[^>]+>', ' ', MATH.sub(' ', body))
         items, seen = [], set()
         for ent in D[lec]:
