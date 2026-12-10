@@ -62,7 +62,6 @@
       }).join('') + '</dl>';
       ch.innerHTML = items.map(function (it) { return '\\(' + esc(it[0]) + '\\)'; }).join(' · ');
     }
-    typeset(c); typeset(ch);
     return (cache[key] = { list: c, chips: ch });
   }
   function show() {
@@ -70,6 +69,9 @@
     if (key == null) return;
     var b = build(key, items), cb = build(cur, S.secs[cur] || []);
     list.replaceChildren(b.list); chips.replaceChildren(cb.chips);
+    /* typeset only what is on screen: MathJax cannot measure maths inside a hidden panel */
+    if (!cb.chips._ts) { cb.chips._ts = 1; typeset(cb.chips); }
+    if (open && !b.list._ts) { b.list._ts = 1; typeset(b.list); }
   }
   function pick() {
     var y = window.innerHeight * 0.35, id = ids[0];
@@ -78,6 +80,7 @@
   }
   function setOpen(o) {
     open = o; dock.classList.toggle('open', o); bar.setAttribute('aria-expanded', o ? 'true' : 'false');
+    if (o) { var cl = list.firstChild; if (cl && !cl._ts) { cl._ts = 1; typeset(cl); } }
     try { localStorage.setItem(KEY, o ? '1' : '0'); } catch (e) {}
   }
   bar.addEventListener('click', function () { setOpen(!open); });
