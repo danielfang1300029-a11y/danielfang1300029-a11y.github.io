@@ -191,7 +191,9 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
   svg:{fontCache:'global'}};
 </script>
 <script src="mathjax/tex-svg.js"></script>
-<style id="pn-tree-css">.packnav .pn-tree{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style></head><body>
+<style id="pn-tree-css">.packnav .pn-tree{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="slim-css">details.box.onepage>summary{cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+details.box.onepage[open]>summary{margin-bottom:6px}</style>
+</head><body>
 
 <div class="wrap">
 <nav class="toc" aria-label="Contents">
@@ -224,12 +226,16 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
   <nav class="topbar" aria-label="Bundle"><a href="index.html">← Start here</a><a href="guide-S4.html">Exam guide · S4</a><a href="note-S3.html">← S3</a><a href="note-S5.html">Next: S5 →</a></nav>
   <span class="course">MECH2413 · Engineering Mechanics · Statics chapter 4</span>
   <h1>Bending of Beams: Normal Stress in a Beam Section</h1>
+  <p class="lede">How hard each layer of a bent beam is squeezed or stretched, and which property of the cross-section controls it.</p>
+  <p style="margin:0"><span class="pill">3–5 marks · A1/A2</span> <span class="pill skip">~45 min</span> <span class="pill skip">Needs S2, S3</span></p>
 </header>
 
 <!-- ============ 0 ============ -->
 <section id="s0"><h2><span class="n">0</span><span class="h2t">Where this chapter sits</span></h2>
 <p>Bend a plastic ruler between your hands into a smile. The top face gets squashed, the bottom face gets stretched, and one layer in the middle keeps its length. This chapter turns that picture into numbers: if the bending moment at a cut is \(M\), how hard is each layer pushed or pulled, and which property of the cross-section's shape controls it? That stress is what decides whether the beam breaks or yields.</p>
-<div class="box onepage"><span class="tag">Chapter on one page</span><ol>
+<!--vid-strip-->
+<p><b>You need:</b> the bending moment \(M(x)\) from <a href="note-S2.html" class="xref">S2</a>, stress and strain from <a href="note-S3.html" class="xref">S3</a>, and centroids (<a class="xref" href="note-S1.html">S1</a> Section 15). The next chapter, <a href="note-S5.html" class="xref">S5</a>, uses the same \(I\) to find how far the beam sags. <b>In the exam:</b> one short part (3–5 marks) of Question A1 or A2, in five of the eleven sittings 2014–2024: compute a second moment or product of inertia, or explain the neutral surface and the moment integral. See the <a href="guide-S4.html">S4 exam guide</a>.</p>
+<details class="box onepage"><summary>Chapter on one page · for revising later</summary><ol>
 <li><a href="#s1">§1</a> <b>A beam bends when loads push across it.</b> Bending theory finds the stresses and the shape.</li>
 <li><a href="#s2">§2</a> <b>Keep it straight and symmetric, so it bends without twisting.</b></li>
 <li><a href="#s3">§3</a> <b>The neutral surface is the layer of the bent ruler that keeps its length.</b> <span class="pill">Dec 2016</span></li>
@@ -245,12 +251,21 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
 <li><a href="#s13">§13</a> <b>Circle: find the polar moment, then halve it.</b></li>
 <li><a href="#s14">§14</a> <b>For a built-up shape, add the pieces' \(I\) about the same axes.</b></li>
 <li><a href="#s15">§15</a> <b>Parallel axes: \(I=I_C+Ad^2\).</b> <span class="pill">Going further</span> needed for Dec 2017 and Dec 2022.</li>
-</ol></div>
-<p><b>You need:</b> the bending moment \(M(x)\) from <a href="note-S2.html" class="xref">S2</a>, stress and strain from <a href="note-S3.html" class="xref">S3</a>, and centroids (<a class="xref" href="note-S1.html">S1</a> Section 15). The next chapter, <a href="note-S5.html" class="xref">S5</a>, uses the same \(I\) to find how far the beam sags. <b>In the exam:</b> one short part (3–5 marks) of Question A1 or A2, in five of the eleven sittings 2014–2024: compute a second moment or product of inertia, or explain the neutral surface and the moment integral. See the <a href="guide-S4.html">S4 exam guide</a>.</p>
+</ol></details>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="s1"><h2><span class="n">1</span><span class="h2t">Bending and bending theory</span> <span class="mins">~2 min</span></h2>
 <div class="box def"><span class="tag">Definition · normal stress</span>
 <p>A <b>normal stress</b> \(\sigma\) is a force per unit area acting <b>perpendicular</b> to a surface. Positive \(\sigma\) is <b>tension</b> (pulling the surface outwards), negative is <b>compression</b> (pushing it in). Unit: pascal, \(1\u{Pa}=1\u{N/m^2}\); engineers usually use \(1\u{MPa}=10^6\u{Pa}=1\u{N/mm^2}\).</p></div>
-
-<div class="box conv"><span class="tag">Sign convention for this chapter</span>
+<details class="idea"><summary>What is this?</summary><div><p>Pull a plastic ruler by its two ends and it gets very slightly longer: loaded along its length, it is a bar. Hold it at the ends and press down on the middle and it curves: loaded across its length, it is a beam, and it bends. Bending theory asks what happens inside the ruler while it curves: which layers are pushed, which are pulled, and how hard.</p></div></details>
+<p>The chapter's aim is the <b>normal stress distribution across the section of a beam</b>: how the stress varies from the top of a cross-section to the bottom.</p>
+<p>Recall the difference between the two slender members of S1 Section 17: the same straight bar is a <b>bar or rod</b> if it is loaded <b>along</b> its axis, and a <b>beam</b> if the loads act <b>across</b> it.</p>
+<div id="fig-s1"></div>
+<div class="box def"><span class="tag">Definition · bending, bending theory</span>
+<p>If a beam is loaded by forces perpendicular to its axis, it deforms (curves). This is called <b>bending of the beam</b>. The study of the <b>stresses</b> and <b>deformations</b> this causes is called <b>bending theory</b>.</p></div>
+<p>The figure above shows a simply supported beam (pin and roller) loaded by a point force \(F\) and a triangular distributed load \(q\). The undeformed beam is straight; the <b>deformed beam</b> (green) sags into a curve. This chapter finds the stresses; S5 finds the shape of the curve.</p>
+<div class="box conv"><span class="tag">Sign convention · the whole chapter uses this</span>
 <ul class="list">
 <li>\(x\) runs along the beam axis, through the <b>centroid</b> of every cross-section (the centroid is the "balance point" of the section shape, S1 Section 15).</li>
 <li>In a cross-section: \(z\) points <b>down</b>, \(y\) points to the <b>left</b> (seen looking at the section from the front), so that \(x, y, z\) are right-handed. In a side view of the beam, \(x\) is to the right, \(z\) down, and \(y\) points out of the page (⊙). Past papers use this convention too.</li>
@@ -259,17 +274,6 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
 <li>With these choices \(\sigma=\dfrac{M}{I}z\): positive \(M\) gives tension where \(z\gt0\) (below the centroid).</li>
 </ul></div>
 <div id="fig-conv"></div>
-</section>
-
-<!-- ============ 1 ============ -->
-<section id="s1"><h2><span class="n">1</span><span class="h2t">Bending and bending theory</span> <span class="mins">~2 min</span></h2>
-<details class="idea"><summary>What is this?</summary><div><p>Pull a plastic ruler by its two ends and it gets very slightly longer: loaded along its length, it is a bar. Hold it at the ends and press down on the middle and it curves: loaded across its length, it is a beam, and it bends. Bending theory asks what happens inside the ruler while it curves: which layers are pushed, which are pulled, and how hard.</p></div></details>
-<p>The chapter's aim is the <b>normal stress distribution across the section of a beam</b>: how the stress varies from the top of a cross-section to the bottom.</p>
-<p>Recall the difference between the two slender members of S1 Section 17: the same straight bar is a <b>bar or rod</b> if it is loaded <b>along</b> its axis, and a <b>beam</b> if the loads act <b>across</b> it.</p>
-<div id="fig-s1"></div>
-<div class="box def"><span class="tag">Definition · bending, bending theory</span>
-<p>If a beam is loaded by forces perpendicular to its axis, it deforms (curves). This is called <b>bending of the beam</b>. The study of the <b>stresses</b> and <b>deformations</b> this causes is called <b>bending theory</b>.</p></div>
-<p>The figure above shows a simply supported beam (pin and roller) loaded by a point force \(F\) and a triangular distributed load \(q\). The undeformed beam is straight; the <b>deformed beam</b> (green) sags into a curve. This chapter finds the stresses; S5 finds the shape of the curve.</p>
 <p class="cannow"><b>You can now:</b> tell a bar (loaded along its axis) from a beam (loaded across it); define bending and bending theory.</p>
 </section>
 

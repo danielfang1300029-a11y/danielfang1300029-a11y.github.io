@@ -194,7 +194,9 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
   svg:{fontCache:'global'}};
 </script>
 <script src="mathjax/tex-svg.js"></script>
-<style id="pn-tree-css">.packnav .pn-tree{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style></head><body>
+<style id="pn-tree-css">.packnav .pn-tree{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="slim-css">details.box.onepage>summary{cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+details.box.onepage[open]>summary{margin-bottom:6px}</style>
+</head><body>
 
 <div class="wrap">
 <nav class="toc" aria-label="Contents">
@@ -240,12 +242,15 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
   <span class="course">MECH2413 · Engineering Mechanics · Control</span>
   <h1>How Do We Design a Controller?</h1>
   <p class="lede">Disturbance rejection with a spring–mass–damper: model the task, choose the PID gains, and verify the actual response.</p>
+  <p style="margin:0"><span class="pill">New in 2026/27</span> <span class="pill skip">~125 min</span> <span class="pill skip">Needs C1</span></p>
 </header>
 
 <!-- ============ 0 ============ -->
 <section id="s0"><h2><span class="n">0</span><span class="h2t">Where this chapter sits</span></h2>
 <p>C1 introduced the PID law and tuned it by feel on a water tank. This chapter uses the <b>same PID law</b> but chooses the gains <b>with mathematics</b>: model the plant, predict its motion, place its poles, check stability, then verify the design against a written specification. One task runs through the whole chapter: a <b>spring–mass–damper</b> (\(m=1\u{kg}\), \(c=2\u{N\,s/m}\), \(k=4\u{N/m}\)) is hit by a constant load \(d=0.12\u{N}\), and the actuator must bring it back to its target \(x=0\).</p>
-<div class="box onepage"><span class="tag">Chapter on one page</span>
+<!--vid-strip-->
+<p><b>You need:</b> C1 (the PID law), complex numbers, and second-order linear ODEs from MATH1851; Laplace transforms, block diagrams and stability tests are taught here from scratch. <b>In the exam:</b> control is new in MECH2413, so there are no MECH2413 control papers; practice comes from related HKU courses (MECH2004 Control and ELEC2245 Control Systems I), which also use the orange "Going further" topics. See the exam guides <a href="guide-C2a.html">C2a (models and responses)</a> and <a href="guide-C2b.html">C2b (stability and design)</a>.</p>
+<details class="box onepage"><summary>Chapter on one page · for revising later</summary>
 <ol>
 <li><a href="#s1">§1</a> <b>The task:</b> a mass on a spring and damper, pushed by a 0.12 N load; the actuator must hold it at \(x=0\).</li>
 <li><a href="#s2">§2</a> <b>The plant model:</b> two states \(x\), \(v\); \(m\ddot x+c\dot x+kx=F+d\), linear and time-invariant.</li>
@@ -273,15 +278,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
 <li><a href="#s24">§24</a> <b>Frequency response:</b> \(G(j\omega)\) and Bode plots.</li>
 <li><a href="#s25">§25</a> <b>Nyquist:</b> the Nyquist plot and criterion \(Z=P+N\).</li>
 <li><a href="#s26">§26</a> <b>Margins:</b> gain and phase margins.</li>
-</ol></div>
-<p><b>You need:</b> C1 (the PID law), complex numbers, and second-order linear ODEs from MATH1851; Laplace transforms, block diagrams and stability tests are taught here from scratch. <b>In the exam:</b> control is new in MECH2413, so there are no MECH2413 control papers; practice comes from related HKU courses (MECH2004 Control and ELEC2245 Control Systems I), which also use the orange "Going further" topics. See the exam guides <a href="guide-C2a.html">C2a (models and responses)</a> and <a href="guide-C2b.html">C2b (stability and design)</a>.</p>
-<div class="box conv"><span class="tag">Sign convention and units for this chapter</span>
-<ul class="list">
-<li><b>Position</b> \(x\) positive to the right, measured from the target; <b>forces</b> positive to the right. Spring force \(-kx\), damper force \(-c\dot x\).</li>
-<li><b>Error</b> \(e=r-x\) with fixed target \(r=0\), so \(e=-x\). Negative feedback: the measurement enters the summing junction with a minus sign.</li>
-<li><b>s-plane:</b> \(s=\sigma+j\omega\); real part \(\sigma\) (s⁻¹) on the horizontal axis, imaginary part \(\omega\) (rad/s) on the vertical. Left half-plane (\(\sigma\lt0\)) = decaying = stable.</li>
-<li>SI units in every calculation (m, N, s); displacements are quoted in mm only at the end. Gains: \(K_p\) in N/m, \(K_i\) in N/(m·s), \(K_d\) in N·s/m. (This chapter writes the gains as \(K_p\), \(K_i\), \(K_d\); C1 wrote \(K_{\rm p}\) etc. They are the same.)</li>
-</ul></div>
+</ol></details>
 </section>
 
 <!-- ============ 1 ============ -->
@@ -301,6 +298,13 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
 <canvas class="plot" id="cv-unc" style="height:200px"></canvas>
 <p class="cap">Top: the load. Bottom: without a controller the mass swings to a peak of 34.89 mm at 1.81 s and settles at 30 mm. It settles, but not at the target \(x=0\). This uncontrolled curve is the starting comparison for every design.</p></div>
 <p class="word"><b>Key idea:</b> every time-response comparison in the chapter uses the <b>same</b> load step, the same target and the same initial state (rest at \(x=0\)). Only the controller changes, so differences in the curves come from the controller alone.</p>
+<div class="box conv"><span class="tag">Sign convention and units · the whole chapter uses these</span>
+<ul class="list">
+<li><b>Position</b> \(x\) positive to the right, measured from the target; <b>forces</b> positive to the right. Spring force \(-kx\), damper force \(-c\dot x\).</li>
+<li><b>Error</b> \(e=r-x\) with fixed target \(r=0\), so \(e=-x\). Negative feedback: the measurement enters the summing junction with a minus sign.</li>
+<li><b>s-plane:</b> \(s=\sigma+j\omega\); real part \(\sigma\) (s⁻¹) on the horizontal axis, imaginary part \(\omega\) (rad/s) on the vertical. Left half-plane (\(\sigma\lt0\)) = decaying = stable.</li>
+<li>SI units in every calculation (m, N, s); displacements are quoted in mm only at the end. Gains: \(K_p\) in N/m, \(K_i\) in N/(m·s), \(K_d\) in N·s/m. (This chapter writes the gains as \(K_p\), \(K_i\), \(K_d\); C1 wrote \(K_{\rm p}\) etc. They are the same.)</li>
+</ul></div>
 <p class="cannow"><b>You can now:</b> state the disturbance-rejection task; name \(d\), \(F\), \(x\) and \(r\) on the apparatus; and draw the free-body diagram of the mass with the spring force \(-kx\), damper force \(-cv\), actuator \(F\) and load \(d\).</p>
 </section>
 
