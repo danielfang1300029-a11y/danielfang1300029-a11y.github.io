@@ -1,0 +1,1439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C2 Composites · MECH2422 notes</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+/* MECH2422 house style (copied from MECH2407) (from the MATH1851 bundle): one 46rem reading column, sticky contents rail on wide screens,
+   teal accent, warm orange for "Going further", dark mode through CSS variables. Figures read colours via css('--accent') etc. */
+:root{
+  --paper:#f6f8fa; --card:#ffffff; --ink:#17212b; --muted:#5b6875; --line:#d5dce3; --grid:#e3e8ee; --axis:#8a96a3;
+  --accent:#0b6e8a; --accent-soft:#e1f0f4;
+  --warm:#c2551b; --warm-soft:#fbeadf; --prev:#6a4c9c; --prev-soft:#efe9f8;
+  --c2:#c23a4e; --c3:#1f7a4d; --c4:#7a4fc2;
+  --warn:#a3321f; --warn-soft:#fbe5e1;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:"Space Grotesk", "Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b; --axis:#6f7d8a;
+    --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518; --prev:#b9a2e6; --prev-soft:#2a2238;
+    --c2:#ff8596; --c3:#5fd39a; --c4:#b79bff; --warn:#ff9c8a; --warn-soft:#3a1d1a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b; --axis:#6f7d8a;
+  --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518; --prev:#b9a2e6; --prev-soft:#2a2238;
+  --c2:#ff8596; --c3:#5fd39a; --c4:#b79bff; --warn:#ff9c8a; --warn-soft:#3a1d1a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+.wrap{display:grid;grid-template-columns:1fr;gap:40px;max-width:1120px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+@media (min-width:1000px){.wrap{grid-template-columns:230px minmax(0,46rem)}}
+nav.toc{display:none}
+@media (min-width:1000px){nav.toc{display:block;position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13.5px}}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+nav.toc a{display:block;padding:4px 10px;border-radius:6px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible,nav.toc a.on{background:var(--accent-soft);color:var(--ink);border-left-color:var(--accent)}
+nav.toc .h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 10px}
+nav.toc .home{display:block;margin:0 0 12px 10px;font-size:12.5px}
+main{min-width:0;max-width:46rem}
+header.top{display:grid;gap:8px;margin-bottom:24px}
+header.top .course{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header.top .crumbs{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:600;text-wrap:balance}
+h1{font-size:2.1rem;line-height:1.15;margin:0}
+h2{font-size:1.35rem;line-height:1.25;margin:0 0 12px;display:flex;gap:10px;align-items:baseline}
+h2 .n{font-family:var(--mono);font-size:.85rem;color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
+h3{font-size:1.05rem;margin:22px 0 8px}
+h4{font-size:.98rem;margin:26px 0 4px;color:var(--muted)}
+section{padding:24px 0 20px;border-top:1px solid var(--line);margin-top:12px}
+p{margin:10px 0}
+a{color:var(--accent)}
+b,strong{font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.lede{color:var(--muted);font-size:1.05rem;max-width:65ch}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;min-width:0}
+.box>.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.def{border-left:4px solid var(--accent)} .def>.tag{color:var(--accent)}
+.thm{background:var(--accent-soft);border-color:transparent} .thm>.tag{color:var(--accent)}
+.eg{border-left:4px solid var(--line)} .eg>.tag{color:var(--ink)}
+.warn{background:var(--warn-soft);border-color:transparent} .warn>.tag{color:var(--warn)}
+.beyond{background:var(--warm-soft);border-color:transparent} .beyond>.tag{color:var(--warm)}
+.box.prev{background:var(--prev-soft);border-color:transparent;border-left:4px solid var(--prev)} .box.prev>.tag{color:var(--prev)}
+.pill.prev{background:var(--prev-soft);color:var(--prev)}
+.analogy{border-left:4px solid var(--c3)} .analogy>.tag{color:var(--c3)}
+.ready{border:2px solid var(--accent)} .ready>.tag{color:var(--accent)}
+.word{font-size:.93rem;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin-top:10px}
+.word b{color:var(--ink);font-weight:500}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--warm-soft);color:var(--warm);vertical-align:1px}
+.flag{font-size:.88rem;color:var(--muted);background:var(--paper);border:1px dashed var(--axis);border-radius:6px;padding:6px 10px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-family:var(--display);font-weight:600;font-size:.85rem;color:var(--muted)}
+ol.steps,ul.list{padding-left:1.3rem;margin:8px 0}
+ol.steps li,ul.list li{margin:6px 0}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:16px 0}
+.figure .cap{font-size:.88rem;color:var(--muted);margin:8px 2px 0}
+.figure .ttl{font-size:.82rem;font-weight:600;margin:0 2px 8px}
+.figure .pair{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+canvas.plot{width:100%;display:block;border-radius:4px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 2px 4px;font-size:.92rem}
+.ctrl label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;min-width:0}
+.ctrl input[type=range]{width:170px;max-width:100%;accent-color:var(--accent)}
+.ctrl button{font:inherit;font-size:.88rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+select{font:inherit;font-size:.9rem;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%}
+select:focus-visible,input:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readout{font-family:var(--mono);font-size:.82rem;background:var(--paper);border-radius:6px;padding:8px 10px;margin-top:8px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.readout b{font-weight:500;color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;color:var(--muted);margin:6px 2px 0}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px;background:var(--k)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:0 14px}
+details>summary{cursor:pointer;padding:9px 0;font-weight:600;font-size:.93rem;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+details>div{padding-bottom:10px;min-width:0}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:14px 16px;margin:14px 0;min-width:0}
+.q .qh{font-weight:600;margin-bottom:4px}
+.q .src{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0 0 6px}
+.q .src b{color:var(--ink);font-weight:500}
+a.guide,a.note{font-family:var(--mono);font-size:11px;letter-spacing:.02em;text-decoration:none;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+a.guide:hover,a.note:hover{text-decoration:underline}
+.older{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.handwork{background:var(--paper);border:1px dashed var(--axis);border-radius:6px;padding:10px 14px;overflow-x:auto}
+.boxed{border:1.5px solid var(--accent);border-radius:6px;padding:6px 10px;display:block;margin:8px 0;overflow-x:auto}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+mjx-container{max-width:100%}
+main svg[role="img"][aria-label] text{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+mjx-container svg text{stroke:none}
+mjx-container:not([display="true"]){display:inline-block;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:baseline}
+.mistake .x{color:var(--c2);font-weight:700}
+.mistake .ok{color:var(--c3);font-weight:700}
+.cases{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
+.cases>div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0;font-size:.95rem}
+.cases b{display:block;margin-bottom:2px}
+footer.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+@media (max-width:480px){h1{font-size:1.7rem} body{font-size:15px} .box,.q{padding:10px 10px} .figure{padding:10px} details{padding:0 10px} mjx-container[display="true"]{font-size:92%}}
+
+/* ---- exam-guide classes (added Phase 4; notes do not use them) ---- */
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:6px;padding:12px 16px;margin:14px 0;min-width:0}
+.card>.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card .row{display:grid;grid-template-columns:6.2rem 1fr;gap:4px 12px;padding:6px 0;border-top:1px solid var(--grid);min-width:0}
+.card .row>b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.card .row>div{min-width:0}
+@media (max-width:520px){.card .row{grid-template-columns:1fr}}
+.freq{font-family:var(--mono);font-size:12px;color:var(--muted);margin:2px 0 6px}
+.proc{border:1px solid var(--line);border-left:4px solid var(--c3,#2a9d6a);border-radius:6px;padding:10px 16px;margin:14px 0;background:var(--card);min-width:0}
+.proc>.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.marker{font-size:.9rem;background:var(--accent-soft);border-radius:6px;padding:6px 10px;margin:8px 0}
+.marker::before{content:"Marker note · ";font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.alsoset{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px}
+.glance{width:100%;border-collapse:collapse;font-size:.92rem}
+.glance td,.glance th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+
+/* s15 intuition-first components */
+.box.idea{border-left:4px solid var(--accent)} .box.idea>.tag{color:var(--accent)}
+.box.link>.tag{color:var(--accent)}
+dl.map{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 14px;margin:6px 0}
+dl.map dt{font-weight:600;min-width:0;overflow-x:auto} dl.map dd{margin:0;min-width:0}
+@media (max-width:560px){dl.map{grid-template-columns:1fr} dl.map dd{padding-left:12px;margin-bottom:6px}}
+ol.proc>li{margin-bottom:8px} .why{display:block;color:var(--muted);font-size:.93em;margin-top:2px;padding-left:10px;border-left:2px solid var(--line)}
+.why::before{content:"Why: ";font-weight:600;color:var(--accent)}
+p.cannow{border-top:1px dashed var(--line);padding-top:8px;margin-top:18px;color:var(--muted)} p.cannow b{color:var(--ink)}
+.checkpoint{margin:22px 0 10px;padding:4px 0 2px 14px;border-left:3px solid var(--accent)}
+.checkpoint h3{margin-top:6px}
+h2 .mins{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.box.onepage ol{margin:6px 0 0;padding-left:1.3em} .box.onepage li{margin-bottom:6px}
+.pill.skip{background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+
+/* responsive display maths (s15): joined version on wide screens, split version on phones */
+.eqw,.eqn{display:block}
+@media (max-width:759px){.eqw{display:none}}
+@media (min-width:760px){.eqn{display:none}}
+
+/* s15: What-is-this collapsed */
+details.idea{border-left:4px solid var(--accent)}
+details.idea>summary::after{content:" (tap to open)";font-weight:400;color:var(--muted);font-size:.85em}
+details.idea[open]>summary::after{content:""}
+
+/* s15: Why lines collapsed behind a small toggle */
+button.whyb{font:inherit;font-size:.78em;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:99px;padding:0 9px;margin-left:6px;cursor:pointer;vertical-align:1px;line-height:1.6}
+button.whyb[aria-expanded="true"]{background:transparent;border-color:var(--line)}
+.js .why.shut{display:none}
+
+/* MECH2422 additions (pilot B3) */
+section.prevsec{border-top:3px solid var(--prev);background:linear-gradient(180deg,var(--prev-soft),transparent 220px);padding-left:12px;padding-right:12px;border-radius:0 0 6px 6px}
+section.prevsec h2 .n{color:var(--prev)}
+section.prevsec>.box.prev:first-of-type>.tag{font-weight:600}
+.calcwhy{display:block;color:var(--muted);font-size:.9em;padding-left:10px}
+.figure canvas.plot+canvas.plot{margin-top:10px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:.93rem}
+.chain>span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.chain>i{font-style:normal;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{
+  wt:'\\,\\text{wt\\%}', degC:'\\,{}^\\circ\\mathrm{C}'}},
+  svg:{fontCache:'global'}};
+</script>
+<script src="assets/mathjax/tex-svg.js"></script>
+<style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style></head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <a class="home" href="index.html">← Start Here</a>
+  <p class="h">Chapter C2</p>
+  <ol>
+    <li><a href="#s0">0 · Where this chapter sits</a></li>
+    <li><a href="#s1">1 · What a composite is</a></li>
+    <li><a href="#s2">2 · Design strategy</a></li>
+    <li><a href="#s3">3 · Uses and advantages</a></li>
+    <li><a href="#s4">4 · Disadvantages</a></li>
+    <li><a href="#s5">5 · Types of composite</a></li>
+    <li><a href="#s6">6 · Fibre arrangement</a></li>
+    <li><a href="#s7">7 · Fibre properties, stress-strain</a></li>
+    <li><a href="#s8">8 · Processing: pultrusion</a></li>
+    <li><a href="#s9">9 · 4D printing</a></li>
+    <li><a href="#s10">10 · Laminates</a></li>
+    <li><a href="#s11">11 · Sandwich panels</a></li>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#mistakes">Common mistakes</a></li>
+    <li><a href="#find-mistake">Find the mistake</a></li>
+    <li><a href="#taster">Practice questions</a></li>
+  </ol>
+</nav>
+<main>
+<header class="top">
+  <span class="course">MECH2422 · Materials Science and Engineering · Chapter C2</span>
+  <h1>Composites</h1>
+  <div class="crumbs"><a href="index.html">← Start Here</a><a href="guide-C2.html">Exam guide for this chapter →</a><a href="note-C3.html">Next: C3 Manufacturing process considerations →</a></div>
+</header>
+
+<section id="s0">
+<h2><span class="n">0</span><span class="h2t">Where this chapter sits</span></h2>
+<p>A composite is a <b>team</b> of materials. Each member is good at one job and poor at another, so we combine them in one part and arrange them so that each covers the others' weaknesses. Reinforced concrete, plywood and a carbon-fibre bicycle frame all work this way.</p>
+<div class="box onepage"><span class="tag">Chapter on one page</span><ol>
+<li><a href="#s1">§1</a> Metals are heavy, ceramics are brittle and polymers are weak. A <b>composite</b> combines two or more distinct materials: a continuous <b>matrix</b> holds a discontinuous <b>reinforcement</b>.</li>
+<li><a href="#s2">§2</a> We design a composite by choosing the reinforcement's <b>concentration, size, shape, distribution and orientation</b>.</li>
+<li><a href="#s3">§3</a> Composites are used wherever high performance per kilogram matters (the Boeing 787 is 50 % composite). Advantages: high <b>specific strength</b>, design flexibility, corrosion resistance and durability.</li>
+<li><a href="#s4">§4</a> Disadvantages: they are <b>heterogeneous</b>, highly <b>anisotropic</b>, hard to inspect, and layers can debond.</li>
+<li><a href="#s5">§5</a> By reinforcement there are three types: <b>particle-reinforced, fibre-reinforced and structural</b>.</li>
+<li><a href="#s6">§6</a> Fibres may be continuous or short, aligned or random; aligned fibres make properties depend strongly on direction.</li>
+<li><a href="#s7">§7</a> Fibres are stiff, strong and light; along the fibres the composite follows the fibre. <span class="pill">Going further: rule of mixtures</span></li>
+<li><a href="#s8">§8</a> <b>Pultrusion</b> pulls resin-soaked fibres through a heated die to make long profiles.</li>
+<li><a href="#s9">§9</a> <b>4D printing</b>: printed fibre/hydrogel parts swell unevenly in water and change shape by design.</li>
+<li><a href="#s10">§10</a> <b>Laminates</b> stack plies at different angles; a 0/90/±45 stack is equally stiff in every in-plane direction.</li>
+<li><a href="#s11">§11</a> <b>Sandwich panels</b>: two strong faces on a light core give high bending stiffness at low density.</li>
+</ol></div>
+<p><b>You need:</b> the three classes of material and their bonding from <a href="note-A2.html" class="xref">A2</a>, stress, strain and Young's modulus from <a href="note-B1.html" class="xref">B1</a>, and thermoplastics, thermosets and crosslinks from <a href="note-C1.html" class="xref">C1</a>. <b>In the exam:</b> composites were never examined in the predecessor course, so there is no past-paper pattern. Expect explain-and-sketch questions (definitions, types, advantages and disadvantages, laminates, sandwich panels) and possibly a short calculation. Practise with the questions at the end of this note.</p>
+</section>
+
+<section id="s1">
+<h2><span class="n">1</span><span class="h2t">Classes of materials and what a composite is</span> <span class="mins">~4 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Think of a team. A goalkeeper is excellent in goal and poor up front; a striker is the opposite. Picked together and placed well, they make a team better than either alone. A composite does the same with materials: one material (the <b>matrix</b>) is the glue that holds the team together, and the other (the <b>reinforcement</b>) does the heavy lifting.</p></div></details>
+<h3>Why combine materials?</h3>
+<p>Each of the three classical classes of engineering material has a clear strength and a clear weakness. No single class is good at everything, which is the reason composites exist.</p>
+<div class="scroll"><table>
+<tr><th>Class</th><th>Good at</th><th>Poor at</th></tr>
+<tr><td><b>Metals</b></td><td>hard, strong, ductile (bend before breaking)</td><td>heavy</td></tr>
+<tr><td><b>Ceramics</b></td><td>hard, light weight</td><td>brittle (crack suddenly)</td></tr>
+<tr><td><b>Polymers</b></td><td>flexible, light weight</td><td>weak</td></tr>
+</table></div>
+<div class="box def"><span class="tag">Definition</span>
+<p>A <b>composite</b> is a material system made by combining two or more <b>distinct</b> materials to obtain specific features and properties. The materials stay distinct: you could see the boundary between them under a microscope.</p>
+<p class="word"><b>In words:</b> composite = matrix + dispersed phase (reinforcement).</p></div>
+<p>A composite has two kinds of <b>phase</b> (a region that is the same material throughout). The figure shows a cut through a fibre composite, with the fibres seen end-on as circles.</p>
+<div class="figure">
+  <p class="ttl">The two phases of a composite</p>
+  <canvas class="plot" id="f-phases" style="aspect-ratio:1/0.6" aria-label="Cross-section of a composite: a shaded matrix block containing many separate circular fibre ends"></canvas>
+  <p class="cap">The shaded block is the matrix and the orange circles are the dispersed phase. Notice that you can trace a path through the matrix between any two points, so it is <b>continuous</b>, whereas each fibre is an island, <b>discontinuous</b> and surrounded by matrix.</p>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th>Matrix</th><th>Reinforcement (dispersed phase)</th></tr>
+<tr><td>Geometry</td><td>continuous; surrounds the dispersed phase</td><td>discontinuous; each piece surrounded by matrix</td></tr>
+<tr><td>Typical nature</td><td>ductile, low density</td><td>stiff and strong</td></tr>
+<tr><td>Strength</td><td>usually 1/10 (or less) of the reinforcement's</td><td>high</td></tr>
+<tr><td>Examples</td><td>thermoplastic or thermoset polymer (<a href="note-C1.html" class="xref">C1</a>)</td><td>glass, carbon, or particles</td></tr>
+<tr><td>Job</td><td>holds the reinforcement in a favourable orientation, passes load to it, protects it</td><td>carries most of the load</td></tr>
+</table></div>
+<p>A composite is designed to show a <b>combination of the best characteristics</b> of each material. <b>Fibreglass</b> is the standard example: it gets its strength from the glass fibres and its flexibility from the polymer. Supplied as a woven glass cloth that is wetted with resin, it is used to wrap and repair pipes and to build boat hulls.</p>
+<div class="box thm"><span class="tag">Design goal</span><p>Obtain a <b>more desirable combination of properties</b> than any one of the constituents gives on its own, for example strong <i>and</i> light, or stiff <i>and</i> tough.</p></div>
+<div class="box warn"><span class="tag">Watch</span><p>An alloy is not a composite. In an alloy the elements mix on the atomic scale (<a href="note-B3.html" class="xref">B3</a>); in a composite the constituents stay as separate, recognisable materials joined at an interface.</p></div>
+<div class="checkpoint" id="chk-s1"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Which phase of a composite is continuous, and what does "continuous" mean here?</p>
+<details><summary>Hint</summary><div><p>Which phase could you walk through without ever leaving it?</p></div></details>
+<details><summary>Answer</summary><div><p>The matrix. It forms one connected body that surrounds every piece of the dispersed phase, so any two points in it are joined by a path through matrix alone.</p></div></details></div>
+<div class="q"><p class="qh">2. Give three jobs of the matrix.</p>
+<details><summary>Hint</summary><div><p>Think about holding, passing on and protecting.</p></div></details>
+<details><summary>Answer</summary><div><p>It holds the reinforcement in a favourable orientation, transfers the applied load to the reinforcement, and surrounds and protects it. It is usually ductile and of low density.</p></div></details></div>
+<div class="q"><p class="qh">3. Fibreglass: which constituent gives strength and which gives flexibility?</p>
+<details><summary>Hint</summary><div><p>Glass is stiff and strong; polymers are flexible.</p></div></details>
+<details><summary>Answer</summary><div><p>The glass fibres give strength; the polymer matrix gives flexibility.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> state the strengths and weaknesses of metals, ceramics and polymers, define a composite, and describe the matrix and reinforcement and their roles.</p>
+</section>
+
+<section id="s2">
+<h2><span class="n">2</span><span class="h2t">Design strategy: five things we can choose</span> <span class="mins">~2 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Picture reinforcing a slab of jelly with sticks. You can decide how many sticks, how big they are, whether they are sticks or pebbles, whether they are spread out or bunched, and which way they point. Each choice changes how the slab behaves. A composite designer has exactly these five dials.</p></div></details>
+<p>Once the matrix and reinforcement materials are chosen, the properties still depend on the <b>geometry</b> of the dispersed phase. There are five parameters.</p>
+<div class="scroll"><table>
+<tr><th>Parameter</th><th>Question it answers</th></tr>
+<tr><td>(a) <b>Concentration</b></td><td>How much reinforcement is there (its volume fraction)?</td></tr>
+<tr><td>(b) <b>Size</b></td><td>How big is each piece?</td></tr>
+<tr><td>(c) <b>Shape</b></td><td>Spheres, short rods, long fibres or plates?</td></tr>
+<tr><td>(d) <b>Distribution</b></td><td>Are the pieces spread evenly or clustered?</td></tr>
+<tr><td>(e) <b>Orientation</b></td><td>Which way do elongated pieces point?</td></tr>
+</table></div>
+<p>Each view of the figure shows a matrix block with its reinforcement: on the left a reference block, on the right the same block with one parameter changed. Pick a parameter with the buttons and read the explanation underneath.</p>
+<div class="figure">
+  <p class="ttl">The five design parameters of the dispersed phase</p>
+  <div class="ctrl"><span class="seg"><button type="button" data-design="conc" aria-pressed="true">Concentration</button><button type="button" data-design="size" aria-pressed="false">Size</button><button type="button" data-design="shape" aria-pressed="false">Shape</button><button type="button" data-design="dist" aria-pressed="false">Distribution</button><button type="button" data-design="orient" aria-pressed="false">Orientation</button></span></div>
+  <canvas class="plot" id="f-design" style="aspect-ratio:2/1;max-height:300px" aria-label="Two matrix blocks with reinforcing rods; the right block differs from the left in the chosen parameter"></canvas>
+  <div class="readout" id="design-out"></div>
+  <p class="cap">Only one parameter changes at a time, so you can see what each one means. Notice that orientation changes nothing about the amount of reinforcement, yet it decides the direction in which the composite is stiff.</p>
+</div>
+<p>For fibre composites, orientation, concentration and distribution have the biggest effect on strength and other properties (§6).</p>
+<div class="checkpoint" id="chk-s2"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Name the five geometric parameters of the dispersed phase.</p>
+<details><summary>Hint</summary><div><p>How much, how big, what form, where, which way.</p></div></details>
+<details><summary>Answer</summary><div><p>Concentration, size, shape, distribution and orientation.</p></div></details></div>
+<div class="q"><p class="qh">2. Two composites contain the same volume of the same fibres in the same matrix, yet one is much stiffer in the x direction. Which parameter most likely differs?</p>
+<details><summary>Hint</summary><div><p>The amount is the same, so it is not concentration.</p></div></details>
+<details><summary>Answer</summary><div><p>Orientation: the stiffer one has its fibres pointing along x.</p></div></details></div>
+<div class="q"><p class="qh">3. Why is a clustered distribution usually worse than an even one?</p>
+<details><summary>Hint</summary><div><p>What is left between the clusters?</p></div></details>
+<details><summary>Answer</summary><div><p>Clusters leave regions of unreinforced matrix, which is about ten times weaker, so those regions become weak spots where failure starts.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> list and explain the five design parameters and say which one controls the direction of stiffness.</p>
+</section>
+
+<section id="s3">
+<h2><span class="n">3</span><span class="h2t">Where composites are used and their advantages</span> <span class="mins">~6 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>A racing cyclist does not care only about how strong a frame is, but how strong it is <i>for its weight</i>, because every kilogram must be pushed up a hill. The same is true for an aircraft, which must lift its own structure on every flight. Composites win wherever strength per kilogram matters more than cost.</p></div></details>
+<h3>Where they are used</h3>
+<ul class="list">
+<li><b>Everyday and sport:</b> skis (a layered composite, §10), <b>CFRP</b> (carbon-fibre reinforced polymer) bicycle frames, <b>GFRP</b> (glass-fibre reinforced polymer) vehicle bodies, boat hulls and fibreglass repair wraps.</li>
+<li><b>Engineering:</b> aerospace, automobiles, pressure vessels and pipes, wind-turbine blades.</li>
+<li><b>Protection and medicine:</b> vehicle turret shields, bullet-proof shields, and medical scanner tables. In short, anywhere high-performance materials are wanted.</li>
+</ul>
+<h3>Composites in aircraft</h3>
+<p>The figure compares the structure of two airliners by mass share of each material. Each bar is one aircraft and adds up to 100 %.</p>
+<div class="figure">
+  <p class="ttl">Materials in two Boeing airliners (share of structure)</p>
+  <canvas class="plot" id="f-air" style="aspect-ratio:3.4/1;min-height:175px;max-height:180px" aria-label="Stacked bars: Boeing 777 11 percent composites, 70 aluminium, 7 titanium, 11 steel, 1 other; Boeing 787 50 percent composites, 20 aluminium, 15 titanium, 10 steel, 5 other"></canvas>
+  <p class="cap">The orange segment (composites) grows from 11 % in the 777 (launched 2000) to 50 % in the 787 Dreamliner (launched 2007), mostly replacing aluminium (70 % down to 20 %). The result is an aircraft about 16 tonnes lighter with about 20 % better fuel efficiency.</p>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th>Boeing 777</th><th>Boeing 787 Dreamliner</th></tr>
+<tr><td>Launched</td><td>2000</td><td>2007</td></tr>
+<tr><td>Composites</td><td>11 %</td><td><b>50 %</b></td></tr>
+<tr><td>Aluminium</td><td>70 %</td><td>20 %</td></tr>
+<tr><td>Titanium</td><td>7 %</td><td>15 %</td></tr>
+<tr><td>Steel</td><td>11 %</td><td>10 %</td></tr>
+<tr><td>Other</td><td>1 %</td><td>5 %</td></tr>
+</table></div>
+
+<h3>Advantages</h3>
+<div class="box def"><span class="tag">Definition</span>
+<p><b>Specific strength</b> is strength divided by density (the strength-to-weight ratio); <b>specific modulus</b> is stiffness divided by density.</p>
+\[\text{specific strength}=\frac{\sigma_{TS}}{\rho}\]
+<p class="word"><b>In words:</b> how much load a material carries per unit of its own weight.</p></div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(\sigma_{TS}\)</dt><dd>tensile strength, the highest stress before breaking (Pa)</dd>
+<dt>\(\rho\)</dt><dd>density (kg m⁻³); tables often give specific gravity, density ÷ density of water, so the ratio comes out in GPa</dd>
+</dl></div>
+<p>Use it to compare materials for parts that must be light, such as aircraft, vehicles and sports equipment. A material can have a modest strength yet a high specific strength if it is very light.</p>
+<p>The figure shows the range for each material as a bar. Switch between strength per weight and plain strength; the orange bars are composites (fibres in a polymer matrix: E-glass, S-glass, aramid, high-strength and intermediate-modulus carbon).</p>
+<div class="figure">
+  <p class="ttl">Specific strength and strength of structural materials</p>
+  <div class="ctrl"><span class="seg"><button type="button" data-spec="spec" aria-pressed="true">Specific strength</button><button type="button" data-spec="abs" aria-pressed="false">Strength (MPa)</button></span></div>
+  <canvas class="plot" id="f-spec" style="aspect-ratio:1.5/1;max-height:380px" aria-label="Horizontal range bars for woods, aluminium alloys, titanium, steels and five fibre composites; composites reach far higher specific strength"></canvas>
+  <p class="cap">On plain strength, titanium and steels overlap the composites. Per unit weight, every metal stays below about 200 while carbon composites reach about 1500 to 1850, roughly ten times more. That gap is the main reason for the 787's 50 %.</p>
+</div>
+<ol class="steps">
+<li><b>Higher specific strength.</b> Composites have a higher strength-to-weight ratio than many other materials. Because many combinations of resin and reinforcement are possible, the mechanical and physical properties of a structure can be <b>custom-tailored</b>.</li>
+<li><b>Design flexibility.</b> Composites can be moulded into complex shapes, giving designers freedom to create almost any configuration. Boats are a good example of this success.</li>
+<li><b>Corrosion resistance.</b> They resist severe chemical and temperature environments for a long time, so they are the material of choice for outdoor exposure, chemical handling and severe-environment service.</li>
+<li><b>Durability.</b> Composite structures have an exceedingly long life with low maintenance. In half a century of development, well-designed composite structures have yet to wear out.</li>
+</ol>
+<div class="box eg"><span class="tag">Example · durability</span>
+<p>In 1947 the U.S. Coast Guard built a series of forty-foot (about 12 m) patrol boats from polyester resin and glass fibre. They served until the early 1970s and were retired only because the design was outdated. Tests on the laminates after decommissioning found that only <b>2 to 3 %</b> of the original strength had been lost after <b>twenty-five years</b> of hard service.</p></div>
+<div class="checkpoint" id="chk-s3"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Why is specific strength, rather than strength, the right measure for an aircraft structure?</p>
+<details><summary>Hint</summary><div><p>What else must the aircraft lift besides its payload?</p></div></details>
+<details><summary>Answer</summary><div><p>The aircraft must carry its own structure, so what matters is how much load each kilogram of material can carry. A lighter structure with the same strength saves fuel (about 20 % for the 787).</p></div></details></div>
+<div class="q"><p class="qh">2. By what factor did the composite share rise from the 777 to the 787, and which material did it mostly replace?</p>
+<details><summary>Hint</summary><div><p>Compare 11 % with 50 %, and look at which share fell most.</p></div></details>
+<details><summary>Answer</summary><div><p>About 4.5 times (11 % to 50 %). It mostly replaced aluminium, which fell from 70 % to 20 %.</p></div></details></div>
+<div class="q"><p class="qh">3. List four advantages of composites.</p>
+<details><summary>Hint</summary><div><p>Weight, shape, chemistry, lifetime.</p></div></details>
+<details><summary>Answer</summary><div><p>High specific strength (and tailorable properties), design flexibility (complex moulded shapes), corrosion resistance, and durability with low maintenance.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> give applications of composites, use the aircraft data, define specific strength, and explain the four main advantages with an example.</p>
+</section>
+
+<section id="s4">
+<h2><span class="n">4</span><span class="h2t">Disadvantages</span> <span class="mins">~4 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>A bundle of uncooked spaghetti is hard to snap by pulling along the strands, but easy to split sideways between them. A composite has the same personality: superb in the direction its fibres run, much weaker across them, and different from one spot to the next. Those traits are what make it harder to design with and to inspect than a metal.</p></div></details>
+<div class="box def"><span class="tag">Definitions</span>
+<p><b>Homogeneous</b>: the same properties at every point. <b>Heterogeneous</b>: properties vary from point to point.</p>
+<p><b>Isotropic</b>: the same properties in every direction. <b>Anisotropic</b>: properties depend on the direction in which you measure.</p></div>
+<ol class="steps">
+<li><b>Composites are heterogeneous.</b> Properties vary from point to point (fibre or matrix, rich or poor in fibre), whereas most engineering structural materials are homogeneous.</li>
+<li><b>Composites are highly anisotropic.</b> The strength changes as the direction of measurement changes, whereas most structural materials are isotropic. As a result <b>all</b> other properties, such as stiffness, thermal expansion, thermal and electrical conductivity and creep resistance, are anisotropic too. The relationship between stress and strain is therefore much more complicated than in isotropic materials.</li>
+<li><b>Composites are difficult to inspect with conventional methods.</b> Damage can hide between layers or inside the part, out of sight of visual checks and ordinary non-destructive tests.</li>
+<li><b>Layers can debond.</b> The interface between constituents (fibre and matrix, or face and core in a sandwich) can separate, and the part then loses most of its strength.</li>
+</ol>
+<p>The figure plots, for each direction in the plane, how strong or stiff the material is: the distance from the centre to the outline is the property measured in that direction.</p>
+<div class="figure">
+  <p class="ttl">Isotropic versus anisotropic: property in each direction</p>
+  <canvas class="plot" id="f-polar" style="aspect-ratio:2/1;min-height:220px;max-height:300px" aria-label="Two polar plots: a circle for an isotropic metal, and a narrow peanut shape pointing along the fibres for an aligned-fibre composite"></canvas>
+  <p class="cap">The metal's outline is a circle: the same in every direction. The aligned composite's outline is long along the fibres (vertical) and pinched across them, so a load just 30° off the fibre direction already meets a much less stiff material.</p>
+</div>
+<div class="box eg"><span class="tag">Example · hidden damage</span>
+<p>American Airlines Flight 587 broke apart over New York on 12 November 2001; 265 people died. The 27-foot-high (about 8 m) tail fin of the Airbus A300, made largely of a graphite (carbon-fibre) composite, tore off. The crash was caused by damage at the base of the tail that had gone <b>undetected despite routine non-destructive testing and visual inspections</b>.</p></div>
+<div class="box eg"><span class="tag">Example · debonding</span>
+<p>In November 1999 the America's Cup yacht "Young America" broke in two because the <b>face sheets de-bonded from the core</b> of its sandwich structure (§11).</p></div>
+<div class="checkpoint" id="chk-s4"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Explain the difference between heterogeneous and anisotropic.</p>
+<details><summary>Hint</summary><div><p>One is about position, the other about direction.</p></div></details>
+<details><summary>Answer</summary><div><p>Heterogeneous: properties change from <i>point to point</i>. Anisotropic: properties at one point change with the <i>direction</i> of measurement. A composite is both.</p></div></details></div>
+<div class="q"><p class="qh">2. Why did the Flight 587 example show a disadvantage of composites?</p>
+<details><summary>Hint</summary><div><p>Was the damage found before the flight?</p></div></details>
+<details><summary>Answer</summary><div><p>The damage at the base of the composite tail fin was not detected by routine non-destructive testing or visual inspection: composites are hard to inspect by conventional methods.</p></div></details></div>
+<div class="q"><p class="qh">3. Besides strength, name three properties that become anisotropic in an aligned-fibre composite.</p>
+<details><summary>Hint</summary><div><p>Mechanical, thermal, electrical.</p></div></details>
+<details><summary>Answer</summary><div><p>Any three of stiffness, thermal expansion, thermal conductivity, electrical conductivity and creep resistance.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> state and explain the four disadvantages of composites, with the Flight 587 and Young America examples.</p>
+</section>
+
+<section id="s5">
+<h2><span class="n">5</span><span class="h2t">Types of composite: particle, fibre and structural</span> <span class="mins">~2 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Think of three ways to strengthen a cake: stir in nuts (particles), bake in strands of spaghetti (fibres), or stack thin cake layers with cream between them (structural layers). The reinforcement's form is how we sort composites.</p></div></details>
+<p>Composites are classified by the form of their reinforcement. The figure shows one block of each type.</p>
+<div class="figure">
+  <p class="ttl">The three types of composite by reinforcement</p>
+  <canvas class="plot" id="f-types" style="aspect-ratio:2.4/1;max-height:250px" aria-label="Three blocks: one with scattered particles, one with vertical fibres, one made of stacked layers"></canvas>
+  <p class="cap">Left, small particles scattered through the matrix; middle, long fibres running through it; right, a structure built from whole layers or panels. Fibre-reinforced and structural composites (names in orange) are the two this chapter treats in detail.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Type</th><th>Reinforcement</th><th>Example</th></tr>
+<tr><td><b>Particle-reinforced</b></td><td>roughly equal-sized particles in every direction</td><td>carbon particles in a plastic ski base</td></tr>
+<tr><td><b>Fibre-reinforced</b></td><td>fibres, long compared with their diameter</td><td>CFRP bicycle frame, GFRP car bodies</td></tr>
+<tr><td><b>Structural</b></td><td>layers or panels: laminates (§10), sandwich panels (§11)</td><td>plywood, skis, aircraft floor panels</td></tr>
+</table></div>
+<h3>Fibre-reinforced composites</h3>
+<ul class="list">
+<li>Reinforcing fibres can be <b>metals, ceramics, glasses or graphite (carbon)</b>.</li>
+<li><b>Fibres increase the modulus</b> (stiffness) of the matrix. The strong chemical bonds along a fibre's length give it a very high modulus in that direction.</li>
+<li>Fibres are <b>difficult to process</b> into composites, which makes fibre composites relatively <b>expensive</b>.</li>
+<li>They appear in the most advanced, and so most expensive, sports equipment, for example a time-trial racing bicycle frame of <b>carbon fibres in a thermoset polymer</b> matrix. Race-car and some car body parts are <b>glass fibres in a thermoset</b> matrix.</li>
+</ul>
+<div class="checkpoint" id="chk-s5"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Name the three types of composite and give an example of each.</p>
+<details><summary>Hint</summary><div><p>Sort by the shape of the reinforcement.</p></div></details>
+<details><summary>Answer</summary><div><p>Particle-reinforced (carbon particles in a plastic ski base), fibre-reinforced (carbon fibre in thermoset: bicycle frame), structural (plywood, sandwich panels).</p></div></details></div>
+<div class="q"><p class="qh">2. Why does a fibre have a very high modulus along its length?</p>
+<details><summary>Hint</summary><div><p>Which bonds are stretched when you pull along the fibre?</p></div></details>
+<details><summary>Answer</summary><div><p>Pulling along the fibre stretches the strong chemical bonds that run along its length, and these resist stretching strongly.</p></div></details></div>
+<div class="q"><p class="qh">3. Give one reason fibre composites are expensive.</p>
+<details><summary>Hint</summary><div><p>Making the part, not the raw material.</p></div></details>
+<details><summary>Answer</summary><div><p>Fibres are difficult to process into composites: they must be placed, aligned and wetted by the matrix, often by hand or with special machines.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> classify a composite as particle, fibre or structural, and explain why fibres stiffen a matrix and why fibre composites cost more.</p>
+</section>
+
+<section id="s6">
+<h2><span class="n">6</span><span class="h2t">Fibre arrangement and anisotropy</span> <span class="mins">~2 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Imagine a rope made of straws glued together. Pull along the straws and every straw resists; pull sideways and only the glue holds. Long straws all pointing the same way give the strongest rope in one direction; short straws pointing every which way give a mat that is moderately strong in all directions.</p></div></details>
+<p>The <b>arrangement</b> (orientation) of the fibres relative to one another, the fibre <b>concentration</b> and the <b>distribution</b> all strongly affect the strength and other properties of a fibre composite. Fibres are described by two choices: continuous or discontinuous (short), and aligned or randomly oriented.</p>
+<div class="figure">
+  <p class="ttl">Fibre orientations in fibre-reinforced composites</p>
+  <canvas class="plot" id="f-arr" style="aspect-ratio:1.8/1;max-height:340px" aria-label="Three panels: continuous aligned fibres, short aligned fibres, short randomly oriented fibres; arrows mark the longitudinal and transverse directions"></canvas>
+  <p class="cap">The purple arrow is the <b>longitudinal</b> direction (along the fibres) and the red arrow the <b>transverse</b> direction (across them). Read left to right: the reinforcement becomes less effective along the fibres but more even between directions.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Arrangement</th><th>Longitudinal</th><th>Transverse</th><th>Overall</th></tr>
+<tr><td><b>Continuous, aligned</b></td><td>strongest reinforcement</td><td>weak (matrix-controlled)</td><td>highly anisotropic</td></tr>
+<tr><td><b>Discontinuous, aligned</b></td><td>strong, less than continuous</td><td>weak</td><td>anisotropic</td></tr>
+<tr><td><b>Discontinuous, random</b></td><td>moderate</td><td>moderate (same)</td><td>nearly isotropic in the plane</td></tr>
+</table></div>
+<div class="box thm"><span class="tag">Key point</span>
+<p>The properties of a composite with <b>aligned</b> fibres are <b>highly anisotropic</b>: they depend on direction. The longitudinal direction gets the stronger reinforcement.</p></div>
+<p>Short fibres reinforce less because load must pass from the matrix into each fibre through shear at its surface. Near each fibre end the fibre is not fully loaded, so a short fibre spends a larger share of its length under-used.</p>
+<div class="checkpoint" id="chk-s6"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. For continuous aligned fibres, in which direction is the composite strongest, and why is it weak in the other?</p>
+<details><summary>Hint</summary><div><p>Which constituent carries the load in each direction?</p></div></details>
+<details><summary>Answer</summary><div><p>Strongest longitudinally (along the fibres), where the fibres carry the load. Transversely the load must pass through the much weaker matrix, so the composite is weak.</p></div></details></div>
+<div class="q"><p class="qh">2. You need a moulded panel loaded about equally in all in-plane directions. Which arrangement suits it, and what do you give up?</p>
+<details><summary>Hint</summary><div><p>Even in every direction versus best in one.</p></div></details>
+<details><summary>Answer</summary><div><p>Discontinuous, randomly oriented fibres give nearly the same properties in every in-plane direction, at the cost of the much higher stiffness and strength that aligned continuous fibres give in one direction.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> describe the three fibre arrangements, name the longitudinal and transverse directions, and explain why aligned fibres give anisotropic properties.</p>
+</section>
+
+<section id="s7">
+<h2><span class="n">7</span><span class="h2t">Fibre properties and the stress-strain response</span> <span class="mins">~8 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Tie a steel cable and a rubber band side by side between two hooks and pull. Both stretch by the same amount, but the stiff cable takes almost all the force. That is what happens when an aligned fibre composite is pulled along its fibres: the stiff fibres carry most of the load, and the matrix mainly holds them in place, until the fibres break.</p></div></details>
+<h3>Properties of reinforcing materials</h3>
+<p>The table lists common reinforcements, grouped as <b>whiskers</b> (very thin, nearly perfect single crystals), <b>fibres</b> and <b>metallic wires</b>. Specific gravity is density divided by the density of water, so dividing a strength or modulus in GPa by it gives the specific value in GPa.</p>
+<div class="scroll"><table>
+<tr><th>Material</th><th>Specific gravity</th><th>Tensile strength, GPa (10⁶ psi)</th><th>Specific strength (GPa)</th><th>Modulus of elasticity, GPa (10⁶ psi)</th><th>Specific modulus (GPa)</th></tr>
+<tr><th colspan="6">Whiskers</th></tr>
+<tr><td>Graphite</td><td>2.2</td><td>20 (3)</td><td>9.1</td><td>700 (100)</td><td>318</td></tr>
+<tr><td>Silicon nitride</td><td>3.2</td><td>5–7 (0.75–1.0)</td><td>1.56–2.2</td><td>350–380 (50–55)</td><td>109–118</td></tr>
+<tr><td>Aluminium oxide</td><td>4.0</td><td>10–20 (1–3)</td><td>2.5–5.0</td><td>700–1500 (100–220)</td><td>175–375</td></tr>
+<tr><td>Silicon carbide</td><td>3.2</td><td>20 (3)</td><td>6.25</td><td>480 (70)</td><td>150</td></tr>
+<tr><th colspan="6">Fibres</th></tr>
+<tr><td>Aluminium oxide</td><td>3.95</td><td>1.38 (0.2)</td><td>0.35</td><td>379 (55)</td><td>96</td></tr>
+<tr><td>Aramid (Kevlar 49)</td><td>1.44</td><td>3.6–4.1 (0.525–0.600)</td><td>2.5–2.85</td><td>131 (19)</td><td>91</td></tr>
+<tr><td>Carbon</td><td>1.78–2.15</td><td>1.5–4.8 (0.22–0.70)</td><td>0.70–2.70</td><td>228–724 (32–100)</td><td>106–407</td></tr>
+<tr><td>E-glass</td><td>2.58</td><td>3.45 (0.5)</td><td>1.34</td><td>72.5 (10.5)</td><td>28.1</td></tr>
+<tr><td>Boron</td><td>2.57</td><td>3.6 (0.52)</td><td>1.40</td><td>400 (60)</td><td>156</td></tr>
+<tr><td>Silicon carbide</td><td>3.0</td><td>3.9 (0.57)</td><td>1.30</td><td>400 (60)</td><td>133</td></tr>
+<tr><td>UHMWPE (Spectra 900)</td><td>0.97</td><td>2.6 (0.38)</td><td>2.68</td><td>117 (17)</td><td>121</td></tr>
+<tr><th colspan="6">Metallic wires</th></tr>
+<tr><td>High-strength steel</td><td>7.9</td><td>2.39 (0.35)</td><td>0.30</td><td>210 (30)</td><td>26.6</td></tr>
+<tr><td>Molybdenum</td><td>10.2</td><td>2.2 (0.32)</td><td>0.22</td><td>324 (47)</td><td>31.8</td></tr>
+<tr><td>Tungsten</td><td>19.3</td><td>2.89 (0.42)</td><td>0.15</td><td>407 (59)</td><td>21.1</td></tr>
+</table></div>
+<p>The figure plots the same table: specific strength across, specific modulus up, both on log scales. Shaded bars show materials given as a range.</p>
+<div class="figure">
+  <p class="ttl">Reinforcements: specific modulus against specific strength</p>
+  <canvas class="plot" id="f-tab" style="aspect-ratio:1.35/1;max-height:440px" aria-label="Log-log scatter: whiskers top right, polymer and ceramic fibres in the middle, metal wires bottom left"></canvas>
+  <p class="cap">Up and to the right is better per kilogram. The metal wires sit bottom left: they are strong in absolute terms (2.2 to 2.9 GPa) but heavy, so their specific values are low. Whiskers are best of all, and light polymer fibres (aramid, UHMWPE) reach about twice the specific strength of E-glass.</p>
+</div>
+<div class="box eg"><span class="tag">Example · reading the table</span>
+<p>E-glass: \(3.45/2.58=1.34\) GPa and \(72.5/2.58=28.1\) GPa. High-strength steel wire: \(2.39/7.9=0.30\) GPa and \(210/7.9=26.6\) GPa. The two have almost the same specific modulus, but E-glass has about 4.5 times the specific strength.</p></div>
+
+<h3>Stress-strain response along the fibres</h3>
+<p>The figure first shows the fibre and the matrix tested on their own, then the composite pulled along its fibres. Use the buttons to switch view; the axes are stress against strain, not to scale.</p>
+<div class="figure">
+  <p class="ttl">Stress-strain curves: fibre, matrix and aligned composite</p>
+  <div class="ctrl"><span class="seg"><button type="button" data-ss="a" aria-pressed="true">(a) Fibre and matrix alone</button><button type="button" data-ss="b" aria-pressed="false">(b) The composite</button></span></div>
+  <canvas class="plot" id="f-ss" style="aspect-ratio:1.3/1;max-height:420px" aria-label="Stress-strain curves: a steep straight fibre line ending in a cross, a shallow curved matrix line reaching much larger strain; in view b the composite curve lies between them with stage I and stage II"></canvas>
+  <p class="cap">In (a) the fibre (red) is stiff and brittle: a straight line to its fracture strength \(\sigma^*_f\) at a small strain \(\varepsilon_{f}^{*}\;\). The matrix (blue) is less stiff and ductile, reaching \(\sigma^*_m\) only at a much larger strain; \(\sigma'_m\) is its stress at the fibre's fracture strain. In (b) the composite (green) lies between the two and fails when the fibres break.</p>
+</div>
+<ol class="steps">
+<li><b>Stage I:</b> fibre and matrix both deform elastically. The composite's curve is straight and steep, between the two slopes.</li>
+<li><b>Stage II:</b> from the matrix's yield strain \(\varepsilon_{ym}\) the matrix deforms plastically while the fibres stay elastic. The curve bends to a lower slope, now set almost entirely by the fibres.</li>
+<li><b>Failure:</b> at the fibre fracture strain \(\varepsilon_{f}^{*}\;\) the fibres break, at the composite's longitudinal tensile strength \(\sigma^*_{cl}\). The load passes to the matrix, which cannot carry it, so the stress drops.</li>
+</ol>
+<div class="box warn"><span class="tag">Watch</span><p>The composite fails at the <b>fibre's</b> fracture strain, not the matrix's. The matrix's large ductility is mostly unused in tension along the fibres.</p></div>
+
+<div class="box beyond"><span class="tag">Going further · the rule of mixtures (iso-strain and iso-stress)</span>
+<p>This is the standard way to estimate the stiffness of an aligned fibre composite from its constituents, and it explains why the composite is so anisotropic.</p>
+<p><b>Iso-strain (load along the fibres).</b> Fibres and matrix are bonded side by side, so they stretch by the same strain \(\varepsilon\). Their forces add, and each force is stress × area. Dividing by the total area gives a weighted average:</p>
+\[E_{cl}=E_m V_m+E_f V_f\]
+<p class="word"><b>In words:</b> the longitudinal modulus is the volume-weighted average of the two moduli.</p>
+<p><b>Iso-stress (load across the fibres).</b> Now fibre and matrix are in series, like links in a chain: each carries the same stress, and their strains add.</p>
+\[\frac{1}{E_{ct}}=\frac{V_m}{E_m}+\frac{V_f}{E_f}\]
+<p class="word"><b>In words:</b> across the fibres the compliances (1/E) average, so the soft matrix dominates.</p>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(V_f,\ V_m\)</dt><dd>volume fractions of fibre and matrix; \(V_f+V_m=1\)</dd>
+<dt>\(E_f,\ E_m\)</dt><dd>Young's moduli of fibre and matrix</dd>
+<dt>\(E_{cl}\)</dt><dd>composite modulus along the fibres (upper bound)</dd>
+<dt>\(E_{ct}\)</dt><dd>composite modulus across the fibres (lower bound)</dd>
+</dl></div>
+<p>Change the fibre volume fraction with the control for E-glass (72.5 GPa) in epoxy (taken as 3.0 GPa). The green line is iso-strain, the purple curve iso-stress.</p>
+<div class="figure">
+  <p class="ttl">Rule of mixtures: E-glass in epoxy</p>
+  <canvas class="plot" id="f-rom" style="aspect-ratio:1.5/1;max-height:360px" aria-label="Modulus against fibre volume fraction: a straight line from 3 to 72.5 GPa and a low curve that only rises near full fibre content"></canvas>
+  <div class="ctrl"><label>Fibre volume fraction \(V_f\) <input type="range" id="rom-V" min="0" max="100" step="1" value="40"></label></div>
+  <div class="readout" id="rom-out"></div>
+  <p class="cap">The gap between the line and the curve is the anisotropy. At \(V_f=0.4\) the composite is about six times stiffer along the fibres than across them, and the fibres, only 40 % of the volume, carry about 94 % of a load along them.</p>
+</div>
+<details><summary>Show the calculation: both rules, and the worked example</summary><div>
+<ol class="steps">
+<li>Iso-strain: force balance \(F_c=F_m+F_f\), so \(\sigma_c A_c=\sigma_m A_m+\sigma_f A_f\). <span class="calcwhy">The two constituents share the load side by side.</span></li>
+<li>Divide by \(A_c\); for aligned fibres the area fractions equal the volume fractions: \(\sigma_c=\sigma_m V_m+\sigma_f V_f\).</li>
+<li>Same strain in both, so divide by \(\varepsilon\): \(E_{cl}=E_mV_m+E_fV_f\). <span class="calcwhy">Each \(\sigma/\varepsilon\) is a modulus while both are elastic.</span></li>
+<li>Load share: \(\dfrac{F_f}{F_m}=\dfrac{E_fV_f}{E_mV_m}\). For \(V_f=0.4\): \[\begin{aligned}\frac{F_f}{F_c}&=\frac{0.4\times72.5}{0.4\times72.5+0.6\times3.0}\\&=\frac{29}{30.8}=0.94\end{aligned}\]</li>
+<li>Iso-stress: same stress, strains add in proportion to thickness: \(\varepsilon_c=V_m\varepsilon_m+V_f\varepsilon_f\). Divide by \(\sigma\): \(1/E_{ct}=V_m/E_m+V_f/E_f\).</li>
+<li>Example, \(V_f=0.4\): \(E_{cl}=0.6\times3.0+0.4\times72.5=30.8\) GPa; \(1/E_{ct}=0.6/3.0+0.4/72.5=0.2055\), so \(E_{ct}=4.87\) GPa. Ratio \(30.8/4.87\approx6.3\).</li>
+<li>Strength along the fibres: at fibre fracture the matrix is at \(\sigma'_m\), so \(\sigma^*_{cl}=\sigma'_m(1-V_f)+\sigma^*_fV_f\). This is the failure point in view (b) above.</li>
+</ol>
+<p>Real transverse moduli are a little above the iso-stress value, because the fibres are not continuous layers. The two rules bound the true value.</p>
+</div></details>
+</div>
+<div class="checkpoint" id="chk-s7"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. From the table, which reinforcement has the highest specific modulus, and why are metal wires poor on a per-weight basis?</p>
+<details><summary>Hint</summary><div><p>Look at the last column, then at the specific gravities of the wires.</p></div></details>
+<details><summary>Answer</summary><div><p>Carbon fibre at the top of its range (407 GPa), then aluminium-oxide whiskers (up to 375 GPa) and graphite whiskers (318 GPa). Metal wires have high strength and modulus but specific gravities of 7.9 to 19.3, so dividing by density leaves low values (21 to 32 GPa).</p></div></details></div>
+<div class="q"><p class="qh">2. What happens at the start of Stage II, and why does the slope fall?</p>
+<details><summary>Hint</summary><div><p>Which constituent yields first?</p></div></details>
+<details><summary>Answer</summary><div><p>The matrix reaches its yield strain \(\varepsilon_{ym}\) and starts to deform plastically. It now adds little extra stress per unit strain, so the slope is set almost entirely by the elastic fibres and is lower than in Stage I.</p></div></details></div>
+<div class="q"><p class="qh">3. At what strain does an aligned composite loaded along its fibres fail?</p>
+<details><summary>Hint</summary><div><p>Which constituent breaks first?</p></div></details>
+<details><summary>Answer</summary><div><p>At the fibre fracture strain \(\varepsilon_{f}^{*}\;\). When the fibres break, the matrix cannot carry the load.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> read and use a table of fibre properties, compute specific strength and modulus, explain the stress-strain curves of fibre, matrix and composite, and (going further) estimate composite moduli with the rule of mixtures.</p>
+</section>
+
+<section id="s8">
+<h2><span class="n">8</span><span class="h2t">Processing fibre composites: pultrusion</span> <span class="mins">~3 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Think of pulling wet spaghetti strands through a hot, shaped hole: they come out the other side stuck together and set into the hole's shape. Pultrusion ("pull" + "extrusion") does this with resin-soaked fibres, producing an endless bar with a constant cross-section.</p></div></details>
+<p><b>Pultrusion</b> makes continuous lengths of composite with a constant cross-section, such as rods, tubes, beams and channels, with all fibres continuous and aligned along the length. The figure shows the production line from left to right.</p>
+<div class="figure">
+  <p class="ttl">The pultrusion line</p>
+  <canvas class="plot" id="f-pult" style="aspect-ratio:3.4/1;max-height:220px" aria-label="Fibre rovings feed through a resin bath, a preforming die and a heated curing die; pullers draw the finished profile to the right"></canvas>
+  <p class="cap">Continuous fibre bundles leave the spools on the left, dip through the resin bath, are squeezed to shape in the preforming die and set in the heated curing die. The pullers on the right provide the force that draws everything through, which is where the name comes from.</p>
+</div>
+<ol class="steps proc">
+<li><b>Do:</b> unwind continuous <b>fibre rovings</b> (untwisted bundles of fibres) from spools. <span class="why">Continuous fibres give the highest strength along the part.</span></li>
+<li><b>Do:</b> pull them through a <b>resin impregnation tank</b>. <span class="why">Every fibre must be wetted so the matrix can bond to it.</span></li>
+<li><b>Do:</b> pass them through a <b>preforming die</b>. <span class="why">It gathers the fibres into the cross-section and squeezes out excess resin.</span></li>
+<li><b>Do:</b> pass them through a heated <b>curing die</b>. <span class="why">Heat cures the thermoset resin, fixing the shape and the fibre alignment.</span></li>
+<li><b>Do:</b> grip the solid profile with <b>pullers</b> and cut it to length. <span class="why">Pulling, not pushing, keeps the fibres straight and tensioned.</span></li>
+</ol>
+<p>Pultrusion is continuous and easy to automate, so it is cheap per metre. It is limited to constant cross-sections and gives fibres only along the length, so the product is strong along it and weak across (§6). Fibreglass-reinforced polymer (FRP) gratings, ladder rails and structural profiles are made this way.</p>
+<div class="box beyond"><span class="tag">Going further · other common processes</span>
+<ul class="list">
+<li><b>Hand lay-up:</b> fibre cloth is laid in an open mould and wetted with resin by hand; suits boats and one-off parts.</li>
+<li><b>Prepreg:</b> fibre tape pre-impregnated with partly cured resin is stacked in layers and cured under heat and pressure; this is how laminates (§10) for aircraft are made.</li>
+<li><b>Filament winding:</b> resin-wetted fibres are wound onto a rotating mandrel; suits pressure vessels and pipes.</li>
+</ul></div>
+<div class="checkpoint" id="chk-s8"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Put the pultrusion stages in order: curing die, pullers, fibre rovings, preforming die, resin tank.</p>
+<details><summary>Hint</summary><div><p>Follow the fibre from spool to finished bar.</p></div></details>
+<details><summary>Answer</summary><div><p>Fibre rovings → resin impregnation tank → preforming die → curing die → pullers.</p></div></details></div>
+<div class="q"><p class="qh">2. Could pultrusion make a bicycle frame? Explain.</p>
+<details><summary>Hint</summary><div><p>What shapes can it make?</p></div></details>
+<details><summary>Answer</summary><div><p>Not the whole frame: pultrusion only makes straight profiles of constant cross-section with fibres along the length. It could make straight tubes, but the joints and shaped parts need moulding (for example prepreg lay-up).</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> describe the pultrusion process stage by stage, explain each stage's purpose, and state its products and limits.</p>
+</section>
+
+<section id="s9">
+<h2><span class="n">9</span><span class="h2t">4D printing: hydrogels and anisotropic swelling</span> <span class="mins">~8 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>A pine cone opens when dry and closes when wet, with no motor: its scales are built from layers that swell by different amounts. 4D printing copies this trick. We print an object whose internal fibres are arranged so that, when it soaks up water, some directions swell more than others and the object bends into a planned new shape. Time is the "fourth dimension".</p></div></details>
+<div class="box def"><span class="tag">Definition</span>
+<p><b>4D printing</b> is the fabrication of 3D objects that can then <b>change their shape over time</b> in response to an environmental <b>stimulus</b>. The change is programmed into the object, and the stimulus can be water, temperature, touch, pH (acidity), light and so on. The idea was proposed by Skylar Tibbits at MIT; an early demonstration was a printed strand that folds itself into the letters "MIT" when placed in water.</p></div>
+<h3>Hydrogels: a water-responsive material</h3>
+<p>A <b>hydrogel</b> is a polymer whose chains are <b>hydrophilic</b> (they attract water) and joined by <b>crosslinks</b> (chemical links between chains, <a href="note-C1.html" class="xref">C1</a>) into a three-dimensional network. The network can hold large amounts of water. Soft contact lenses are hydrogels, for example PHEMA, poly(2-hydroxyethyl methacrylate), whose OH groups attract water.</p>
+<p>The figure shows a hydrogel network taking up water. Move the water-uptake control from dry to swollen and watch the chains straighten and the network expand.</p>
+<div class="figure">
+  <p class="ttl">Swelling of a hydrogel</p>
+  <canvas class="plot" id="f-gel" style="aspect-ratio:1.6/1;max-height:320px" aria-label="A crosslinked polymer network: tangled and compact when dry, expanded with water between straightened chains when swollen"></canvas>
+  <div class="ctrl"><label>Water uptake <input type="range" id="gel-s" min="0" max="100" step="1" value="60"></label></div>
+  <div class="readout" id="gel-out"></div>
+  <p class="cap">Dry, the chains are collapsed into a compact tangle. As water enters, the chains are pushed apart and straighten, and the network expands in volume. The crosslinks (dots) stop the chains from separating completely, so the gel swells instead of dissolving.</p>
+</div>
+<p>A small dry piece of hydrogel placed in water swells into a much larger transparent piece. On its own, a uniform hydrogel swells by the <b>same strain in every direction</b> (isotropic swelling), so it grows but does not change shape.</p>
+<h3>Anisotropic swelling of fibre-reinforced hydrogels</h3>
+<p>Now embed stiff <b>cellulose fibrils</b> (tiny fibres of plant cellulose), all aligned, in the hydrogel. The composite is stiffer along the fibrils than across them, and the stiff fibrils resist stretching along their length. So the gel swells <b>less along the fibrils and more across them</b>.</p>
+<div class="box thm"><span class="tag">Anisotropic swelling</span>
+\[E_\parallel\gt E_\perp\quad\Rightarrow\quad\alpha_\parallel\lt\alpha_\perp\]
+<p class="word"><b>In words:</b> stiffer along the fibres means it swells less along the fibres.</p></div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(E_\parallel,\ E_\perp\)</dt><dd>elastic modulus along (∥) and across (⊥) the fibrils: an anisotropic modulus</dd>
+<dt>\(\alpha_\parallel,\ \alpha_\perp\)</dt><dd>swelling strain (change in length ÷ original length) along and across the fibrils: an anisotropic strain</dd>
+</dl></div>
+<p>The left of the figure is one aligned block; the dashed outline is its dry size. The right is a strip made of two such layers bonded together with their fibrils at 90° to each other. Move the swelling control to let both take up water.</p>
+<div class="figure">
+  <p class="ttl">Anisotropic swelling and the bending it causes</p>
+  <canvas class="plot" id="f-swell" style="aspect-ratio:1.9/1;max-height:320px" aria-label="Left: a block with vertical fibrils grows more in width than in height when swollen. Right: a two-layer strip that curls as it swells"></canvas>
+  <div class="ctrl"><label>Swelling <input type="range" id="sw-s" min="0" max="100" step="1" value="100"></label></div>
+  <div class="readout" id="sw-out"></div>
+  <p class="cap">The block widens by about 45 % across the fibrils but lengthens by only about 20 % along them, so it changes shape, not just size. In the bilayer, the layer with fibrils across the strip grows more in length than the layer with fibrils along it; since they are bonded, the strip must curl, like a bimetallic strip when heated.</p>
+</div>
+<p>A printed lattice uses this: its filaments in different layers run in different directions, so on swelling it bends from a flat disc into a curved saddle-like shell. Choosing the printing path chooses the final shape.</p>
+<h3>3D printing water-responsive composites = 4D printing</h3>
+<p>The parts are made by <b>extrusion 3D printing</b>: a paste of hydrogel and cellulose fibrils is pushed through a fine nozzle and laid down along a programmed path. The <b>shear</b> in the nozzle (layers of paste sliding past each other) lines the fibrils up along the printing direction. Under a microscope, a cast (poured) sample shows randomly oriented fibrils, an isotropic material, whereas a printed filament shows fibrils lying parallel, a unidirectional material.</p>
+<p>The figure plots measured swelling strains of printed filaments against the nozzle diameter. Filled dots are the strain across the fibrils, open squares the strain along them.</p>
+<div class="figure">
+  <p class="ttl">Swelling strain against nozzle diameter</p>
+  <canvas class="plot" id="f-nozzle" style="aspect-ratio:1.5/1;max-height:340px" aria-label="Transverse swelling strain falls from about 0.47 to 0.26 as nozzle diameter rises from 150 to 1540 micrometres; longitudinal strain stays about 0.12 to 0.21"></canvas>
+  <p class="cap">Across the fibrils the strain is always larger, about 0.47 against 0.20 for the finest nozzle (about 150 µm), a ratio of about 2.3. As the nozzle widens the transverse strain falls to about 0.26 at about 1540 µm while the longitudinal strain stays near 0.12 to 0.21, so the ratio drops to about 1.5. A finer nozzle shears the paste more and aligns the fibrils better.</p>
+</div>
+<p>Under water, printed flat flowers and petal-shaped strips curl and twist into three-dimensional shapes on their own, each petal bending according to the direction its filaments were printed. This dynamic shape change under water is 4D printing.</p>
+<ol class="steps proc">
+<li><b>Do:</b> design the target shape and work out which regions must bend which way. <span class="why">The shape change is programmed before printing.</span></li>
+<li><b>Do:</b> print fibril-filled hydrogel along paths chosen for each layer. <span class="why">Nozzle shear aligns the fibrils along each path.</span></li>
+<li><b>Do:</b> immerse in water. <span class="why">Each region swells more across its fibrils, and mismatched layers bend.</span></li>
+</ol>
+<div class="checkpoint" id="chk-s9"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. What makes 4D printing different from 3D printing?</p>
+<details><summary>Hint</summary><div><p>What happens after printing?</p></div></details>
+<details><summary>Answer</summary><div><p>The printed object changes its shape over time in a programmed way in response to a stimulus (water, temperature, touch, pH, light).</p></div></details></div>
+<div class="q"><p class="qh">2. Why does a hydrogel swell rather than dissolve in water?</p>
+<details><summary>Hint</summary><div><p>What joins the chains?</p></div></details>
+<details><summary>Answer</summary><div><p>The chains are crosslinked into a network. Water pushes them apart, but the crosslinks stop them separating, so the network expands and holds the water.</p></div></details></div>
+<div class="q"><p class="qh">3. Explain why \(\alpha_\parallel\lt\alpha_\perp\) in an aligned cellulose/hydrogel composite.</p>
+<details><summary>Hint</summary><div><p>Which direction is stiffer?</p></div></details>
+<details><summary>Answer</summary><div><p>The stiff cellulose fibrils make the composite stiffer along them (\(E_\parallel\gt E_\perp\)). They resist being stretched by the swelling gel, so the swelling strain along them is smaller than across them, where only the soft gel resists.</p></div></details></div>
+<div class="q"><p class="qh">4. How does extrusion printing align the fibrils, and how does nozzle size affect the result?</p>
+<details><summary>Hint</summary><div><p>Shear in the nozzle.</p></div></details>
+<details><summary>Answer</summary><div><p>Shear in the nozzle lines the fibrils up along the flow (printing) direction. A finer nozzle gives stronger alignment and so a larger difference between transverse and longitudinal swelling (about 0.47 vs 0.20 at about 150 µm).</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> define 4D printing and hydrogels, explain swelling and anisotropic swelling, explain how printing aligns fibrils, and explain how this programs a shape change.</p>
+</section>
+
+<section id="s10">
+<h2><span class="n">10</span><span class="h2t">Laminates and in-plane stiffness against angle</span> <span class="mins">~7 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Plywood is the everyday laminate. One thin sheet of wood splits easily along its grain. Glue several sheets together with the grain of each turned relative to the last, and the board is strong in every direction across its face. A fibre laminate works the same way, with each sheet a layer of aligned fibres.</p></div></details>
+<p><b>Structural composites</b> are built from whole layers or panels rather than loose particles or fibres. The two common types are <b>laminar composites</b> (this section) and <b>sandwich panels</b> (§11).</p>
+<div class="box def"><span class="tag">Definitions</span>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Lamina</b> (layer, ply)</td><td>a composite in sheet form. Its properties are found by treating it as one equivalent uniform material, a "smearing" (homogenisation) of fibres and matrix.</td></tr>
+<tr><td><b>Matrix</b></td><td>the uniform base material that forms the bulk of each layer</td></tr>
+<tr><td><b>Fibres</b></td><td>reinforcing fibres bonded or embedded in the matrix; they are usually responsible for the anisotropy</td></tr>
+<tr><td><b>Laminate</b></td><td>a stack of laminae joined together with their fibres in chosen directions; the stacking sequence is the <b>lay-up</b></td></tr>
+</table></div></div>
+<p>A <b>laminar composite</b> is made of two-dimensional sheets or panels, each with a preferred high-strength direction, as in wood or continuous aligned-fibre plastics. The layers are stacked and cemented together so that the high-strength direction <b>changes from layer to layer</b>. Plywood is a simple example and a modern ski a relatively complex one.</p>
+<p>Tapes of aligned fibres can be stacked in different orientations. The figure compares a stack with every ply at 0° with a cross-plied stack of 0°, 90°, +45° and −45° plies.</p>
+<div class="figure">
+  <p class="ttl">Unidirectional and quasi-isotropic lay-ups</p>
+  <canvas class="plot" id="f-lam" style="aspect-ratio:2/1;max-height:320px" aria-label="Two stacks of eight plies; left all at 0 degrees; right at 0, 90, plus 45, minus 45, minus 45, plus 45, 90, 0 degrees"></canvas>
+  <p class="cap">The lines on each ply show its fibre direction and the labels its angle. The unidirectional stack (0° × 8) is very stiff one way only. The cross-plied stack has fibres in four directions and is symmetric about its middle, which gives a <b>quasi-isotropic</b> laminate: nearly the same in-plane properties in every direction.</p>
+</div>
+<h3>In-plane stiffness against test angle</h3>
+<p>The figure shows how stiff three lay-ups are when pulled at an angle \(\theta\) to the 0° fibres. Stiffness is given relative to a unidirectional laminate pulled along its fibres (1.0). The ply is carbon/epoxy with \(E_{11}=138\) GPa along the fibres, \(E_{22}=8.96\) GPa across them, shear modulus \(G_{12}=6.9\) GPa and Poisson's ratio 0.25. Change the angle with the control under the graph.</p>
+<div class="figure">
+  <p class="ttl">Relative in-plane stiffness of three lay-ups</p>
+  <canvas class="plot" id="f-stiff" style="aspect-ratio:1.45/1;max-height:380px" aria-label="Relative stiffness against angle 0 to 90 degrees: unidirectional falls from 1.0 to about 0.07; 0/90 dips from 0.53 to 0.32 at 45 degrees and back; quasi-isotropic flat at about 0.4"></canvas>
+  <div class="ctrl"><label>Test angle θ <input type="range" id="stf-t" min="0" max="90" step="1" value="30"></label></div>
+  <div class="readout" id="stf-out"></div>
+  <p class="cap">The unidirectional laminate (orange) is the stiffest at 0° but loses most of its stiffness by about 60° and ends at about 0.07 at 90°. The 0/90 laminate (blue) is equally stiff at 0° and 90° (about 0.53) but dips at 45°. The quasi-isotropic laminate (green) is flat at about 0.4: the same in every direction, but never as stiff as the best case.</p>
+</div>
+<div class="box thm"><span class="tag">Stiffness of cross-plied laminates (along a fibre direction)</span>
+\[E_{0/90}\approx\tfrac12E_{11}+\tfrac12E_{22}\]
+\[E_{\text{quasi}}\approx\tfrac38E_{11}+\tfrac58E_{22}\]
+<p class="word"><b>In words:</b> a cross-plied laminate is roughly a weighted average of the ply's stiffness along and across its fibres.</p></div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(E_{11}\)</dt><dd>ply stiffness along its fibres (138 GPa)</dd>
+<dt>\(E_{22}\)</dt><dd>ply stiffness across its fibres (8.96 GPa)</dd>
+<dt>\(\tfrac12,\tfrac12\)</dt><dd>0/90: half the plies point each way</dd>
+<dt>\(\tfrac38,\tfrac58\)</dt><dd>quasi-isotropic: the 0° plies count fully, the ±45° plies only partly, so less than half the weight sits on \(E_{11}\)</dd>
+</dl></div>
+<div class="box eg"><span class="tag">Example · the values in the figure</span>
+<p>0/90: \(\tfrac12(138)+\tfrac12(8.96)=73.5\) GPa, or \(73.5/138=0.53\) relative. Quasi-isotropic: \(\tfrac38(138)+\tfrac58(8.96)=57.4\) GPa, or 0.42 relative, which the curve shows as about 0.4. Unidirectional at 90°: \(8.96/138=0.065\).</p></div>
+<p>Use these to compare lay-ups quickly: choose unidirectional when the load direction is known and fixed, 0/90 for two known directions, and quasi-isotropic when loads can come from any in-plane direction.</p>
+<details><summary>Show the calculation: how the curves are computed</summary><div>
+<ol class="steps">
+<li>A ply pulled at angle \(\theta\) to its fibres has stiffness \[\begin{aligned}E(\theta)\approx{}&E_{11}\cos^4\theta+E_{22}\sin^4\theta\\&+2(\nu_{12}E_{22}+2G_{12})\sin^2\theta\cos^2\theta\end{aligned}\] <span class="calcwhy">Each term is the share of the ply's stiffness that lines up with the load.</span></li>
+<li>At \(\theta=45^\circ\): \[\begin{aligned}E&=\tfrac14(138+8.96)+\tfrac12(0.25\times8.96+13.8)\\&=44.8\ \text{GPa}\end{aligned}\] relative 0.32.</li>
+<li>A laminate's in-plane stiffness is the average over its plies, each at its own angle to the load: 0/90 at \(\theta\) is \(\tfrac12[E(\theta)+E(90^\circ-\theta)]\).</li>
+<li>For 0/90/±45 the four angles are 45° apart, and the average comes out the same for every \(\theta\): about 0.43 here, matching the flat line.</li>
+</ol>
+<p>This averages stiffnesses directly; a full laminate analysis (classical lamination theory) also allows for coupling between stretching and shear and gives somewhat lower off-axis values.</p></div></details>
+<div class="box eg"><span class="tag">Example · a modern ski (a complex structural composite)</span>
+<div class="scroll"><table>
+<tr><th>Layer</th><th>Material</th><th>Job</th></tr>
+<tr><td>Top</td><td>ABS plastic with a low glass transition temperature</td><td>containment and appearance</td></tr>
+<tr><td>Sides</td><td>ABS plastic with a low glass transition temperature</td><td>containment and appearance</td></tr>
+<tr><td>Bidirectional layers</td><td>±45° fibreglass</td><td>torsional (twisting) stiffness</td></tr>
+<tr><td>Unidirectional layers</td><td>0° (and some 90°) fibreglass</td><td>longitudinal (bending) stiffness</td></tr>
+<tr><td>Core wrap</td><td>bidirectional fibreglass layer</td><td>acts as a torsion box and bonds the outer layers to the core</td></tr>
+<tr><td>Core</td><td>polyurethane plastic</td><td>filler</td></tr>
+<tr><td>Damping layer</td><td>polyurethane</td><td>improves chatter (vibration) resistance</td></tr>
+<tr><td>Edges</td><td>hardened steel</td><td>help the ski turn by "cutting" into the snow</td></tr>
+<tr><td>Base</td><td>compressed carbon: carbon particles in a plastic matrix</td><td>hard, abrasion resistant; provides a suitable running surface</td></tr>
+</table></div>
+<p>Each layer is chosen for one job, and the fibre angles are chosen for the loads: 0° plies for bending along the ski, ±45° plies for twisting.</p></div>
+<div class="box eg"><span class="tag">Example · a thin glass-fibre laminate</span>
+<p>A thin open-moulded E-glass/epoxy laminate made from woven E-glass cloth (6 oz per square yard), with no core, weighs 2.64 oz per square foot (about 0.81 kg/m²) at a thickness of 0.024 in (about 0.61 mm).</p></div>
+<div class="checkpoint" id="chk-s10"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Define lamina, laminate and lay-up.</p>
+<details><summary>Hint</summary><div><p>One sheet; the stack; the order.</p></div></details>
+<details><summary>Answer</summary><div><p>A lamina (ply) is one sheet of composite; a laminate is a stack of laminae bonded with their fibres in chosen directions; the lay-up is that stacking sequence of angles.</p></div></details></div>
+<div class="q"><p class="qh">2. Using the figure, compare a unidirectional and a quasi-isotropic laminate loaded at 0° and at 90°.</p>
+<details><summary>Hint</summary><div><p>Read the orange and green curves at both ends.</p></div></details>
+<details><summary>Answer</summary><div><p>Unidirectional: 1.0 at 0° but only about 0.07 at 90°. Quasi-isotropic: about 0.4 at both. The unidirectional one is better if the load is always along the fibres; the quasi-isotropic one is safer if the load direction varies.</p></div></details></div>
+<div class="q"><p class="qh">3. Why does a ski use ±45° plies as well as 0° plies?</p>
+<details><summary>Hint</summary><div><p>Which direction do the fibres resist when the ski twists?</p></div></details>
+<details><summary>Answer</summary><div><p>Twisting produces shear, which stretches the material along ±45° lines. The ±45° plies resist this and give torsional stiffness, while the 0° plies give bending stiffness along the ski.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> define laminar composites and their terms, read the stiffness-angle graph for unidirectional, 0/90 and quasi-isotropic lay-ups, estimate their stiffness from \(E_{11}\) and \(E_{22}\), and explain why plies are cross-laid.</p>
+</section>
+
+<section id="s11">
+<h2><span class="n">11</span><span class="h2t">Sandwich panels</span> <span class="mins">~3 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Try bending a single sheet of paper: it flops. Glue two sheets onto either side of a corrugated card, and the board is suddenly stiff, though it weighs little more. When a panel bends, the hardest-working material is at its top and bottom surfaces; the middle mainly has to hold those surfaces apart. A sandwich panel puts strong material only where it works hardest.</p></div></details>
+<div class="box def"><span class="tag">Definition</span>
+<p>A <b>sandwich panel</b> has two strong outer sheets, the <b>face sheets</b> (skins), bonded to a lighter <b>core</b> between them.</p>
+<ul class="list">
+<li><b>Face sheets:</b> aluminium alloys, fibre-reinforced plastics, titanium alloys or steel. They carry most of the loading and stresses.</li>
+<li><b>Core:</b> often a <b>honeycomb</b> structure, less dense than the faces. It resists stresses perpendicular to the panel and provides <b>shear rigidity</b> (stops the faces sliding relative to each other).</li>
+</ul></div>
+<p>The figure shows a panel taken apart and the same panel bending under a load. Use the buttons to switch view.</p>
+<div class="figure">
+  <p class="ttl">Sandwich panel: construction and bending</p>
+  <div class="ctrl"><span class="seg"><button type="button" data-sand="exp" aria-pressed="true">Exploded view</button><button type="button" data-sand="bend" aria-pressed="false">Under bending</button></span></div>
+  <canvas class="plot" id="f-sand" style="aspect-ratio:1.8/1;max-height:340px" aria-label="Exploded sandwich panel: face sheet, adhesive, honeycomb core, adhesive, face sheet; or a side view of the panel bending with compression on top, tension below"></canvas>
+  <p class="cap">Exploded: from top to bottom, face sheet, adhesive, honeycomb core, adhesive, face sheet, bonded into one panel. Bending: the top face is squeezed and the bottom face stretched, while the core keeps them apart and carries the shear between them. If the adhesive fails, the faces shift over each other and the panel loses its stiffness.</p>
+</div>
+<div class="box thm"><span class="tag">Benefits</span><p><b>Low density</b> and <b>large bending stiffness</b>. Moving the strong faces away from the middle of the panel raises the bending stiffness far more than it raises the weight.</p></div>
+<p>Sandwich panels are used for roofs, floors and walls of buildings, and in aircraft for wings, fuselage and tailplane skins. The bond between face and core is the weak point: the "Young America" yacht broke in two when its faces de-bonded from the core (§4).</p>
+<div class="box beyond"><span class="tag">Going further · why separating the faces helps so much</span>
+<p>Bending stiffness is \(EI\), where \(I\) is the second moment of area. Material at distance \(y\) from the middle (neutral axis) counts in proportion to \(y^2\). For faces of thickness \(t\) whose centres are a distance \(d\) apart, per unit width,</p>
+\[I\approx 2\,t\left(\tfrac d2\right)^2=\tfrac12\,t\,d^2\]
+<p class="word"><b>In words:</b> the faces' stiffness grows with the square of how far apart they are.</p>
+<details><summary>Show the calculation: sandwich versus a solid plate of the same face material</summary><div>
+<ol class="steps">
+<li>Two 1 mm faces on a 20 mm core: centres \(d=21\) mm apart. \(I=2\left[\tfrac{1^3}{12}+1\times10.5^2\right]=220.7\ \text{mm}^4\) per mm width. <span class="calcwhy">Each face: its own small term plus area × distance², the parallel-axis rule.</span></li>
+<li>The same 2 mm of face material as one solid plate: \(I=\tfrac{2^3}{12}=0.667\ \text{mm}^4\) per mm width.</li>
+<li>Ratio \(220.7/0.667\approx331\): about 330 times stiffer in bending, for the extra weight of a light core.</li>
+</ol></div></details></div>
+<div class="checkpoint" id="chk-s11"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. What are the jobs of the face sheets and of the core?</p>
+<details><summary>Hint</summary><div><p>Which one carries the bending stresses?</p></div></details>
+<details><summary>Answer</summary><div><p>The face sheets carry most of the load and stresses (tension and compression in bending). The core keeps them apart, resists perpendicular stresses and provides shear rigidity, at low density.</p></div></details></div>
+<div class="q"><p class="qh">2. Why is a honeycomb a good core?</p>
+<details><summary>Hint</summary><div><p>Density, and stiffness through the thickness.</p></div></details>
+<details><summary>Answer</summary><div><p>It is mostly empty, so it is very light, yet its cell walls run through the thickness, so it resists crushing and shear well.</p></div></details></div>
+<div class="q"><p class="qh">3. What failure is specific to sandwich panels? Give the example.</p>
+<details><summary>Hint</summary><div><p>The interface between face and core.</p></div></details>
+<details><summary>Answer</summary><div><p>Debonding of the face sheets from the core. The America's Cup yacht "Young America" broke in two in 1999 for this reason.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> describe a sandwich panel, state the roles and materials of faces and core, explain why it gives high bending stiffness at low density, and give its applications and main failure mode.</p>
+</section>
+
+<section id="summary">
+<h2><span class="n">◆</span><span class="h2t">Summary</span></h2>
+<p>A composite combines two or more distinct materials so that each covers the others' weaknesses. Its properties are set by the constituents and by the geometry and arrangement of the reinforcement, which is why composites are light and strong but anisotropic.</p>
+<div class="scroll"><table>
+<tr><th>Idea</th><th>Formula or rule</th><th>In words</th></tr>
+<tr><td>Composite</td><td>matrix + dispersed phase</td><td>continuous, ductile, light glue + discontinuous, stiff, strong reinforcement</td></tr>
+<tr><td>Matrix strength</td><td>≈ 1/10 (or less) of the reinforcement's</td><td>the reinforcement carries the load; the matrix holds and orients it</td></tr>
+<tr><td>Design strategy</td><td>concentration, size, shape, distribution, orientation</td><td>five geometric dials of the dispersed phase</td></tr>
+<tr><td>Specific strength</td><td>\(\sigma_{TS}/\rho\)</td><td>strength per weight; composites far above metals</td></tr>
+<tr><td>Advantages</td><td>specific strength, design flexibility, corrosion resistance, durability</td><td>Boeing 787: 50 % composites; 1947 boats lost 2–3 % strength in 25 years</td></tr>
+<tr><td>Disadvantages</td><td>heterogeneous, anisotropic, hard to inspect, debonding</td><td>Flight 587 tail fin; "Young America"</td></tr>
+<tr><td>Types</td><td>particle, fibre, structural</td><td>sorted by the form of the reinforcement</td></tr>
+<tr><td>Fibre arrangement</td><td>continuous/discontinuous, aligned/random</td><td>aligned fibres: highly anisotropic; strongest longitudinally</td></tr>
+<tr><td>Stress-strain (aligned)</td><td>Stage I both elastic; Stage II matrix yields; fails at \(\varepsilon_{f}^{*}\;\)</td><td>fibres carry most load; composite breaks when fibres break</td></tr>
+<tr><td>Rule of mixtures (Going further)</td><td>\(E_{cl}=E_mV_m+E_fV_f\); \(1/E_{ct}=V_m/E_m+V_f/E_f\)</td><td>along fibres: average moduli; across: average compliances</td></tr>
+<tr><td>Pultrusion</td><td>rovings → resin bath → preforming die → curing die → pullers</td><td>continuous constant-section profiles, fibres along the length</td></tr>
+<tr><td>4D printing</td><td>\(E_\parallel\gt E_\perp\Rightarrow\alpha_\parallel\lt\alpha_\perp\)</td><td>aligned fibrils make hydrogels swell unevenly, so printed parts change shape in water</td></tr>
+<tr><td>Laminates</td><td>\(E_{0/90}\approx\tfrac12E_{11}+\tfrac12E_{22}\); \(E_{\text{quasi}}\approx\tfrac38E_{11}+\tfrac58E_{22}\)</td><td>plies at different angles; 0/90/±45 is the same in all in-plane directions</td></tr>
+<tr><td>Sandwich panels</td><td>strong faces + light (honeycomb) core</td><td>faces carry stress, core gives shear rigidity; low density, high bending stiffness</td></tr>
+</table></div>
+</section>
+
+<section id="mistakes">
+<h2><span class="n">◆</span><span class="h2t">Common mistakes</span></h2>
+<div class="mistake">
+<span class="x">✗</span><span>Calling the matrix "the strong part". <b>Fix:</b> the reinforcement is stiff and strong; the matrix is ductile, light, about ten times weaker, and holds, orients and protects the reinforcement.</span>
+<span class="x">✗</span><span>Saying the dispersed phase is continuous because fibres can be long. <b>Fix:</b> "continuous" here means connected; only the matrix is one connected phase. (A "continuous fibre" means a fibre running the full length of the part, a different use of the word.)</span>
+<span class="x">✗</span><span>Comparing materials for a lightweight part by strength alone. <b>Fix:</b> use specific strength, strength ÷ density.</span>
+<span class="x">✗</span><span>Mixing up heterogeneous and anisotropic. <b>Fix:</b> heterogeneous = varies from point to point; anisotropic = varies with direction.</span>
+<span class="x">✗</span><span>Assuming an aligned composite is strong in all directions. <b>Fix:</b> across the fibres the weak matrix controls stiffness and strength.</span>
+<span class="x">✗</span><span>Saying the composite fails at the matrix's fracture strain. <b>Fix:</b> loaded along the fibres it fails when the fibres break, at \(\varepsilon_{f}^{*}\;\).</span>
+<span class="x">✗</span><span>Writing \(\alpha_\parallel\gt\alpha_\perp\) for an aligned hydrogel composite. <b>Fix:</b> it swells <i>less</i> along the stiff fibrils.</span>
+<span class="x">✗</span><span>Thinking quasi-isotropic means "stiffest". <b>Fix:</b> it is the same in every in-plane direction (about 0.4 of the unidirectional maximum), never as stiff as unidirectional along its fibres.</span>
+<span class="x">✗</span><span>Saying the core of a sandwich panel carries the bending stresses. <b>Fix:</b> the faces carry them; the core separates the faces and carries shear.</span>
+<span class="ok">✓</span><span>In "explain" questions, name the constituent, the property and the reason (for example "the glass fibres give strength because…"), and give an example where you can; markers give a point for each.</span>
+</div>
+</section>
+
+<section id="find-mistake">
+<h2><span class="n">◆</span><span class="h2t">Find the mistake</span></h2>
+<p class="muted small">Each "solution" has one error. Find it before opening the answer.</p>
+<div class="q"><p class="qh">1. Specific strength</p>
+<p>"High-strength steel wire (2.39 GPa) is stronger than E-glass fibre (3.45 GPa) per unit weight, because steel is a metal."</p>
+<details><summary>Answer</summary><div><p>Divide by specific gravity: steel \(2.39/7.9=0.30\) GPa, E-glass \(3.45/2.58=1.34\) GPa. E-glass is about 4.5 times better per unit weight (and stronger outright too).</p></div></details></div>
+<div class="q"><p class="qh">2. Rule of mixtures</p>
+<p>"Glass fibres (72.5 GPa) at \(V_f=0.4\) in epoxy (3.0 GPa): across the fibres \(E=0.4\times72.5+0.6\times3.0=30.8\) GPa."</p>
+<details><summary>Answer</summary><div><p>That is the iso-strain (along the fibres) result. Across the fibres use iso-stress: \(1/E=0.4/72.5+0.6/3.0\), so \(E=4.87\) GPa.</p></div></details></div>
+<div class="q"><p class="qh">3. Laminates</p>
+<p>"A quasi-isotropic carbon/epoxy laminate (\(E_{11}=138\), \(E_{22}=8.96\) GPa) has stiffness \(\tfrac12(138)+\tfrac12(8.96)=73.5\) GPa in every direction."</p>
+<details><summary>Answer</summary><div><p>That formula is for a 0/90 laminate, and only along a fibre direction (it dips at 45°). Quasi-isotropic: \(\tfrac38(138)+\tfrac58(8.96)\approx57\) GPa, the same in every in-plane direction.</p></div></details></div>
+<div class="q"><p class="qh">4. Stress-strain</p>
+<p>"In Stage II of an aligned composite the fibres yield, so the slope of the stress-strain curve falls."</p>
+<details><summary>Answer</summary><div><p>The <i>matrix</i> yields in Stage II; the fibres stay elastic until they break. The slope falls because the yielded matrix adds little stress per unit strain.</p></div></details></div>
+</section>
+
+<section id="taster">
+<h2><span class="n">◆</span><span class="h2t">Practice questions</span></h2>
+<p>Composites have no past-paper questions yet, so these are <b>practice questions</b> written in the exam style (explain, sketch, calculate, marks shown). The real paper is 3 hours, any five of six questions, 20 marks each, with no formula or data sheet: memorise the definitions and the key relations in this note.</p>
+
+<div class="q"><div class="src"><b>Practice question 1</b><span>2 + 4 + 2 marks</span></div>
+<p>(a) Define a composite material and name its two phases.</p>
+<p>(b) Describe the role and typical properties of each phase, using fibreglass as an example.</p>
+<p>(c) Give two uses of composite materials in daily life and briefly explain why a composite is chosen in each.</p>
+<details><summary>Hint</summary><div><p>(a) distinct materials; continuous and discontinuous. (b) §1 table. (c) think of weight, shape and corrosion.</p></div></details>
+<details><summary>Answer</summary><div>
+<p><b>Model answer.</b> (a) A composite is a material system made of two or more distinct materials combined to obtain specific properties. Its phases are the continuous matrix and the discontinuous dispersed phase (reinforcement).</p>
+<p>(b) The matrix surrounds the reinforcement, holds it in a favourable orientation, transfers load to it and protects it; it is ductile and of low density, with a strength usually a tenth or less of the reinforcement's. The reinforcement is stiff and strong and carries most of the load. In fibreglass the glass fibres give strength and the polymer gives flexibility.</p>
+<p>(c) A carbon-fibre bicycle frame, because its high specific strength gives a light, stiff frame. A fibreglass boat hull, because it can be moulded into a complex shape and resists corrosion in sea water.</p>
+<ul class="list"><li>Definition with "distinct" materials [1]; matrix + dispersed phase named [1].</li><li>Matrix: continuous, ductile, low density, holds/orients/transfers load [2]; reinforcement: stiff, strong, carries load [1]; fibreglass example [1].</li><li>Each use with a property-based reason [1 + 1].</li></ul></div></details></div>
+
+<div class="q"><div class="src"><b>Practice question 2</b><span>3 + 3 marks</span></div>
+<p>(a) Using the data below, calculate the specific strength and specific modulus of E-glass fibre and of high-strength steel wire.</p>
+<div class="scroll"><table><tr><th>Material</th><th>Specific gravity</th><th>Tensile strength (GPa)</th><th>Modulus (GPa)</th></tr>
+<tr><td>E-glass fibre</td><td>2.58</td><td>3.45</td><td>72.5</td></tr><tr><td>High-strength steel wire</td><td>7.9</td><td>2.39</td><td>210</td></tr></table></div>
+<p>(b) An airliner's share of composites rose from 11 % to 50 % between two designs. Explain, with reference to your results, why composites are attractive for aircraft structures, and state one disadvantage designers must manage.</p>
+<details><summary>Hint</summary><div><p>Divide by the specific gravity. For (b), the aircraft carries its own weight.</p></div></details>
+<details><summary>Answer</summary><div>
+<ol class="steps"><li>E-glass: specific strength \(3.45/2.58=1.34\) GPa; specific modulus \(72.5/2.58=28.1\) GPa.</li>
+<li>Steel: specific strength \(2.39/7.9=0.30\) GPa; specific modulus \(210/7.9=26.6\) GPa.</li></ol>
+<p><b>Model answer (b).</b> Per unit weight, E-glass is about 4.5 times stronger than high-strength steel and about as stiff, so a composite structure of the same strength is much lighter. A lighter aircraft burns less fuel: the 787, at 50 % composites, is about 16 t lighter and about 20 % more fuel efficient than the 777. A disadvantage is that composites are hard to inspect: damage at the base of the composite tail of Flight 587 went undetected by routine inspection.</p>
+<ul class="list"><li>Four values with units [3].</li><li>Specific strength argument [1]; fuel/weight consequence [1]; one disadvantage explained (inspection, anisotropy, heterogeneity or debonding) [1].</li></ul></div></details></div>
+
+<div class="q"><div class="src"><b>Practice question 3</b><span>3 + 4 + 3 marks</span></div>
+<p>(a) Sketch, on one set of axes, the tensile stress-strain curves of a brittle fibre, a ductile matrix, and an aligned continuous-fibre composite of the two loaded along the fibres. Label Stage I, Stage II and the failure point.</p>
+<p>(b) A composite contains 60 vol% continuous aligned carbon fibres (\(E_f=230\) GPa) in epoxy (\(E_m=3.5\) GPa). Estimate its elastic modulus along and across the fibres.</p>
+<p>(c) Comment on your answers to (b).</p>
+<details><summary>Hint</summary><div><p>(a) §7, view (b). (b) Iso-strain along, iso-stress across (§7, Going further).</p></div></details>
+<details><summary>Answer</summary><div>
+<p>(a) Fibre: steep straight line ending in a cross at small strain \(\varepsilon_{f}^{*}\;\). Matrix: shallow line that curves over (yields) and fails at much larger strain. Composite: between them; Stage I straight (both elastic) up to the matrix yield strain \(\varepsilon_{ym}\); Stage II, lower slope (matrix plastic, fibres elastic); failure at \(\varepsilon_{f}^{*}\;\) with stress \(\sigma^*_{cl}\), then a drop.</p>
+<ol class="steps"><li>Along (iso-strain): \(E_{cl}=0.6\times230+0.4\times3.5=139.4\) GPa. <span class="why">Fibre and matrix stretch together, so their stiffnesses add by volume.</span></li>
+<li>Across (iso-stress): \(1/E_{ct}=0.6/230+0.4/3.5=0.1169\), so \(E_{ct}=8.56\) GPa. <span class="why">Same stress in each, so compliances add.</span></li></ol>
+<p class="boxed">\(E_{cl}\approx139\) GPa, \(E_{ct}\approx8.6\) GPa</p>
+<p><b>Model answer (c).</b> The composite is about 16 times stiffer along the fibres than across them, so it is highly anisotropic. Across the fibres the soft matrix controls the stiffness, so the part must be designed with its fibres along the main load, or laminated with plies at several angles.</p>
+<ul class="list"><li>(a) Three curves correctly placed [1]; stages labelled [1]; failure at fibre strain [1].</li><li>(b) Each formula [1 + 1] and value [1 + 1].</li><li>(c) Ratio and anisotropy [1]; matrix controls transverse [1]; design consequence [1].</li></ul></div></details></div>
+
+<div class="q"><div class="src"><b>Practice question 4</b><span>2 + 4 + 2 marks</span></div>
+<p>A carbon/epoxy ply has \(E_{11}=138\) GPa and \(E_{22}=8.96\) GPa.</p>
+<p>(a) Explain the terms lamina and quasi-isotropic laminate, and give a lay-up for a quasi-isotropic laminate.</p>
+<p>(b) Sketch the in-plane stiffness (relative to \(E_{11}\)) against test angle from 0° to 90° for a unidirectional, a 0/90 and a quasi-isotropic laminate. Mark the values at 0° and 90°.</p>
+<p>(c) Which lay-up would you choose for a panel whose load direction is unknown? Explain.</p>
+<details><summary>Hint</summary><div><p>Use \(\tfrac12E_{11}+\tfrac12E_{22}\) and \(\tfrac38E_{11}+\tfrac58E_{22}\).</p></div></details>
+<details><summary>Answer</summary><div>
+<p>(a) A lamina (ply) is a single sheet of composite, usually aligned fibres in a matrix, treated as one uniform material. A quasi-isotropic laminate is a stack of plies at several angles, for example [0/90/+45/−45/−45/+45/90/0], with the same in-plane stiffness in every direction.</p>
+<ol class="steps"><li>Unidirectional: 1.0 at 0°, falling steeply to \(8.96/138=0.065\) at 90°.</li>
+<li>0/90: \((0.5\times138+0.5\times8.96)/138=0.53\) at both 0° and 90°, dipping to about 0.32 at 45°.</li>
+<li>Quasi-isotropic: \[\frac{0.375\times138+0.625\times8.96}{138}\approx0.42\] a flat line at about 0.4.</li></ol>
+<p><b>Model answer (c).</b> The quasi-isotropic lay-up, because its stiffness is the same in every in-plane direction. A unidirectional laminate would be stiffer if loaded along its fibres but could fall to about a fifteenth of that stiffness if loaded across them.</p>
+<ul class="list"><li>(a) Two definitions [1]; valid lay-up [1].</li><li>(b) Three curves with correct shapes [2]; end values 1.0/0.065, 0.53, 0.4 [2].</li><li>(c) Choice with reason [2].</li></ul></div></details></div>
+
+<div class="q"><div class="src"><b>Practice question 5</b><span>3 + 3 + 2 marks</span></div>
+<p>(a) Sketch a sandwich panel and label its parts.</p>
+<p>(b) Explain the function of each part and why the panel has a high bending stiffness for its weight.</p>
+<p>(c) A racing yacht hull made of sandwich panels broke in two. Suggest the most likely failure mechanism.</p>
+<details><summary>Hint</summary><div><p>§11: faces, core, adhesive; where the bending stresses are largest.</p></div></details>
+<details><summary>Answer</summary><div>
+<p>(a) Two thin face sheets bonded by adhesive to a thick honeycomb core.</p>
+<p><b>Model answer (b).</b> The face sheets, of aluminium, fibre-reinforced plastic, titanium or steel, carry most of the load: in bending one face is in tension and the other in compression. The light honeycomb core holds the faces apart, resists stresses perpendicular to the panel and provides shear rigidity. Because bending stresses are largest at the surfaces, placing the strong faces far apart gives a large bending stiffness, while the low-density core adds little weight.</p>
+<p>(c) Debonding of the face sheets from the core, as happened to "Young America" in 1999: once the bond fails the faces can no longer work together and the panel loses its stiffness and strength.</p>
+<ul class="list"><li>(a) Faces, core, adhesive labelled [3].</li><li>(b) Faces carry stresses [1]; core shear rigidity and separation [1]; low density + large bending stiffness reason [1].</li><li>(c) Face/core debonding [2].</li></ul></div></details></div>
+
+<div class="q"><div class="src"><b>Practice question 6</b><span>2 + 4 + 2 marks</span></div>
+<p>(a) What is meant by 4D printing? Give three stimuli it can respond to.</p>
+<p>(b) Explain how extrusion printing of a cellulose-fibril/hydrogel composite produces anisotropic swelling, stating the relation between the moduli and the swelling strains along and across the fibrils.</p>
+<p>(c) Explain how a flat printed part can turn into a curved shape when placed in water.</p>
+<details><summary>Hint</summary><div><p>§9: shear alignment; \(E_\parallel\gt E_\perp\Rightarrow\alpha_\parallel\lt\alpha_\perp\); bilayer.</p></div></details>
+<details><summary>Answer</summary><div>
+<p><b>Model answer.</b> (a) 4D printing is the fabrication of 3D objects that then change shape over time, in a programmed way, in response to a stimulus such as water, temperature, touch, pH or light.</p>
+<p>(b) The paste is forced through a fine nozzle, and the shear in the nozzle aligns the cellulose fibrils along the printing direction. The stiff fibrils make the filament stiffer along them than across them, \(E_\parallel\gt E_\perp\). When the hydrogel takes up water, the fibrils resist stretching along their length, so the swelling strain is smaller along them, \(\alpha_\parallel\lt\alpha_\perp\) (for example about 0.20 against 0.47 for a fine nozzle).</p>
+<p>(c) If two bonded layers have filaments in different directions, they swell by different amounts along the part. Because they are bonded, the mismatch makes the part bend, like a bimetallic strip, so the printing path programs the final curved shape.</p>
+<ul class="list"><li>(a) Definition [1]; three stimuli [1].</li><li>(b) Shear alignment [1]; \(E_\parallel\gt E_\perp\) [1]; \(\alpha_\parallel\lt\alpha_\perp\) [1]; reason [1].</li><li>(c) Different swelling in bonded layers [1]; bending [1].</li></ul></div></details></div>
+</section>
+
+<footer class="foot">MECH2422 Revision Bundle · orange "Going further" = beyond the core; purple = previous syllabus. <a href="index.html">Start Here</a></footer>
+<!-- packnav:start -->
+<style>
+.packnav{margin:48px 0 24px;padding-top:20px;border-top:1px solid var(--line)}
+.packnav .pn-h{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.packnav .pn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.packnav .pn-b{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.3;transition:border-color .15s,background .15s}
+.packnav a.pn-b:hover,.packnav a.pn-b:focus-visible{border-color:var(--accent);background:var(--accent-soft,var(--card))}
+.packnav .pn-k{font-size:12px;font-weight:600;color:var(--accent)}
+.packnav .pn-t{font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.packnav .pn-next{text-align:right}
+.packnav .pn-off{opacity:.45}
+.packnav .pn-off .pn-k{color:var(--muted)}
+.packnav [aria-current] {border-color:var(--accent)}
+@media (max-width:720px){.packnav .pn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.packnav{display:none}}
+</style>
+<nav class="packnav" aria-label="Pack navigation"><p class="pn-h">Keep going</p><div class="pn-grid"><a class="pn-b " href="index.html"><span class="pn-k">Start Here</span><span class="pn-t">Back to the index</span></a><a class="pn-b " href="note-C1.html"><span class="pn-k">← Previous chapter</span><span class="pn-t">C1 Polymers</span></a><a class="pn-b pn-next" href="note-C3.html"><span class="pn-k">Next chapter →</span><span class="pn-t">C3 Manufacturing process considerations</span></a><a class="pn-b " href="guide-C2.html"><span class="pn-k">Exam guide</span><span class="pn-t">Guide C2 · past papers</span></a><a class="pn-b pn-tree" href="tree.html#C2"><span><span class="pn-k">Tech tree</span><span class="pn-t">C2 on the tech tree: tick off concepts, see what they unlock</span></span><span class="pn-k">→</span></a></div></nav>
+<!-- packnav:end -->
+</main>
+</div>
+
+<script>
+/* ===== MV: shared plotting helpers (2D plot, 3D surface, contour map, vector field) ===== */
+window.MV=(function(){
+const root=document.documentElement;
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const redraws=[];
+const fmt=(v,d=3)=>{if(!isFinite(v))return '∞';let s=v.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s==='-0'?'0':s.replace('-','−');};
+function range(a,b,s){const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(+v.toFixed(6));return r;}
+function hex(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.substr(i,2),16));}
+function mix(a,b,t){const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
+function ramp(t){t=Math.max(0,Math.min(1,t));return t<.5?mix(css('--accent'),css('--c3'),t*2):mix(css('--c3'),css('--warm'),(t-.5)*2);}
+function setup(cv){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle=css('--card');g.fillRect(0,0,W,H);g.font='11px Inter, system-ui, sans-serif';return {g,W,H};}
+function arrow(g,x1,y1,x2,y2,col,w,head){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),L=head||8;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-L*Math.cos(a-.4),y2-L*Math.sin(a-.4));g.lineTo(x2-L*Math.cos(a+.4),y2-L*Math.sin(a+.4));g.closePath();g.fill();}
+function label(g,t,x,y,col,align,bold){g.font=(bold?'600 ':'')+'12px Inter, system-ui, sans-serif';g.fillStyle=col;g.textAlign=align||'left';g.textBaseline='middle';g.save();g.strokeStyle=css('--card');g.lineWidth=3.5;g.lineJoin='round';g.strokeText(t,x,y);g.restore();g.fillText(t,x,y);g.font='11px Inter, system-ui, sans-serif';}
+
+/* ---- 2D axes. o: xmin,xmax,ymin,ymax,xstep,ystep,equal, curves[{f,color,dash,width,from,to}], param[{x(t),y(t),t0,t1,color}],
+   segs[{x1,y1,x2,y2,color,dash}], arrows[{x1,y1,x2,y2,color,label}], pts[{x,y,color,label,open}], extra(g,X,Y) ---- */
+function axes2d(cv,o){
+  const s=setup(cv);if(!s)return;const {g,W,H}=s;
+  const pl=34,pr=12,pt=12,pb=26;
+  if(o.equal){const sx=(W-pl-pr)/(o.xmax-o.xmin),sy=(H-pt-pb)/(o.ymax-o.ymin);if(sx>sy){const c=(o.xmin+o.xmax)/2,h=(W-pl-pr)/sy/2;o=Object.assign({},o,{xmin:c-h,xmax:c+h});}else{const c=(o.ymin+o.ymax)/2,h=(H-pt-pb)/sx/2;o=Object.assign({},o,{ymin:c-h,ymax:c+h});}}
+  const X=x=>pl+(x-o.xmin)/(o.xmax-o.xmin)*(W-pl-pr), Y=y=>pt+(o.ymax-y)/(o.ymax-o.ymin)*(H-pt-pb);
+  const xs=o.xstep||1,ys=o.ystep||1;
+  const xt=range(Math.ceil(o.xmin/xs)*xs,o.xmax,xs),yt=range(Math.ceil(o.ymin/ys)*ys,o.ymax,ys);
+  g.strokeStyle=css('--grid');g.lineWidth=1;
+  xt.forEach(v=>{g.beginPath();g.moveTo(X(v),pt);g.lineTo(X(v),H-pb);g.stroke();});
+  yt.forEach(v=>{g.beginPath();g.moveTo(pl,Y(v));g.lineTo(W-pr,Y(v));g.stroke();});
+  g.strokeStyle=css('--axis');g.lineWidth=1.2;
+  if(o.ymin<=0&&o.ymax>=0){g.beginPath();g.moveTo(pl,Y(0));g.lineTo(W-pr,Y(0));g.stroke();}
+  if(o.xmin<=0&&o.xmax>=0){g.beginPath();g.moveTo(X(0),pt);g.lineTo(X(0),H-pb);g.stroke();}
+  g.fillStyle=css('--muted');g.textAlign='center';g.textBaseline='top';
+  xt.forEach(v=>{if(v!==0)g.fillText(fmt(v,2),X(v),H-pb+6);});
+  g.textAlign='right';g.textBaseline='middle';yt.forEach(v=>{if(v!==0)g.fillText(fmt(v,2),pl-6,Y(v));});
+  if(o.xlabel){g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xlabel,W-pr-2,Y(Math.max(o.ymin,Math.min(0,o.ymax)))-3);}
+  if(o.ylabel){g.textAlign='left';g.textBaseline='top';g.fillText(o.ylabel,X(Math.max(o.xmin,Math.min(0,o.xmax)))+5,pt+2);}
+  g.save();g.beginPath();g.rect(pl,pt,W-pl-pr,H-pt-pb);g.clip();
+  const span=o.ymax-o.ymin;
+  (o.curves||[]).forEach(c=>{const a=c.from!==undefined?c.from:o.xmin,b=c.to!==undefined?c.to:o.xmax,N=c.n||600;
+    g.strokeStyle=c.color;g.lineWidth=c.width||2.4;g.setLineDash(c.dash||[]);g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=c.f(x);if(!isFinite(y)||Math.abs(y)>span*20){pen=false;py=null;continue;}
+      if(pen&&py!==null&&Math.abs(y-py)>span*.5)pen=false;if(!pen){g.moveTo(X(x),Y(y));pen=true;}else g.lineTo(X(x),Y(y));py=y;}
+    g.stroke();g.setLineDash([]);});
+  (o.param||[]).forEach(c=>{const N=c.n||400;g.strokeStyle=c.color;g.lineWidth=c.width||2.4;g.setLineDash(c.dash||[]);g.beginPath();
+    for(let i=0;i<=N;i++){const t=c.t0+(c.t1-c.t0)*i/N;const x=c.x(t),y=c.y(t);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);});
+  (o.segs||[]).forEach(q=>{g.strokeStyle=q.color;g.lineWidth=q.width||2;g.setLineDash(q.dash||[]);g.beginPath();g.moveTo(X(q.x1),Y(q.y1));g.lineTo(X(q.x2),Y(q.y2));g.stroke();g.setLineDash([]);});
+  if(o.extra)o.extra(g,X,Y);
+  g.restore();
+  (o.arrows||[]).forEach(a=>{arrow(g,X(a.x1),Y(a.y1),X(a.x2),Y(a.y2),a.color,a.width||2.2);if(a.label)label(g,a.label,X(a.x2)+6,Y(a.y2)-8,a.color,'left',true);});
+  (o.pts||[]).forEach(p=>{g.beginPath();g.arc(X(p.x),Y(p.y),p.r||5,0,7);
+    if(p.open){g.fillStyle=css('--card');g.fill();g.strokeStyle=p.color;g.lineWidth=2;g.stroke();}else{g.fillStyle=p.color;g.fill();g.strokeStyle=css('--card');g.lineWidth=1.5;g.stroke();}
+    if(p.label)label(g,p.label,X(p.x)+(p.align==='right'?-8:8),Y(p.y)-10,p.color,p.align||'left',true);});
+  return {X,Y,g};
+}
+
+/* ---- 3D surface z=f(x,y) (or parametric o.P), drag to rotate. o: f, x:[a,b], y:[c,d] (box), z:[lo,hi] (clip), n (grid), view {yaw,elev}, psurfs[{P,s,t,color,alpha}],
+   f2 (second surface, e.g. tangent plane), curves3d[{pts:[[x,y,z]...],color,width}], pts3d[{p:[x,y,z],color,label}],
+   arrows3d[{from,to,color,label}], labels {x,y,z}, alpha, mask(x,y)->bool ---- */
+function surface(cv,o){
+  if(!cv._view){cv._view=Object.assign({yaw:-0.65,elev:0.45},o.view||{});attachDrag(cv);}
+  cv._o=o;const s=setup(cv);if(!s)return;const {g,W,H}=s;const v=cv._view;
+  const [xa,xb]=o.x,[ya,yb]=o.y;let [za,zb]=o.z;
+  const nx=x=>2*(x-xa)/(xb-xa)-1, ny=y=>2*(y-ya)/(yb-ya)-1, zs=o.zscale||0.8, nz=z=>zs*(2*(z-za)/(zb-za)-1);
+  const cy=Math.cos(v.yaw),sy=Math.sin(v.yaw),ce=Math.cos(v.elev),se=Math.sin(v.elev);
+  const sc=Math.min(W,H)*0.33, ox=W/2, oy=H/2+H*0.03;
+  function P(x,y,z){const X=nx(x),Y=ny(y),Z=nz(z);const u=X*cy-Y*sy,d=X*sy+Y*cy;return [ox+sc*u, oy-sc*(Z*ce+d*se), d*ce-Z*se];}
+  // axes box floor + axes
+  g.lineWidth=1;g.strokeStyle=css('--grid');
+  const fl=[[xa,ya],[xb,ya],[xb,yb],[xa,yb],[xa,ya]].map(q=>P(q[0],q[1],za));
+  g.beginPath();fl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  const ax=[[P(xa,ya,za),P(xb,ya,za),o.labels?o.labels.x:'x'],[P(xa,ya,za),P(xa,yb,za),o.labels?o.labels.y:'y'],[P(xa,ya,za),P(xa,ya,zb),o.labels?o.labels.z:'z']];
+  ax.forEach(a=>{arrow(g,a[0][0],a[0][1],a[1][0],a[1][1],css('--axis'),1.3,6);label(g,a[2],a[1][0]+(a[1][0]>a[0][0]?6:-6),a[1][1]-6,css('--muted'),a[1][0]>a[0][0]?'left':'right');});
+  const quads=[];
+  function addGrid(pt,N,M,col,alpha,isMain){const G=[];
+    for(let i=0;i<=N;i++){G[i]=[];for(let j=0;j<=M;j++){const q=pt(i/N,j/M);const ok=q&&q.every(isFinite)&&q[2]>=za-1e-9&&q[2]<=zb+1e-9&&(!o.mask||o.mask(q[0],q[1]));G[i][j]={q,ok};}}
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const c=[G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]];if(c.some(q=>!q.ok))continue;
+      const pp=c.map(q=>P(q.q[0],q.q[1],q.q[2]));const zm=(c[0].q[2]+c[1].q[2]+c[2].q[2]+c[3].q[2])/4;
+      quads.push({pp,depth:(pp[0][2]+pp[1][2]+pp[2][2]+pp[3][2])/4,fill:col?col:ramp((zm-za)/(zb-za)),alpha,isMain});}}
+  function addSurf(f,col,alpha,isMain){const N=o.n||28;addGrid((u,w)=>{const x=xa+(xb-xa)*u,y=ya+(yb-ya)*w;return [x,y,f(x,y)];},N,N,col,alpha,isMain);}
+  // parametric piece: {P:(s,t)=>[x,y,z], s:[a,b], t:[c,d], n, m, color (css var; omit for height colours), alpha}
+  function addParam(q,isMain){const [sa,sb]=q.s,[ta,tb]=q.t;addGrid((u,w)=>q.P(sa+(sb-sa)*u,ta+(tb-ta)*w),q.n||24,q.m||48,q.color?css(q.color):null,q.alpha||(isMain?0.92:0.5),isMain);}
+  if(o.f)addSurf(o.f,null,o.alpha||0.92,true);
+  if(o.P)addParam(Object.assign({alpha:o.alpha||0.92},o.P),true);
+  if(o.f2)addSurf(o.f2,css(o.f2color||'--warm'),o.f2alpha||0.55,false);
+  (o.surfs||[]).forEach(q=>addSurf(q.f,css(q.color),q.alpha||0.5,false));
+  (o.psurfs||[]).forEach(q=>addParam(q,false));
+  quads.sort((a,b)=>b.depth-a.depth);
+  const line=css('--card');
+  quads.forEach(q=>{g.globalAlpha=q.alpha;g.fillStyle=q.fill;g.beginPath();q.pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+    g.globalAlpha=q.isMain?0.35:0.2;g.strokeStyle=line;g.lineWidth=0.6;g.stroke();});
+  g.globalAlpha=1;
+  (o.curves3d||[]).forEach(c=>{g.strokeStyle=c.color;g.lineWidth=c.width||2.6;g.setLineDash(c.dash||[]);g.beginPath();c.pts.forEach((q,i)=>{const p=P(q[0],q[1],q[2]);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.stroke();g.setLineDash([]);});
+  (o.arrows3d||[]).forEach(a=>{const p=P(...a.from),q=P(...a.to);arrow(g,p[0],p[1],q[0],q[1],a.color,2.4);if(a.label)label(g,a.label,q[0]+6,q[1]-8,a.color,'left',true);});
+  (o.pts3d||[]).forEach(t=>{const p=P(...t.p);g.beginPath();g.arc(p[0],p[1],t.r||5,0,7);g.fillStyle=t.color;g.fill();g.strokeStyle=css('--card');g.lineWidth=1.5;g.stroke();if(t.label)label(g,t.label,p[0]+8,p[1]-10,t.color,'left',true);});
+  g.fillStyle=css('--muted');g.font='11px Inter, system-ui, sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('drag to rotate',W-8,H-6);
+}
+function attachDrag(cv){cv.classList.add('drag');let d=null;
+  cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,yaw:cv._view.yaw,elev:cv._view.elev};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!d)return;cv._view.yaw=d.yaw-(e.clientX-d.x)*0.01;cv._view.elev=Math.max(-0.2,Math.min(1.45,d.elev+(e.clientY-d.y)*0.01));surface(cv,cv._o);});
+  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{d=null;}));}
+
+/* ---- contour map of f(x,y). o: f, x,y ranges, levels [..], labels (bool), equal, plus any axes2d options (pts, arrows, curves, param) ---- */
+function contour(cv,o){
+  const base=Object.assign({xmin:o.x[0],xmax:o.x[1],ymin:o.y[0],ymax:o.y[1]},o);
+  base.extra=function(g,X,Y){
+    const N=o.n||120,[xa,xb]=[base.xmin,base.xmax],[ya,yb]=[base.ymin,base.ymax];const F=[];
+    for(let i=0;i<=N;i++){F[i]=[];for(let j=0;j<=N;j++)F[i][j]=o.f(xa+(xb-xa)*i/N,ya+(yb-ya)*j/N);}
+    const L=o.levels,lo=Math.min(...L),hi=Math.max(...L);
+    L.forEach(c=>{g.strokeStyle=o.color?css(o.color):ramp(hi>lo?(c-lo)/(hi-lo):0.5);g.lineWidth=1.8;g.beginPath();
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+        const x0=xa+(xb-xa)*i/N,x1=xa+(xb-xa)*(i+1)/N,y0=ya+(yb-ya)*j/N,y1=ya+(yb-ya)*(j+1)/N;
+        const v=[F[i][j],F[i+1][j],F[i+1][j+1],F[i][j+1]],P=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],e=[];
+        if(v.some(q=>!isFinite(q)))continue;
+        for(let k=0;k<4;k++){const a=v[k]-c,b=v[(k+1)%4]-c;if((a<0)!==(b<0)){const t=a/(a-b),A=P[k],B=P[(k+1)%4];e.push([A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1])]);}}
+        for(let k=0;k+1<e.length;k+=2){g.moveTo(X(e[k][0]),Y(e[k][1]));g.lineTo(X(e[k+1][0]),Y(e[k+1][1]));}}
+      g.stroke();});
+    if(o.extra2)o.extra2(g,X,Y);
+  };
+  return axes2d(cv,base);
+}
+
+/* ---- vector field F(x,y) -> [u,v]. o: F, x,y ranges, n (arrows per side), plus axes2d options ---- */
+function field(cv,o){
+  const base=Object.assign({xmin:o.x[0],xmax:o.x[1],ymin:o.y[0],ymax:o.y[1],equal:true},o);
+  base.extra=function(g,X,Y){const n=o.n||13,[xa,xb]=o.x,[ya,yb]=o.y,h=Math.min((xb-xa),(yb-ya))/n;let mx=0;const A=[];
+    for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const x=xa+(xb-xa)*i/n,y=ya+(yb-ya)*j/n,F=o.F(x,y);const m=Math.hypot(F[0],F[1]);if(isFinite(m)){A.push([x,y,F,m]);mx=Math.max(mx,m);}}
+    A.forEach(([x,y,F,m])=>{if(m<1e-12)return;const L=0.42*h*(o.uniform?1:Math.sqrt(m/mx))/m;
+      arrow(g,X(x-F[0]*L),Y(y-F[1]*L),X(x+F[0]*L),Y(y+F[1]*L),ramp(m/mx),1.6,5);});
+    if(o.extra2)o.extra2(g,X,Y);};
+  return axes2d(cv,base);
+}
+
+function mount(id,draw){const el=document.getElementById(id);if(!el)return;const f=()=>draw(el);redraws.push(f);f();return f;}
+function slider(id,cb){const el=document.getElementById(id);if(el)el.addEventListener('input',cb);return el;}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>redraws.forEach(f=>f()),120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraws.forEach(f=>f()));
+document.addEventListener('DOMContentLoaded',()=>{ // highlight current section in rail
+  const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];if(!('IntersectionObserver' in window)||!links.length)return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-20% 0px -70% 0px'});
+  links.forEach(a=>{const s=document.getElementById(a.getAttribute('href').slice(1));if(s)io.observe(s);});});
+return {css,fmt,range,mix,ramp,arrow,label,axes2d,surface,contour,field,mount,slider,redraw:()=>redraws.forEach(f=>f())};
+})();
+</script>
+<script>
+/* ===== C2 composite figures (canvas, colours only through CSS variables) ===== */
+(function(){
+const {css,fmt,mix,label,arrow}=MV;
+const $=id=>document.getElementById(id);
+const redraws=[];
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>redraws.forEach(f=>f()),120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraws.forEach(f=>f()));
+function mount(id,draw){const el=$(id);if(!el)return null;const f=()=>draw(el);redraws.push(f);f();return f;}
+function cols(){const card=css('--card');return {card,ink:css('--ink'),muted:css('--muted'),line:css('--line'),grid:css('--grid'),axis:css('--axis'),
+  acc:css('--accent'),c2:css('--c2'),c3:css('--c3'),c4:css('--c4'),warm:css('--warm'),prev:css('--prev'),
+  mat:mix(card,css('--accent'),.16),matD:mix(card,css('--accent'),.32),fib:mix(card,css('--warm'),.75),fibL:mix(card,css('--warm'),.4),
+  core:mix(card,css('--c3'),.3),face:mix(card,css('--c4'),.35),water:mix(card,css('--accent'),.45)};}
+function setup(cv){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const C=cols();g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='11px Inter, system-ui, sans-serif';return {g,W,H,C};}
+function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+const narrow=W=>W<520;
+function lbl(g,t,x,y,col,al,b,size){if(size){g.font=(b?'600 ':'')+size+'px Inter, system-ui, sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='middle';
+  g.save();g.strokeStyle=css('--card');g.lineWidth=3;g.lineJoin='round';g.strokeText(t,x,y);g.restore();g.fillText(t,x,y);g.font='11px Inter, system-ui, sans-serif';}else label(g,t,x,y,col,al,b);}
+function sym(g,base,sub,sup,x,y,col,al,pre){ // base with subscript and superscript, e.g. sigma_f^*
+  g.textBaseline='middle';g.font='italic 13px Inter, system-ui, sans-serif';const wb=g.measureText(base).width;g.font='10px Inter, system-ui, sans-serif';
+  const ws=Math.max(sub?g.measureText(sub).width:0,sup?g.measureText(sup).width:0);g.font='600 12px Inter, system-ui, sans-serif';const wp=pre?g.measureText(pre).width+4:0;
+  const tw=wp+wb+ws+1;let x0=al==='right'?x-tw:al==='center'?x-tw/2:x;const card=css('--card');
+  g.fillStyle=card;g.globalAlpha=.85;g.fillRect(x0-2,y-10,tw+4,20);g.globalAlpha=1;g.fillStyle=col;g.textAlign='left';
+  if(pre){g.fillText(pre,x0,y);x0+=wp;}g.font='italic 13px Inter, system-ui, sans-serif';g.fillText(base,x0,y);g.font='10px Inter, system-ui, sans-serif';
+  if(sub)g.fillText(sub,x0+wb+1,y+5);if(sup)g.fillText(sup,x0+wb+1,y-6);g.font='11px Inter, system-ui, sans-serif';}
+function rod(g,x,y,len,ang,w,fill,edge){g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=1;
+  g.beginPath();if(g.roundRect)g.roundRect(-len/2,-w/2,len,w,w/2);else g.rect(-len/2,-w/2,len,w);g.fill();g.stroke();g.restore();}
+function seg(attr,cb){const bs=document.querySelectorAll('['+attr+']');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.getAttribute(attr));}));}
+
+/* ---- data axes frame (linear or log) ---- */
+function frame(cv,o){const s=setup(cv);if(!s)return null;const {g,W,H,C}=s;
+  const pl=o.pl||48,pr=o.pr||12,pt=o.pt||12,pb=o.pb||36;const [xa,xb]=o.x,[ya,yb]=o.y;
+  const tx=v=>o.logx?Math.log10(v):v,ty=v=>o.logy?Math.log10(v):v;
+  const X=v=>pl+(tx(v)-tx(xa))/(tx(xb)-tx(xa))*(W-pl-pr),Y=v=>pt+(ty(yb)-ty(v))/(ty(yb)-ty(ya))*(H-pt-pb);
+  const F={g,W,H,C,X,Y,pl,pr,pt,pb,o};
+  F.axes=()=>{g.strokeStyle=C.grid;g.lineWidth=1;(o.xg||[]).forEach(v=>{g.beginPath();g.moveTo(X(v),pt);g.lineTo(X(v),H-pb);g.stroke();});
+    (o.yg||[]).forEach(v=>{g.beginPath();g.moveTo(pl,Y(v));g.lineTo(W-pr,Y(v));g.stroke();});
+    g.strokeStyle=C.axis;g.lineWidth=1.2;g.strokeRect(pl,pt,W-pl-pr,H-pt-pb);g.fillStyle=C.muted;g.font='11px Inter, system-ui, sans-serif';
+    g.textAlign='center';g.textBaseline='top';(o.xg||[]).forEach(v=>g.fillText(o.xf?o.xf(v):fmt(v,2),X(v),H-pb+5));
+    g.textAlign='right';g.textBaseline='middle';(o.yg||[]).forEach(v=>g.fillText(o.yf?o.yf(v):fmt(v,2),pl-5,Y(v)));
+    if(o.xlabel){g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xlabel,W-pr,H-1);}
+    if(o.ylabel){g.save();g.translate(11,pt+(H-pt-pb)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';g.fillText(o.ylabel,0,0);g.restore();}};
+  F.clip=()=>{g.save();g.beginPath();g.rect(pl,pt,W-pl-pr,H-pt-pb);g.clip();};
+  F.curve=(f,a,b,col,w,dash,n)=>{n=n||200;g.strokeStyle=col;g.lineWidth=w||2.4;g.setLineDash(dash||[]);g.beginPath();
+    for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;i?g.lineTo(X(x),Y(f(x))):g.moveTo(X(x),Y(f(x)));}g.stroke();g.setLineDash([]);};
+  F.line=(pts,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w||2;g.setLineDash(dash||[]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);};
+  F.dot=(x,y,col,r,open)=>{g.beginPath();g.arc(X(x),Y(y),r||4.5,0,7);if(open){g.fillStyle=C.card;g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();}else{g.fillStyle=col;g.fill();g.strokeStyle=C.card;g.lineWidth=1.2;g.stroke();}};
+  return F;}
+
+/* ===== s1: matrix + dispersed phase ===== */
+mount('f-phases',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const nr=narrow(W);
+  const x0=16,y0=24,w=nr?W-32:W*0.56,h=H-(nr?92:48);
+  g.fillStyle=C.mat;g.fillRect(x0,y0,w,h);g.strokeStyle=C.axis;g.lineWidth=1.3;g.strokeRect(x0,y0,w,h);
+  const R=Math.max(6,Math.min(w,h)*0.065);const r=rng(7);const pts=[];for(let i=0;i<200&&pts.length<22;i++){const p=[x0+R+4+r()*(w-2*R-8),y0+R+4+r()*(h-2*R-8)];if(pts.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>Math.min(w,h)*0.17))pts.push(p);}
+  pts.forEach(p=>{g.beginPath();g.arc(p[0],p[1],R,0,7);g.fillStyle=C.fib;g.fill();g.strokeStyle=C.warm;g.lineWidth=1.2;g.stroke();});
+  lbl(g,'cross-section of a fibre composite',x0,12,C.muted,'left');
+  const tx=nr?x0:x0+w+18,p=pts.reduce((a,q)=>q[0]>a[0]?q:a,pts[0]);
+  if(nr){lbl(g,'● dispersed phase (reinforcement): separate pieces',x0,H-52,C.warm,'left',true);lbl(g,'■ matrix phase: one connected body',x0,H-32,C.acc,'left',true);lbl(g,'that surrounds every piece',x0+14,H-14,C.muted,'left');}
+  else{arrow(g,tx-4,y0+h*0.3,p[0]+R*0.7,p[1]-R*0.7,C.warm,1.4,7);lbl(g,'Dispersed phase',tx,y0+h*0.3-10,C.warm,'left',true);lbl(g,'(reinforcement):',tx,y0+h*0.3+6,C.warm,'left');lbl(g,'discontinuous, each piece',tx,y0+h*0.3+22,C.muted,'left');lbl(g,'surrounded by matrix',tx,y0+h*0.3+37,C.muted,'left');
+    lbl(g,'Matrix phase:',tx,y0+h*0.72,C.acc,'left',true);lbl(g,'continuous; you can walk',tx,y0+h*0.72+16,C.muted,'left');lbl(g,'through it from any point',tx,y0+h*0.72+31,C.muted,'left');lbl(g,'to any other',tx,y0+h*0.72+46,C.muted,'left');
+    arrow(g,tx-4,y0+h*0.72,x0+w-14,y0+h*0.72,C.acc,1.4,7);}
+});
+
+/* ===== s2: design strategy ===== */
+(function(){let mode='conc';const out=$('design-out');
+  const TXT={conc:'Concentration: how much reinforcement there is (volume fraction). Right: more fibres share the load, so the composite is stiffer and stronger along them.',
+    size:'Size: how big each piece is. Right: the same fraction of reinforcement in fewer, bigger pieces, so there is less interface per unit volume.',
+    shape:'Shape: spheres, short rods, long fibres or plates. Right: blocky, irregular pieces instead of slender rods; slender shapes transfer load from the matrix better.',
+    dist:'Distribution: how evenly the pieces are spread. Right: clustered pieces leave matrix-rich regions that are weak spots.',
+    orient:'Orientation: which way elongated pieces point. Right: the same rods turned across the block; the stiff direction turns with them.'};
+  function panel(g,x,y,w,h,C,kind,right){g.fillStyle=C.mat;g.fillRect(x,y,w,h);g.strokeStyle=C.axis;g.lineWidth=1.2;g.strokeRect(x,y,w,h);
+    const L=w*0.16,T=Math.max(5,h*0.07);const put=(px,py,len,ang,th)=>rod(g,x+px*w,y+py*h,len,ang,th,C.fib,C.warm);
+    const grid=(nx,ny,fn)=>{for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)fn((i+.5)/nx,(j+.5)/ny,i,j);};
+    if(kind==='conc')grid(right?6:4,right?6:3,(u,v)=>put(u,v,L*0.9,0,T));
+    else if(kind==='size'){if(right)grid(3,2,(u,v)=>put(u,v,L*1.6,0,T*1.8));else grid(5,4,(u,v)=>put(u,v,L*0.75,0,T*0.8));}
+    else if(kind==='shape'){if(right)grid(4,3,(u,v,i,j)=>{g.save();g.translate(x+u*w,y+v*h);g.rotate((i*7+j*3)%5*0.3);g.fillStyle=C.fib;g.strokeStyle=C.warm;g.beginPath();g.moveTo(-T*1.6,-T);g.lineTo(T*1.3,-T*1.4);g.lineTo(T*1.7,T*0.9);g.lineTo(-T*0.8,T*1.5);g.closePath();g.fill();g.stroke();g.restore();});
+      else grid(4,3,(u,v)=>put(u,v,L,0,T));}
+    else if(kind==='dist'){if(right){const r=rng(3);for(let k=0;k<12;k++){const cx=k<7?.3:.72,cy=k<7?.35:.68;put(cx+(r()-.5)*.28,cy+(r()-.5)*.3,L*0.8,(r()-.5)*.3,T);}}
+      else grid(4,3,(u,v)=>put(u,v,L*0.8,0,T));}
+    else if(kind==='orient'){if(right)grid(5,2,(u,v)=>put(u,v,h*0.34,Math.PI/2,T));else grid(4,3,(u,v)=>put(u,v,L,0,T));}
+  }
+  const draw=mount('f-design',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const gap=18,w=(W-3*gap)/2,h=H-48;
+    panel(g,gap,22,w,h,C,mode,false);panel(g,2*gap+w,22,w,h,C,mode,true);
+    lbl(g,'reference',gap+w/2,11,C.muted,'center',true);lbl(g,'changed',2*gap+1.5*w,11,C.warm,'center',true);
+    const nm={conc:'(a) concentration',size:'(b) size',shape:'(c) shape',dist:'(d) distribution',orient:'(e) orientation'}[mode];
+    lbl(g,nm,W/2,H-12,C.ink,'center',true);if(out)out.textContent=TXT[mode];});
+  seg('data-design',v=>{mode=v;draw&&draw();});})();
+
+/* ===== s3: aircraft material shares ===== */
+mount('f-air',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const nr=narrow(W);
+  const parts=[['composites',C.warm],['aluminium',C.acc],['titanium',C.c4],['steel',C.muted],['other',C.line]];
+  const rows=[['Boeing 777 (2000)',[11,70,7,11,1]],['Boeing 787 (2007)',[50,20,15,10,5]]];
+  const x0=nr?10:130,x1=W-12,bh=30;
+  rows.forEach(([n,v],i)=>{const y=18+i*(bh+(nr?34:26));if(nr)lbl(g,n,x0,y-9,C.ink,'left',true);else lbl(g,n,x0-8,y+bh/2,C.ink,'right',true);
+    let x=x0;const yy=nr?y:y;v.forEach((p,k)=>{const w=(x1-x0)*p/100;g.fillStyle=parts[k][1];g.globalAlpha=k===0?1:.55;g.fillRect(x,yy,w,bh);g.globalAlpha=1;
+      if(w>26)lbl(g,p+'%',x+w/2,yy+bh/2,C.ink,'center',true);x+=w;});g.strokeStyle=C.axis;g.strokeRect(x0,yy,x1-x0,bh);});
+  let lx=x0,ly=nr?H-30:H-14;parts.forEach(([n,c],k)=>{const tw=g.measureText(n).width+30;if(lx+tw>W){lx=x0;ly+=16;}g.fillStyle=c;g.globalAlpha=k===0?1:.55;g.fillRect(lx,ly-6,12,12);g.globalAlpha=1;lbl(g,n,lx+16,ly,C.muted,'left');lx+=tw;});
+});
+
+/* ===== s3: specific strength and strength ranges ===== */
+(function(){let mode='spec';
+  const N=['Woods','Al alloys','Titanium','Steels','E-glass comp.','S-glass comp.','Aramid comp.','HS carbon comp.','IM carbon comp.'];
+  const SP=[[70,190],[20,90],[70,200],[0,120],[50,600],[240,920],[290,1020],[510,1460],[610,1850]];
+  const ST=[[70,230],[140,430],[470,990],[300,1220],[160,1180],[550,1830],[430,1720],[690,2200],[840,2770]];
+  const draw=mount('f-spec',cv=>{const sp=mode==='spec',D=sp?SP:ST,xm=sp?2000:2800;const NN=narrow(cv.clientWidth)?N.map(n=>n.replace(' comp.','')):N;
+    const F=frame(cv,{x:[0,xm],y:[0,N.length],pl:narrow(cv.clientWidth)?74:110,pb:34,xg:sp?[0,500,1000,1500,2000]:[0,700,1400,2100,2800],yg:[],xlabel:sp?'specific tensile strength (relative units)':'tensile strength (MPa)'});if(!F)return;
+    const {g,C,X,Y}=F;F.axes();
+    N.forEach((n,i)=>{const y=Y(N.length-i-0.5),comp=i>=4;g.fillStyle=comp?C.warm:C.acc;g.fillRect(X(D[i][0]),y-7,Math.max(3,X(D[i][1])-X(D[i][0])),14);
+      g.fillStyle=comp?C.warm:C.ink;g.textAlign='right';g.textBaseline='middle';g.font=(comp?'600 ':'')+'11px Inter, system-ui, sans-serif';g.fillText(NN[i],F.pl-6,y);g.font='11px Inter, system-ui, sans-serif';});});
+  seg('data-spec',v=>{mode=v;draw&&draw();});})();
+
+/* ===== s4: isotropic vs anisotropic (polar) ===== */
+const E1=138,E2=8.96,G12=6.9,NU=0.25;
+function Eth(t){const c=Math.cos(t*Math.PI/180),s=Math.sin(t*Math.PI/180);return E1*c**4+E2*s**4+2*(NU*E2+2*G12)*s*s*c*c;}
+mount('f-polar',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const R=Math.min(W/4.4,H/2.5)*(narrow(W)?0.9:1),cy=H/2+(narrow(W)?-10:6);
+  [[W*0.25,'metal (isotropic)',()=>0.75,C.acc],[W*0.72,'aligned-fibre composite',t=>0.12+0.88*Eth(t)/E1,C.warm]].forEach(([cx,ttl,f,col],k)=>{
+    g.strokeStyle=C.grid;g.lineWidth=1;[0.5,1].forEach(q=>{g.beginPath();g.arc(cx,cy,R*q,0,7);g.stroke();});
+    g.beginPath();g.moveTo(cx-R,cy);g.lineTo(cx+R,cy);g.moveTo(cx,cy-R);g.lineTo(cx,cy+R);g.stroke();
+    if(k===1){for(let j=-2;j<=2;j++){g.strokeStyle=C.fibL;g.lineWidth=3;g.beginPath();g.moveTo(cx+j*R*0.12,cy-R*0.32);g.lineTo(cx+j*R*0.12,cy+R*0.32);g.stroke();}}
+    g.strokeStyle=col;g.fillStyle=mix(C.card,col,.15);g.lineWidth=2.4;g.beginPath();
+    for(let i=0;i<=360;i++){const a=i*Math.PI/180;const phi=90-Math.abs(Math.asin(Math.sin(a)))*180/Math.PI;const r=R*f(phi);const x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);i?g.lineTo(x,y):g.moveTo(x,y);}
+    g.closePath();g.fill();g.stroke();lbl(g,ttl,cx,14,col,'center',true);});
+  if(narrow(W)){lbl(g,'distance from centre = property',W/2,H-20,C.muted,'center');lbl(g,'measured in that direction',W/2,H-6,C.muted,'center');}else lbl(g,'distance from centre = strength or stiffness measured in that direction',W/2,H-8,C.muted,'center');
+});
+
+/* ===== s5: three types of composite ===== */
+mount('f-types',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const n=3,cw=W/n,sz=Math.min(cw*0.62,H*0.55),dx=sz*0.32,dy=sz*0.22;
+  const names=['Particle-reinforced','Fibre-reinforced','Structural'];
+  for(let k=0;k<n;k++){const x=k*cw+(cw-sz-dx)/2,y=16+dy;
+    const front=[[x,y],[x+sz,y],[x+sz,y+sz],[x,y+sz]],top=[[x,y],[x+dx,y-dy],[x+sz+dx,y-dy],[x+sz,y]],side=[[x+sz,y],[x+sz+dx,y-dy],[x+sz+dx,y+sz-dy],[x+sz,y+sz]];
+    const poly=(P,f)=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle=C.axis;g.lineWidth=1;g.stroke();};
+    if(k<2){poly(front,C.mat);poly(top,mix(C.card,css('--accent'),.1));poly(side,C.matD);}
+    if(k===0){const r=rng(11);for(let i=0;i<26;i++){const px=x+6+r()*(sz-12),py=y+6+r()*(sz-12);g.beginPath();g.arc(px,py,sz*0.045,0,7);g.fillStyle=C.fib;g.fill();g.strokeStyle=C.warm;g.stroke();}
+      for(let i=0;i<10;i++){const u=.1+r()*.8,v=.15+r()*.7;g.beginPath();g.ellipse(x+u*sz+v*dx,y-v*dy,sz*0.04,sz*0.025,0,0,7);g.fillStyle=C.fib;g.fill();}}
+    if(k===1){for(let i=0;i<4;i++)for(let j=0;j<3;j++){const u=(i+.6)/4.2,v=(j+.5)/3;const cx=x+u*sz+v*dx,cy0=y-v*dy;const rw=sz*0.035;
+      g.fillStyle=C.fib;g.fillRect(cx-rw,cy0,2*rw,sz);g.beginPath();g.ellipse(cx,cy0,rw,rw*0.5,0,0,7);g.fillStyle=mix(C.card,css('--warm'),.55);g.fill();g.strokeStyle=C.warm;g.stroke();}
+      g.strokeStyle=C.axis;g.beginPath();front.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();}
+    if(k===2){const nl=5;for(let i=nl-1;i>=0;i--){const t=sz/nl,yy=y+i*t;const f=i%2?C.mat:C.fibL;
+      poly([[x,yy],[x+sz,yy],[x+sz,yy+t],[x,yy+t]],f);poly([[x+sz,yy],[x+sz+dx,yy-dy],[x+sz+dx,yy+t-dy],[x+sz,yy+t]],f);}
+      poly(top,C.fibL);g.strokeStyle=C.warm;g.lineWidth=1;for(let j=1;j<6;j++){const u=j/6;g.beginPath();g.moveTo(x+u*sz,y);g.lineTo(x+u*sz+dx,y-dy);g.stroke();}}
+    lbl(g,names[k],k*cw+cw/2,H-14,k===0?C.ink:C.warm,'center',true,narrow(W)?10.5:12);}
+});
+
+/* ===== s6: fibre arrangements ===== */
+mount('f-arr',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const n=3,gap=W<520?10:26,pw=(W-gap*(n+1))/n,ph=H-62,y0=14;
+  const T=['continuous, aligned','discontinuous, aligned','discontinuous, random'];
+  for(let k=0;k<n;k++){const x0=gap+k*(pw+gap);g.fillStyle=C.mat;g.fillRect(x0,y0,pw,ph);g.strokeStyle=C.axis;g.lineWidth=1.2;g.strokeRect(x0,y0,pw,ph);
+    g.save();g.beginPath();g.rect(x0,y0,pw,ph);g.clip();g.strokeStyle=C.warm;g.lineWidth=2;const r=rng(5+k);const nx=Math.max(5,Math.round(pw/11));
+    for(let i=0;i<nx;i++){const x=x0+(i+.5)*pw/nx;
+      if(k===0){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+ph);g.stroke();}
+      if(k===1){let y=y0-r()*ph*0.25;while(y<y0+ph){const L=ph*(0.16+r()*0.1);g.beginPath();g.moveTo(x+(r()-.5)*3,y);g.lineTo(x+(r()-.5)*3,y+L);g.stroke();y+=L+ph*0.05;}}}
+    if(k===2){for(let i=0;i<nx*5;i++){const cx=x0+r()*pw,cy=y0+r()*ph,a=r()*Math.PI,L=ph*0.16;g.beginPath();g.moveTo(cx-L/2*Math.cos(a),cy-L/2*Math.sin(a));g.lineTo(cx+L/2*Math.cos(a),cy+L/2*Math.sin(a));g.stroke();}}
+    g.restore();const tt=T[k].split(', ');lbl(g,tt[0]+',',x0+pw/2,y0+ph+14,C.ink,'center',true,W<520?10:12);lbl(g,tt[1],x0+pw/2,y0+ph+30,C.ink,'center',true,W<520?10:12);}
+  arrow(g,gap+pw*0.5,y0+ph*0.55,gap+pw*0.5,y0+ph*0.2,C.c4,2.4,8);lbl(g,'longitudinal',gap+pw*0.5,y0+ph*0.14,C.c4,'center',true,W<520?9.5:11);
+  arrow(g,gap+pw*0.5,y0+ph*0.75,gap+pw*0.93,y0+ph*0.75,C.c2,2.4,8);lbl(g,'transverse',gap+pw*0.5,y0+ph*0.85,C.c2,'center',true,W<520?9.5:11);
+});
+
+/* ===== s7: stress-strain of fibre, matrix and composite ===== */
+const SS={Ef:10,ef:1,Em:2.5,ey:0.35,sm:4,em:3,Vf:0.4};
+function sigM(e){const {Em,ey,sm,em}=SS,sy=Em*ey,k=0.8;if(e<=ey)return Em*e;return sy+(sm-sy)*(1-Math.exp(-(e-ey)/k))/(1-Math.exp(-(em-ey)/k));}
+(function(){let mode='a';
+  const draw=mount('f-ss',cv=>{const F=frame(cv,{x:[0,3.3],y:[0,11.5],pl:40,pb:30,xg:[],yg:[],ylabel:'stress'});if(!F)return;const {g,C,X,Y}=F;F.axes();lbl(g,'strain →',X(2.0),F.H-8,C.muted,'center');
+    const {Ef,ef,em,Vf}=SS,sf=Ef*ef,smp=sigM(ef),sm=sigM(em);
+    const dash=(x1,y1,x2,y2)=>F.line([[x1,y1],[x2,y2]],C.muted,1,[4,4]);
+    if(mode==='a'){F.line([[0,0],[ef,sf]],C.c2,2.6);F.curve(sigM,0,em,C.acc,2.6);
+      dash(0,sf,ef,sf);dash(ef,0,ef,sf);dash(0,sm,em,sm);dash(em,0,em,sm);dash(0,smp,ef,smp);
+      lbl(g,'×',X(ef),Y(sf),C.c2,'center',true);lbl(g,'×',X(em),Y(sm),C.acc,'center',true);
+      sym(g,'E','f','',X(0.5)+8,Y(5)-4,C.c2,'left','fibre, slope');sym(g,'E','m','',X(1.7),Y(sigM(1.7))+20,C.acc,'center','matrix, slope');
+      sym(g,'σ','f','*',F.pl+6,Y(sf)-11,C.ink,'left');sym(g,'σ','m','*',X(em)-6,Y(sm)-12,C.ink,'right');sym(g,'σ','m','′',F.pl+6,Y(smp)-11,C.ink,'left');
+      sym(g,'ε','f','*',X(ef),F.H-F.pb+15,C.ink,'center');sym(g,'ε','m','*',X(em),F.H-F.pb+15,C.ink,'center');}
+    else{const comp=e=>Vf*Ef*e+(1-Vf)*sigM(e),scl=comp(ef);
+      F.line([[0,0],[ef*1.1,sf*1.1]],C.c2,1.8,[6,4]);F.curve(sigM,0,em,C.acc,1.8,[6,4]);F.curve(comp,0,ef,C.c3,3);
+      F.line([[ef,scl],[ef,scl*0.8]],C.c3,3);dash(0,scl,ef,scl);dash(SS.ey,0,SS.ey,comp(SS.ey));dash(ef,0,ef,scl);
+      lbl(g,'fibre',X(1.1),Y(11),C.c2,'left',true);lbl(g,'matrix',X(2.2),Y(sigM(2.2))-12,C.acc,'center',true);lbl(g,'composite',X(ef)+6,Y(scl)+2,C.c3,'left',true);lbl(g,'failure',X(ef)+6,Y(scl)+18,C.c3,'left');
+      sym(g,'σ','cl','*',F.pl+6,Y(scl)-11,C.ink,'left');sym(g,'ε','ym','',X(SS.ey),F.H-F.pb+15,C.ink,'center');sym(g,'ε','f','*',X(ef),F.H-F.pb+15,C.ink,'center');
+      lbl(g,'Stage I',X(SS.ey/2),Y(9.6),C.ink,'center',true);lbl(g,'Stage II',X((SS.ey+ef)/2)+4,Y(8.4),C.ink,'center',true);
+      arrow(g,X(0.02),Y(9.0),X(SS.ey),Y(9.0),C.muted,1,5);arrow(g,X(SS.ey),Y(7.8),X(ef),Y(7.8),C.muted,1,5);}});
+  seg('data-ss',v=>{mode=v;draw&&draw();});})();
+
+/* ===== s7: fibre table as specific modulus vs specific strength ===== */
+mount('f-tab',cv=>{const F=frame(cv,{x:[0.1,12],y:[15,500],logx:true,logy:true,pl:44,pb:34,xg:[0.1,0.3,1,3,10],yg:[20,50,100,200,500],xlabel:'specific strength (GPa)',ylabel:'specific modulus (GPa)'});if(!F)return;
+  const {g,C,X,Y}=F;F.axes();const nr=narrow(F.W);
+  const P=[['graphite',9.1,318,'w'],['Si₃N₄',1.87,113,'w'],['Al₂O₃',3.6,270,'w'],['SiC',6.25,150,'w'],
+    ['Al₂O₃',0.35,96,'f'],['aramid',2.67,91,'f'],['carbon',1.7,250,'f'],['E-glass',1.34,28.1,'f'],['boron',1.40,156,'f'],['SiC',1.30,133,'f'],['UHMWPE',2.68,121,'f'],
+    ['steel',0.30,26.6,'m'],['Mo',0.22,31.8,'m'],['W',0.15,21.1,'m']];
+  const col={w:C.c4,f:C.warm,m:C.acc};
+  g.globalAlpha=.13;[['w',1.56,2.2,109,118],['w',2.5,5.0,175,375],['f',0.70,2.70,106,407],['f',2.5,2.85,91,91]].forEach(([k,a,b,c,d])=>{g.fillStyle=col[k];g.fillRect(X(a),Y(d)-2,X(b)-X(a),Y(c)-Y(d)+4);});g.globalAlpha=1;
+  const off={'graphite':[-6,-10,'right'],'Si₃N₄w':[6,8,'left'],'Al₂O₃w':[6,-9,'left'],'SiCw':[6,-9,'left'],'Al₂O₃f':[6,0,'left'],'aramid':[6,9,'left'],'carbon':[6,-9,'left'],'E-glass':[6,0,'left'],'boron':[-6,-9,'right'],'SiCf':[-6,10,'right'],'UHMWPE':[6,-8,'left'],'steel':[6,-6,'left'],'Mo':[6,-6,'left'],'W':[0,11,'center']};
+  P.forEach(([n,x,y,k])=>{F.dot(x,y,col[k],4.5);const o=off[n]||off[n+k]||[6,0,'left'];lbl(g,n,X(x)+o[0],Y(y)+o[1],col[k],o[2],false,nr?9.5:11);});
+  let lx=F.pl+8;[['whiskers',C.c4],['fibres',C.warm],['metal wires',C.acc]].forEach(([n,c])=>{g.fillStyle=c;g.beginPath();g.arc(lx+4,F.pt+12,4,0,7);g.fill();lbl(g,n,lx+12,F.pt+12,C.muted,'left');lx+=g.measureText(n).width+30;});
+});
+
+/* ===== s7 Going further: rule of mixtures ===== */
+(function(){const Ef=72.5,Em=3.0;const sl=$('rom-V'),out=$('rom-out');
+  const draw=mount('f-rom',cv=>{const V=sl?+sl.value/100:0.4;
+    const F=frame(cv,{x:[0,1],y:[0,80],pl:40,xg:[0,0.2,0.4,0.6,0.8,1],yg:[0,20,40,60,80],xlabel:'fibre volume fraction',ylabel:'modulus (GPa)'});if(!F)return;const {g,C,X,Y}=F;F.axes();
+    const EL=v=>v*Ef+(1-v)*Em,ET=v=>1/(v/Ef+(1-v)/Em);F.curve(EL,0,1,C.c3,2.6);F.curve(ET,0,1,C.c4,2.6);
+    F.line([[V,0],[V,80]],C.muted,1,[4,4]);F.dot(V,EL(V),C.c3,5);F.dot(V,ET(V),C.c4,5);
+    lbl(g,'iso-strain (load along fibres)',X(0.05),Y(EL(0.62))-2,C.c3,'left',true);lbl(g,'iso-stress (load across fibres)',X(0.98),Y(ET(0.9))-26,C.c4,'right',true);
+    if(out)out.innerHTML=`V<sub>f</sub> = <b>${fmt(V,2)}</b> · E<sub>L</sub> = ${fmt(V,2)}×72.5 + ${fmt(1-V,2)}×3.0 = <b>${fmt(EL(V),1)} GPa</b> · E<sub>T</sub> = <b>${fmt(ET(V),2)} GPa</b> · fibres carry <b>${fmt(100*V*Ef/EL(V),1)}%</b> of a load along them`;});
+  if(sl)sl.addEventListener('input',()=>draw&&draw());})();
+
+/* ===== s8: pultrusion ===== */
+mount('f-pult',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const nr=narrow(W),fs=nr?9.5:11;const y=H*0.5;
+  const u=W/100;
+  // creels
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++){g.beginPath();g.arc(u*(5+j*5),y-26+i*14,6,0,7);g.fillStyle=C.fibL;g.fill();g.strokeStyle=C.warm;g.stroke();}
+  // fibre path
+  g.strokeStyle=C.warm;g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.moveTo(u*11,y-26+i*14);g.lineTo(u*20,y-8);g.lineTo(u*27,y+16);g.lineTo(u*36,y+16);g.lineTo(u*44,y);g.stroke();}
+  // resin tank
+  g.fillStyle=C.water;g.beginPath();g.moveTo(u*21,y+2);g.lineTo(u*39,y+2);g.lineTo(u*37,y+30);g.lineTo(u*23,y+30);g.closePath();g.fill();g.strokeStyle=C.axis;g.stroke();
+  // dies
+  g.fillStyle=mix(C.card,css('--c3'),.4);g.fillRect(u*44,y-12,u*9,24);g.strokeRect(u*44,y-12,u*9,24);
+  g.fillStyle=mix(C.card,css('--c3'),.6);g.fillRect(u*57,y-14,u*15,28);g.strokeRect(u*57,y-14,u*15,28);
+  g.fillStyle=C.fib;g.fillRect(u*53,y-4,u*4,8);g.fillRect(u*72,y-4,u*27,8);
+  // pullers
+  [[78,-15],[78,15],[87,-15],[87,15]].forEach(([x,d])=>{g.beginPath();g.arc(u*x,y+d,10,0,7);g.fillStyle=mix(C.card,css('--c4'),.35);g.fill();g.strokeStyle=C.axis;g.stroke();});
+  arrow(g,u*90,y-30,u*98,y-30,C.ink,1.6,6);
+  const L=[['fibre rovings',nr?2:u*7.5,y-44,nr?'left':'center'],['resin bath',u*30,y+42,'center'],['preforming die',u*48.5,y-28,'center'],['heated curing die',u*64.5,y+30,'center'],['pullers',u*82.5,y-38,'center'],['profile',u*96,y+18,'right']];
+  L.forEach(([t,x,yy,al])=>lbl(g,t,x,yy,C.ink,al,true,fs));
+});
+
+/* ===== s9: hydrogel swelling ===== */
+(function(){const sl=$('gel-s'),out=$('gel-out');
+  const draw=mount('f-gel',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const k=sl?+sl.value/100:0.6;
+    const cx=narrow(W)?W*0.62:W/2,cy=H/2-6,R0=Math.min(W,H)*(narrow(W)?0.14:0.16),R=R0*(1+1.6*k);const r=rng(21);
+    const nodes=[];for(let i=0;i<9;i++){const a=i/9*2*Math.PI+0.3,rr=(i%3===0?.35:.78);nodes.push([Math.cos(a)*rr,Math.sin(a)*rr]);}nodes.push([0,0]);
+    if(k>0.05){g.beginPath();g.ellipse(cx,cy,R*1.18,R*1.05,0,0,7);g.fillStyle=mix(C.card,css('--accent'),.12*k+.04);g.fill();g.strokeStyle=C.acc;g.lineWidth=1.2;g.stroke();
+      for(let i=0;i<Math.round(28*k);i++){const a=r()*7,rr=Math.sqrt(r())*R;g.beginPath();g.arc(cx+rr*Math.cos(a),cy+rr*Math.sin(a)*0.9,2.2,0,7);g.fillStyle=C.water;g.fill();}}
+    const pairs=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0],[9,0],[9,3],[9,6],[1,9],[4,9],[7,9]];
+    g.strokeStyle=C.c3;g.lineWidth=2;pairs.forEach(([a,b],j)=>{const A=nodes[a],B=nodes[b];const ax=cx+A[0]*R,ay=cy+A[1]*R,bx=cx+B[0]*R,by=cy+B[1]*R;
+      const wig=(1-k)*0.6+0.06;g.beginPath();g.moveTo(ax,ay);for(let t=1;t<=12;t++){const f=t/12,nx=-(by-ay),ny=bx-ax;const w=Math.sin(f*Math.PI*3+j)*wig*0.25;g.lineTo(ax+(bx-ax)*f+nx*w,ay+(by-ay)*f+ny*w);}g.stroke();});
+    nodes.forEach(p=>{g.beginPath();g.arc(cx+p[0]*R,cy+p[1]*R,4,0,7);g.fillStyle=C.c3;g.fill();});
+    lbl(g,'polymer chain',12,16,C.c3,'left',true);lbl(g,'● crosslink',12,32,C.c3,'left');if(k>0.05)lbl(g,'● water held in the network',12,48,C.acc,'left');
+    lbl(g,k<0.05?'dry solid (collapsed)':k>0.95?'hydrogel (swollen network)':'taking up water',cx,H-12,C.ink,'center',true);
+    if(out)out.innerHTML=`water uptake <b>${fmt(100*k,0)}%</b> of the way · network diameter ≈ <b>${fmt(1+1.6*k,2)}×</b> dry · volume ≈ <b>${fmt((1+1.6*k)**3,1)}×</b> dry (illustrative)`;});
+  if(sl)sl.addEventListener('input',()=>draw&&draw());})();
+
+/* ===== s9: anisotropic swelling + bilayer bending ===== */
+(function(){const sl=$('sw-s'),out=$('sw-out');const aT=0.45,aL=0.20;
+  const draw=mount('f-swell',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const k=sl?+sl.value/100:1;const nr=narrow(W);
+    const w0=Math.min(W*0.13,60),h0=H*0.42,x0=W*(nr?0.2:0.16),yb=H*0.5+h0/2+18;
+    const w=w0*(1+aT*k),h=h0*(1+aL*k);
+    g.setLineDash([4,4]);g.strokeStyle=C.muted;g.strokeRect(x0-w0/2,yb-h0,w0,h0);g.setLineDash([]);
+    g.fillStyle=C.mat;g.fillRect(x0-w/2,yb-h,w,h);g.strokeStyle=C.axis;g.lineWidth=1.3;g.strokeRect(x0-w/2,yb-h,w,h);
+    g.strokeStyle=C.c2;g.lineWidth=2.5;const r=rng(4);for(let i=0;i<4;i++)for(let j=0;j<3;j++){const fx=x0-w/2+(i+.5)*w/4,fy=yb-h+(j*0.32+0.06+r()*0.05)*h;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx,fy+h*0.22);g.stroke();}
+    lbl(g,'aligned fibrils',x0,yb-h-12,C.c2,'center',true,nr?9.5:11);lbl(g,'across: +'+fmt(100*aT*k,0)+'%',x0,yb+14,C.ink,'center',true,nr?9.5:11);
+    lbl(g,'along: +'+fmt(100*aL*k,0)+'%',x0+w/2+6,yb-h/2,C.ink,'left',true,nr?9.5:11);
+    // bilayer
+    const bx=W*(nr?0.68:0.66),L=Math.min(W*0.42,260),th=12,kap=k*2.0/L;const by=H*0.62;
+    const pt=(sx,off)=>{if(kap<1e-6)return [bx-L/2+sx,by-off];const Rr=1/kap,a=(sx-L/2)/Rr;return [bx+(Rr-off)*Math.sin(a),by-Rr+(Rr-off)*Math.cos(a)];};
+    [[0,th,mix(C.card,css('--c4'),.35)],[th,2*th,C.fibL]].forEach(([o1,o2,col],q)=>{
+      g.beginPath();for(let i=0;i<=40;i++){const p=pt(L*i/40,o1);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}for(let i=40;i>=0;i--){const p=pt(L*i/40,o2);g.lineTo(p[0],p[1]);}g.closePath();g.fillStyle=col;g.fill();g.strokeStyle=C.axis;g.lineWidth=1;g.stroke();});
+    lbl(g,'bilayer strip',bx,18,C.ink,'center',true,nr?10:12);lbl(g,'outer layer: fibres across → grows more in length',bx,H-30,C.c4,'center',false,nr?9:11);lbl(g,'inner layer: fibres along → grows less in length',bx,H-13,C.warm,'center',false,nr?9:11);
+    if(out)out.innerHTML=`swelling <b>${fmt(100*k,0)}%</b> complete · strain across fibrils α<sub>⊥</sub> = <b>${fmt(aT*k,2)}</b>, along fibrils α<sub>∥</sub> = <b>${fmt(aL*k,2)}</b> (≈ the measured values for a fine nozzle)`;});
+  if(sl)sl.addEventListener('input',()=>draw&&draw());})();
+mount('f-nozzle',cv=>{const F=frame(cv,{x:[0,1650],y:[0,0.6],pl:44,xg:[0,500,1000,1500],yg:[0,0.1,0.2,0.3,0.4,0.5,0.6],xf:v=>v===0?'0':fmt(v,0),xlabel:'nozzle diameter (µm)',ylabel:'swelling strain'});if(!F)return;const {g,C}=F;F.axes();
+  const d=[150,200,250,410,510,840,1540],aT=[.467,.448,.432,.365,.401,.326,.255],aL=[.201,.176,.21,.147,.115,.172,.168];
+  d.forEach((x,i)=>{F.dot(x,aT[i],C.c2,5);F.dot(x,aL[i],C.acc,5,true);});
+  lbl(g,'● α⊥ transverse (across fibrils)',F.W-F.pr-6,F.pt+12,C.c2,'right',true);lbl(g,'○ α∥ longitudinal (along fibrils)',F.W-F.pr-6,F.pt+28,C.acc,'right',true);
+});
+
+/* ===== s10: lamina and laminates ===== */
+mount('f-lam',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const nr=narrow(W);
+  function ply(ox,oy,w,d,ang,fill){const ex=[w,0],ey=[d*0.6,-d*0.45];const P=(u,v)=>[ox+u*ex[0]+v*ey[0],oy+u*ex[1]+v*ey[1]];
+    g.save();g.beginPath();[[0,0],[1,0],[1,1],[0,1]].forEach((q,i)=>{const p=P(q[0],q[1]);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=C.axis;g.lineWidth=.8;g.stroke();g.clip();
+    const a=ang*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);g.strokeStyle=C.warm;g.lineWidth=1;
+    for(let t=-1.5;t<=1.5;t+=0.09){const p1=P(0.5+t*(-sn)-2*c,0.5+t*c-2*sn),p2=P(0.5+t*(-sn)+2*c,0.5+t*c+2*sn);g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();}g.restore();}
+  const stacks=[['unidirectional',[0,0,0,0,0,0,0,0]],['cross-plied quasi-isotropic',[0,90,45,-45,-45,45,90,0]]];
+  const cw=W/2,w=Math.min(cw*0.5,170),d=Math.min(cw*0.2,52),gap=(H*0.62)/8;
+  stacks.forEach(([n,L],k)=>{const ox=k*cw+(cw-w-d*0.6)/2+(nr?0:30),oy0=H*0.1+d*0.45;
+    for(let i=L.length-1;i>=0;i--){const oy=oy0+i*gap;ply(ox,oy,w,d,L[i],C.mat);lbl(g,(L[i]>0?'+':'')+L[i]+'°',ox-4,oy-2,C.muted,'right',false,nr?8.5:10);}
+    lbl(g,n,k*cw+cw/2,H-14,C.ink,'center',true,nr?10:12);});
+  lbl(g,'each sheet = one ply (lamina); lines show its fibre direction',W/2,12,C.muted,'center',false,nr?9.5:11);
+});
+
+/* ===== s10: in-plane stiffness vs test angle ===== */
+(function(){const sl=$('stf-t'),out=$('stf-out');
+  const rel=t=>Eth(t)/E1,r090=t=>(Eth(t)+Eth(t-90))/2/E1,rq=t=>[0,90,45,-45].reduce((a,p)=>a+Eth(t+p),0)/4/E1;
+  const draw=mount('f-stiff',cv=>{const t=sl?+sl.value:30;
+    const F=frame(cv,{x:[0,90],y:[0,1.05],pl:40,xg:[0,18,36,54,72,90],yg:[0,0.2,0.4,0.6,0.8,1],xlabel:'test angle θ (degrees from the 0° fibres)',ylabel:'relative stiffness'});if(!F)return;const {g,C,X,Y}=F;F.axes();
+    F.curve(rel,0,90,C.warm,2.6);F.curve(r090,0,90,C.acc,2.6);F.curve(rq,0,90,C.c3,2.6);
+    F.line([[t,0],[t,1.05]],C.muted,1,[4,4]);F.dot(t,rel(t),C.warm);F.dot(t,r090(t),C.acc);F.dot(t,rq(t),C.c3);
+    lbl(g,'0° (unidirectional)',X(30)+6,Y(rel(30))-6,C.warm,'left',true);lbl(g,'0/90',X(84),Y(r090(84))-14,C.acc,'right',true);lbl(g,'0/90/+45/−45',X(60),Y(rq(60))+14,C.c3,'center',true);
+    if(out)out.innerHTML=`θ = <b>${t}°</b> · unidirectional <b>${fmt(rel(t),3)}</b> · 0/90 <b>${fmt(r090(t),3)}</b> · quasi-isotropic <b>${fmt(rq(t),3)}</b> (× 138 GPa)`;});
+  if(sl)sl.addEventListener('input',()=>draw&&draw());})();
+
+/* ===== s11: sandwich panel ===== */
+(function(){let mode='exp';
+  const draw=mount('f-sand',cv=>{const s=setup(cv);if(!s)return;const {g,W,H,C}=s;const nr=narrow(W),fs=nr?9.5:11;
+    if(mode==='exp'){const w=nr?W*0.5:Math.min(W*0.55,330),d=Math.min(W*0.2,110),ox=nr?8:(W-w-d*0.6)/2-40;
+      const sheet=(oy,th,fill,hex)=>{const ey=[d*0.6,-d*0.4];g.fillStyle=fill;g.strokeStyle=C.axis;g.lineWidth=1;
+        g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+w,oy);g.lineTo(ox+w+ey[0],oy+ey[1]);g.lineTo(ox+ey[0],oy+ey[1]);g.closePath();g.fill();g.stroke();
+        g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+w,oy);g.lineTo(ox+w,oy+th);g.lineTo(ox,oy+th);g.closePath();g.fill();g.stroke();
+        g.beginPath();g.moveTo(ox+w,oy);g.lineTo(ox+w+ey[0],oy+ey[1]);g.lineTo(ox+w+ey[0],oy+ey[1]+th);g.lineTo(ox+w,oy+th);g.closePath();g.fill();g.stroke();
+        if(hex){g.strokeStyle=C.c3;for(let x=ox+6;x<ox+w;x+=9){g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy+th);g.stroke();}
+          for(let i=0;i<7;i++)for(let j=0;j<4;j++){const u=(i+.5+(j%2)*.5)/7.5,v=(j+.5)/4;const cx=ox+u*w+v*ey[0],cy=oy+v*ey[1];g.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3;g.lineTo(cx+5*Math.cos(a),cy+3.2*Math.sin(a));}g.closePath();g.stroke();}}};
+      const y1=(nr?H*0.06:H*0.22)+d*0.4,gp=nr?18:24;sheet(y1,6,C.face);sheet(y1+gp+6,2,C.line);sheet(y1+2*gp+8,H*0.16,C.core,true);sheet(y1+3*gp+H*0.16+8,2,C.line);sheet(y1+4*gp+H*0.16+10,6,C.face);
+      const tx=ox+w+d*0.6+10;[['face sheet (skin)',y1],['adhesive',y1+gp+6],['honeycomb core',y1+2*gp+8+H*0.08],['adhesive',y1+3*gp+H*0.16+8],['face sheet (skin)',y1+4*gp+H*0.16+10]].forEach(([t,yy])=>lbl(g,t,tx,yy,C.ink,'left',true,fs));}
+    else{const x0=W*0.08,x1=W*0.92,yc=H*0.48,th=H*0.12,ft=5,sag=H*0.1;const Yc=x=>yc+sag*Math.sin(Math.PI*(x-x0)/(x1-x0));
+      const band=(o1,o2,fill)=>{g.beginPath();for(let i=0;i<=60;i++){const x=x0+(x1-x0)*i/60;i?g.lineTo(x,Yc(x)+o1):g.moveTo(x,Yc(x)+o1);}for(let i=60;i>=0;i--){const x=x0+(x1-x0)*i/60;g.lineTo(x,Yc(x)+o2);}g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=C.axis;g.lineWidth=1;g.stroke();};
+      band(-th/2,th/2,C.core);band(-th/2-ft,-th/2,C.face);band(th/2,th/2+ft,C.face);
+      g.strokeStyle=C.c3;g.lineWidth=1;for(let x=x0+8;x<x1;x+=10){g.beginPath();g.moveTo(x,Yc(x)-th/2);g.lineTo(x,Yc(x)+th/2);g.stroke();}
+      arrow(g,(x0+x1)/2,yc-th-30,(x0+x1)/2,yc-th/2-ft-4+sag,C.ink,2.2,8);lbl(g,'load',(x0+x1)/2+8,yc-th-26,C.ink,'left',true,fs);
+      [x0+6,x1-6].forEach(x=>{g.fillStyle=C.muted;g.beginPath();g.moveTo(x,Yc(x)+th/2+ft+1);g.lineTo(x-9,Yc(x)+th/2+ft+15);g.lineTo(x+9,Yc(x)+th/2+ft+15);g.closePath();g.fill();});
+      const xm=(x0+x1)/2;arrow(g,xm-50,Yc(xm)-th/2-ft-12+4,xm-16,Yc(xm)-th/2-ft-8+4,C.c2,1.8,6);arrow(g,xm+50,Yc(xm)-th/2-ft-12+4,xm+16,Yc(xm)-th/2-ft-8+4,C.c2,1.8,6);
+      arrow(g,xm-16,Yc(xm)+th/2+ft+12,xm-60,Yc(xm)+th/2+ft+12,C.acc,1.8,6);arrow(g,xm+16,Yc(xm)+th/2+ft+12,xm+60,Yc(xm)+th/2+ft+12,C.acc,1.8,6);
+      lbl(g,'top face: squeezed (compression)',x0,12,C.c2,'left',true,fs);lbl(g,'bottom face: stretched (tension)',xm,H-36,C.acc,'center',true,fs);
+      lbl(g,'core: keeps faces apart, carries shear',xm,H-16,C.c3,'center',true,fs);}});
+  seg('data-sand',v=>{mode=v;draw&&draw();});})();
+
+window.C2=redraws;
+})();
+
+</script>
+<script>
+/* s15: collapse every .why line behind a "Why?" button (content stays in the page; without JS it shows open) */
+(function(){document.documentElement.classList.add('js');
+document.querySelectorAll('.why').forEach(function(w){w.classList.add('shut');
+ var b=document.createElement('button');b.type='button';b.className='whyb';b.textContent='Why?';b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',function(){var o=w.classList.toggle('shut');b.setAttribute('aria-expanded',o?'false':'true');b.textContent=o?'Why?':'Hide why';});
+ w.parentNode.insertBefore(b,w);});})();
+</script>
+<script src="/ach.js" defer></script><script data-goatcounter="https://danielf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!--recall--><script src="recall-data.js" defer></script><script src="recall.js" defer></script><!--/recall-->
+<!--sym-data--><script>window.SYMS={"secs": {"s0": [], "s1": [], "s2": [], "s3": [["\\rho", "density"], ["\\sigma_{TS}", "tensile strength"]], "s4": [], "s5": [], "s6": [], "s7": [["E_{cl}", "longitudinal modulus of the composite (iso-strain) \\(=E_mV_m+E_fV_f\\)"], ["E_{ct}", "transverse modulus (iso-stress) \\(1/E_{ct}=V_m/E_m+V_f/E_f\\)"], ["E_m,\\ E_f", "modulus of the matrix and of the fibre"], ["V_m,\\ V_f", "volume fraction of matrix and fibre"], ["\\sigma_c,\\ \\sigma_m,\\ \\sigma_f", "stress in the composite, matrix and fibre"], ["\\sigma^*_{cl},\\ \\sigma^*_f", "longitudinal tensile strength of the composite; fibre strength"], ["\\varepsilon_c,\\ \\varepsilon_m,\\ \\varepsilon_f", "strain in composite, matrix and fibre"], ["\\varepsilon_f^*", "fibre failure strain"], ["\\varepsilon_{ym}", "matrix yield strain"], ["F_c,\\ F_m,\\ F_f", "load on composite, matrix and fibres"], ["A_c,\\ A_m,\\ A_f", "cross-section areas"], ["\\varepsilon", "engineering strain = change in length ÷ original length"], ["\\sigma", "engineering stress = force ÷ original area"]], "s8": [], "s9": [["E_\\parallel,\\ E_\\perp", "modulus along and across the fibres"], ["\\alpha_\\parallel,\\ \\alpha_\\perp", "swelling (or thermal expansion) along and across the fibres"]], "s10": [["E", "Young's modulus (stiffness)"], ["E_{11},\\ E_{22},\\ G_{12},\\ \\nu_{12}", "ply moduli along and across the fibres, in-plane shear modulus, Poisson ratio"], ["E(\\theta)", "in-plane stiffness when loaded at angle \\(\\theta\\) to the fibres"], ["E_{0/90},\\ E_{quasi}", "stiffness of a cross-ply and of a quasi-isotropic laminate"]], "s11": [["I", "second moment of area of the panel section"], ["t,\\ d", "face-sheet thickness and distance between the faces"]], "summary": [["E_\\parallel,\\ E_\\perp", "modulus along and across the fibres"], ["\\alpha_\\parallel,\\ \\alpha_\\perp", "swelling (or thermal expansion) along and across the fibres"], ["E_{cl}", "longitudinal modulus of the composite (iso-strain) \\(=E_mV_m+E_fV_f\\)"], ["E_{ct}", "transverse modulus (iso-stress) \\(1/E_{ct}=V_m/E_m+V_f/E_f\\)"], ["E_m,\\ E_f", "modulus of the matrix and of the fibre"], ["V_m,\\ V_f", "volume fraction of matrix and fibre"], ["\\varepsilon_c,\\ \\varepsilon_m,\\ \\varepsilon_f", "strain in composite, matrix and fibre"], ["\\varepsilon_f^*", "fibre failure strain"], ["\\rho", "density"], ["\\sigma_{TS}", "tensile strength"], ["E_{11},\\ E_{22},\\ G_{12},\\ \\nu_{12}", "ply moduli along and across the fibres, in-plane shear modulus, Poisson ratio"], ["E_{0/90},\\ E_{quasi}", "stiffness of a cross-ply and of a quasi-isotropic laminate"]], "mistakes": [["\\alpha_\\parallel,\\ \\alpha_\\perp", "swelling (or thermal expansion) along and across the fibres"], ["\\varepsilon_c,\\ \\varepsilon_m,\\ \\varepsilon_f", "strain in composite, matrix and fibre"], ["\\varepsilon_f^*", "fibre failure strain"]], "find-mistake": [["E", "Young's modulus (stiffness)"], ["V_m,\\ V_f", "volume fraction of matrix and fibre"], ["E_{11},\\ E_{22},\\ G_{12},\\ \\nu_{12}", "ply moduli along and across the fibres, in-plane shear modulus, Poisson ratio"]], "taster": [["E_\\parallel,\\ E_\\perp", "modulus along and across the fibres"], ["\\alpha_\\parallel,\\ \\alpha_\\perp", "swelling (or thermal expansion) along and across the fibres"], ["E_{cl}", "longitudinal modulus of the composite (iso-strain) \\(=E_mV_m+E_fV_f\\)"], ["E_{ct}", "transverse modulus (iso-stress) \\(1/E_{ct}=V_m/E_m+V_f/E_f\\)"], ["E_m,\\ E_f", "modulus of the matrix and of the fibre"], ["\\sigma^*_{cl},\\ \\sigma^*_f", "longitudinal tensile strength of the composite; fibre strength"], ["\\varepsilon_c,\\ \\varepsilon_m,\\ \\varepsilon_f", "strain in composite, matrix and fibre"], ["\\varepsilon_f^*", "fibre failure strain"], ["\\varepsilon_{ym}", "matrix yield strain"], ["E_{11},\\ E_{22},\\ G_{12},\\ \\nu_{12}", "ply moduli along and across the fibres, in-plane shear modulus, Poisson ratio"], ["\\sigma", "engineering stress = force ÷ original area"]]}, "all": [["\\rho", "density"], ["\\sigma_{TS}", "tensile strength"], ["E_{cl}", "longitudinal modulus of the composite (iso-strain) \\(=E_mV_m+E_fV_f\\)"], ["E_{ct}", "transverse modulus (iso-stress) \\(1/E_{ct}=V_m/E_m+V_f/E_f\\)"], ["E_m,\\ E_f", "modulus of the matrix and of the fibre"], ["V_m,\\ V_f", "volume fraction of matrix and fibre"], ["\\sigma_c,\\ \\sigma_m,\\ \\sigma_f", "stress in the composite, matrix and fibre"], ["\\sigma^*_{cl},\\ \\sigma^*_f", "longitudinal tensile strength of the composite; fibre strength"], ["\\varepsilon_c,\\ \\varepsilon_m,\\ \\varepsilon_f", "strain in composite, matrix and fibre"], ["\\varepsilon_f^*", "fibre failure strain"], ["\\varepsilon_{ym}", "matrix yield strain"], ["F_c,\\ F_m,\\ F_f", "load on composite, matrix and fibres"], ["A_c,\\ A_m,\\ A_f", "cross-section areas"], ["\\varepsilon", "engineering strain = change in length ÷ original length"], ["\\sigma", "engineering stress = force ÷ original area"], ["E_\\parallel,\\ E_\\perp", "modulus along and across the fibres"], ["\\alpha_\\parallel,\\ \\alpha_\\perp", "swelling (or thermal expansion) along and across the fibres"], ["E", "Young's modulus (stiffness)"], ["E_{11},\\ E_{22},\\ G_{12},\\ \\nu_{12}", "ply moduli along and across the fibres, in-plane shear modulus, Poisson ratio"], ["E(\\theta)", "in-plane stiffness when loaded at angle \\(\\theta\\) to the fibres"], ["E_{0/90},\\ E_{quasi}", "stiffness of a cross-ply and of a quasi-isotropic laminate"], ["I", "second moment of area of the panel section"], ["t,\\ d", "face-sheet thickness and distance between the faces"]]};</script><script src="sym.js" defer></script><!--/sym-data-->
+</body>
+</html>

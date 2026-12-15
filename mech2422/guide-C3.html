@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C3 Manufacturing process considerations · MECH2422 exam guide</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+/* MECH2422 exam-guide style (copied from the MECH2407 guide pages): one 46rem reading column, sticky contents rail on wide screens,
+   teal accent, warm orange for "Going further", purple for previous syllabus, dark mode through CSS variables. SVG figures use CSS variables only. */
+:root{
+  --paper:#f6f8fa; --card:#ffffff; --ink:#17212b; --muted:#5b6875; --line:#d5dce3; --grid:#e3e8ee; --axis:#8a96a3;
+  --accent:#0b6e8a; --accent-soft:#e1f0f4;
+  --warm:#c2551b; --warm-soft:#fbeadf; --prev:#6a4c9c; --prev-soft:#efe9f8;
+  --c2:#c23a4e; --c3:#1f7a4d; --c4:#7a4fc2;
+  --warn:#a3321f; --warn-soft:#fbe5e1;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:"Space Grotesk", "Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b; --axis:#6f7d8a;
+    --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518; --prev:#b9a2e6; --prev-soft:#2a2238;
+    --c2:#ff8596; --c3:#5fd39a; --c4:#b79bff; --warn:#ff9c8a; --warn-soft:#3a1d1a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b; --axis:#6f7d8a;
+  --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518; --prev:#b9a2e6; --prev-soft:#2a2238;
+  --c2:#ff8596; --c3:#5fd39a; --c4:#b79bff; --warn:#ff9c8a; --warn-soft:#3a1d1a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+.wrap{display:grid;grid-template-columns:1fr;gap:40px;max-width:1120px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+@media (min-width:1000px){.wrap{grid-template-columns:230px minmax(0,46rem)}}
+nav.toc{display:none}
+@media (min-width:1000px){nav.toc{display:block;position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13.5px}}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+nav.toc a{display:block;padding:4px 10px;border-radius:6px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible,nav.toc a.on{background:var(--accent-soft);color:var(--ink);border-left-color:var(--accent)}
+nav.toc .h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 10px}
+nav.toc .home{display:block;margin:0 0 12px 10px;font-size:12.5px}
+main{min-width:0;max-width:46rem}
+header.top{display:grid;gap:8px;margin-bottom:24px}
+header.top .course{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header.top .crumbs{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:600;text-wrap:balance}
+h1{font-size:2.1rem;line-height:1.15;margin:0}
+h2{font-size:1.35rem;line-height:1.25;margin:0 0 12px;display:flex;gap:10px;align-items:baseline}
+h2 .n{font-family:var(--mono);font-size:.85rem;color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
+h3{font-size:1.05rem;margin:22px 0 8px}
+h4{font-size:.98rem;margin:26px 0 4px;color:var(--muted)}
+section{padding:24px 0 20px;border-top:1px solid var(--line);margin-top:12px}
+p{margin:10px 0}
+a{color:var(--accent)}
+b,strong{font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.lede{color:var(--muted);font-size:1.05rem;max-width:65ch}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;min-width:0}
+.box>.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.def{border-left:4px solid var(--accent)} .def>.tag{color:var(--accent)}
+.thm{background:var(--accent-soft);border-color:transparent} .thm>.tag{color:var(--accent)}
+.eg{border-left:4px solid var(--line)} .eg>.tag{color:var(--ink)}
+.warn{background:var(--warn-soft);border-color:transparent} .warn>.tag{color:var(--warn)}
+.beyond{background:var(--warm-soft);border-color:transparent} .beyond>.tag{color:var(--warm)}
+.box.prev{background:var(--prev-soft);border-color:transparent;border-left:4px solid var(--prev)} .box.prev>.tag{color:var(--prev)}
+.pill.prev{background:var(--prev-soft);color:var(--prev)}
+.analogy{border-left:4px solid var(--c3)} .analogy>.tag{color:var(--c3)}
+.ready{border:2px solid var(--accent)} .ready>.tag{color:var(--accent)}
+.word{font-size:.93rem;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin-top:10px}
+.word b{color:var(--ink);font-weight:500}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--warm-soft);color:var(--warm);vertical-align:1px}
+.flag{font-size:.88rem;color:var(--muted);background:var(--paper);border:1px dashed var(--axis);border-radius:6px;padding:6px 10px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-family:var(--display);font-weight:600;font-size:.85rem;color:var(--muted)}
+ol.steps,ul.list{padding-left:1.3rem;margin:8px 0}
+ol.steps li,ul.list li{margin:6px 0}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:16px 0}
+.figure .cap{font-size:.88rem;color:var(--muted);margin:8px 2px 0}
+.figure .ttl{font-size:.82rem;font-weight:600;margin:0 2px 8px}
+.figure .pair{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+canvas.plot{width:100%;display:block;border-radius:4px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 2px 4px;font-size:.92rem}
+.ctrl label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;min-width:0}
+.ctrl input[type=range]{width:170px;max-width:100%;accent-color:var(--accent)}
+.ctrl button{font:inherit;font-size:.88rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+select{font:inherit;font-size:.9rem;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%}
+select:focus-visible,input:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readout{font-family:var(--mono);font-size:.82rem;background:var(--paper);border-radius:6px;padding:8px 10px;margin-top:8px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.readout b{font-weight:500;color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;color:var(--muted);margin:6px 2px 0}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px;background:var(--k)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:0 14px}
+details>summary{cursor:pointer;padding:9px 0;font-weight:600;font-size:.93rem;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+details>div{padding-bottom:10px;min-width:0}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:14px 16px;margin:14px 0;min-width:0}
+.q .qh{font-weight:600;margin-bottom:4px}
+.q .src{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0 0 6px}
+.q .src b{color:var(--ink);font-weight:500}
+a.guide,a.note{font-family:var(--mono);font-size:11px;letter-spacing:.02em;text-decoration:none;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+a.guide:hover,a.note:hover{text-decoration:underline}
+.older{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.handwork{background:var(--paper);border:1px dashed var(--axis);border-radius:6px;padding:10px 14px;overflow-x:auto}
+.boxed{border:1.5px solid var(--accent);border-radius:6px;padding:6px 10px;display:block;margin:8px 0;overflow-x:auto}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+mjx-container{max-width:100%}
+main svg[role="img"][aria-label] text{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+mjx-container svg text{stroke:none}
+mjx-container:not([display="true"]){display:inline-block;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:baseline}
+.mistake .x{color:var(--c2);font-weight:700}
+.mistake .ok{color:var(--c3);font-weight:700}
+.cases{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
+.cases>div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0;font-size:.95rem}
+.cases b{display:block;margin-bottom:2px}
+footer.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+@media (max-width:480px){h1{font-size:1.7rem} body{font-size:15px} .box,.q{padding:10px 10px} .figure{padding:10px} details{padding:0 10px} mjx-container[display="true"]{font-size:92%}}
+
+/* ---- exam-guide classes (added Phase 4; notes do not use them) ---- */
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:6px;padding:12px 16px;margin:14px 0;min-width:0}
+.card>.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card .row{display:grid;grid-template-columns:6.2rem 1fr;gap:4px 12px;padding:6px 0;border-top:1px solid var(--grid);min-width:0}
+.card .row>b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.card .row>div{min-width:0}
+@media (max-width:520px){.card .row{grid-template-columns:1fr}}
+.freq{font-family:var(--mono);font-size:12px;color:var(--muted);margin:2px 0 6px}
+.proc{border:1px solid var(--line);border-left:4px solid var(--c3,#2a9d6a);border-radius:6px;padding:10px 16px;margin:14px 0;background:var(--card);min-width:0}
+.proc>.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.marker{font-size:.9rem;background:var(--accent-soft);border-radius:6px;padding:6px 10px;margin:8px 0}
+.marker::before{content:"Marker note · ";font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.alsoset{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px}
+.glance{width:100%;border-collapse:collapse;font-size:.92rem}
+.glance td,.glance th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+/* difficulty (imagination) rating */
+.diff{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:1px 8px 1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;cursor:help}
+.diff i{display:inline-flex;gap:2px;font-style:normal}
+.diff i b{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;display:inline-block;opacity:.35}
+.diff i b.on{background:currentColor;opacity:1}
+.diff.d1,.diff.d2{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
+.diff.d3{color:var(--warm);border-color:var(--warm-soft);background:var(--warm-soft)}
+.diff.d4,.diff.d5{color:var(--warn);border-color:var(--warn-soft);background:var(--warn-soft)}
+.diff.d5{font-weight:600}
+.difflegend{margin:14px 0 4px}
+.difflegend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:.9rem}
+.difflegend li{display:contents}
+.difflegend li .diff{justify-self:start}
+.box.link>.tag{color:var(--accent)}
+dl.map{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 14px;margin:6px 0}
+dl.map dt{font-weight:600;min-width:0;overflow-x:auto}
+dl.map dd{margin:0;min-width:0}
+@media (max-width:560px){dl.map{grid-template-columns:1fr}dl.map dd{padding-left:12px;margin-bottom:6px}}
+.model p{margin:6px 0}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{
+  u:['\\,\\mathrm{#1}',1], vb:['\\mathbf{#1}',1]}},
+  svg:{fontCache:'global'}};
+</script>
+<script src="assets/mathjax/tex-svg.js"></script>
+<style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style><style id="wx-css">
+/* Worked example block (one per question type) */
+.wx{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 16px 12px;margin:18px 0 22px}
+.wx-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}
+.wx-h .tag{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.wx-h b{font-family:var(--display);font-weight:600}
+.wx-h .wx-src{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto}
+.wx-what{font-size:.95rem;margin:4px 0 10px}
+.wx-q{background:var(--accent-soft);border-radius:6px;padding:10px 14px;margin:8px 0 12px}
+.wx-q p{margin:6px 0}
+.wx-q .wx-m{font-family:var(--mono);font-size:11px;color:var(--muted)}
+ol.wx-steps{counter-reset:wx;list-style:none;padding:0;margin:8px 0}
+ol.wx-steps>li{counter-increment:wx;position:relative;padding:2px 0 8px 34px;margin:0 0 8px;border-bottom:1px dashed var(--line)}
+ol.wx-steps>li:last-child{border-bottom:0}
+ol.wx-steps>li::before{content:counter(wx);position:absolute;left:0;top:3px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--card);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center}
+.wx-do,.wx-why{margin:4px 0}
+.wx-do>b:first-child,.wx-why>b:first-child{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.wx-do>b:first-child{color:var(--accent)}
+.wx-why{font-size:.93rem;color:var(--muted)}
+.wx-why>b:first-child{color:var(--warm)}
+.wx-ans{margin:10px 0 6px;overflow-x:auto}
+.wx-take{font-size:.93rem;background:var(--warm-soft);border-radius:6px;padding:8px 12px;margin:8px 0 2px}
+.wx-take>b:first-child{color:var(--warm)}
+.wx .scroll,.wx svg{max-width:100%}
+.wx mjx-container svg{max-width:none}
+.wx mjx-container[display="true"]{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+</style>
+<style id="m2422-guide-css">
+/* MECH2422 guide additions: redrawn SVG figures, figure pairs, answer skeletons, Going-further pill */
+svg.pd{height:auto}
+.figure .pair{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.skel{border-left:4px solid var(--c3);background:var(--card);border-radius:6px;padding:8px 12px;margin:10px 0}
+.skel>.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--c3)}
+.model{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:10px 0}
+.model>.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pill.gf{margin-left:2px}
+.memo ul{margin:6px 0;padding-left:1.2rem}.memo li{margin:4px 0}
+.q .alsoset{margin:0 0 4px}
+.q .qtext{margin:6px 0}
+/* concise layout (STYLE.md, 15 Dec 2026): compact Memorise table, tickable answer bullets, one-line wx steps */
+.memo table{font-size:.9rem;margin:6px 0}.memo td,.memo th{padding:4px 8px;vertical-align:top}.memo td:first-child{font-weight:600;white-space:nowrap}
+@media (max-width:520px){.memo td:first-child{white-space:normal}}
+ul.tick{list-style:none;padding-left:0;margin:6px 0}ul.tick li{position:relative;padding-left:1.5rem;margin:3px 0}
+ul.tick li::before{content:"☐";position:absolute;left:0;top:0;color:var(--c3);font-weight:700}
+ol.wx-steps>li{padding-bottom:4px;margin-bottom:4px}
+.wx-why{margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <a class="home" href="index.html">← Start Here</a>
+  <p class="h">Exam guide C3</p>
+  <ol>
+    <li><a href="#g0">At a glance</a></li>
+    <li><a href="#C3-1">C3.1 · Primary or secondary?</a></li>
+    <li><a href="#C3-2">C3.2 · Choose a process</a></li>
+    <li><a href="#C3-3">C3.3 · Moulding, casting, pressing steps</a></li>
+    <li><a href="#C3-4">C3.4 · Surface and heat treatments</a></li>
+    <li><a href="#C3-5">C3.5 · 3D printing types</a></li>
+    <li><a href="#C3-6">C3.6 · Photopolymerisation and CLIP</a></li>
+    <li><a href="#checklist">Before the exam</a></li>
+  </ol>
+</nav>
+<main>
+<section id="g0" style="border-top:0;padding-top:0">
+<header class="top">
+  <span class="course">MECH2422 · Exam guide · Part C · Chapter C3</span>
+  <h1>Manufacturing process considerations: exam guide</h1>
+  <div class="crumbs"><a href="index.html">← Start Here</a><a href="note-C3.html">Learn it: chapter note C3 →</a></div>
+</header>
+<h2><span class="n">◆</span>At a glance</h2>
+
+<p><b>No past-paper questions exist for this chapter.</b> None of the 14 MECH2419 sittings (Dec 2012 to Dec 2025) set a question on manufacturing processes, because the chapter is new to MECH2422. The six types below are the questions we expect, built from what the chapter teaches. Every question on this page is a practice question written in exam style, with marks, a hint, a full answer and a difficulty rating.</p>
+<p class="small">The nearest past question is Dec 2013 Q6(d), which ranks zinc coatings made by electroplating, galvanising and diffusion coating. It is solved in the <a href="guide-C4.html#C4-3">C4 guide (type C4.3)</a>, because it is mainly about corrosion.</p>
+
+<div class="box ready memo" id="memorise"><span class="tag">Memorise · no formula sheet in this exam</span>
+<p class="small">Papers print constants such as the Faraday constant or Planck's constant when a calculation needs them, but not definitions, process steps or the formulas themselves. Know these by heart.</p>
+<div class="scroll"><table><tbody>
+<tr><td>Primary</td><td>Shapes a material into a form at or close to the final shape and dimensions of the component.</td></tr>
+<tr><td>Secondary</td><td>Modifies the surface or the material properties of a component-in-process, or deposits a coating, without altering its shape.</td></tr>
+<tr><td>Primary families</td><td>(1) moulding and casting, (2) powder compaction and sintering, (3) mechanical deformation, (4) material removal.</td></tr>
+<tr><td>Secondary families</td><td>(1) heat treatment, (2) surface processing, (3) joining and fastening.</td></tr>
+<tr><td>Injection moulding</td><td>Injection unit – mould – clamp. Screw zones: feed, compression, metering. Melting by barrel heaters <b>and</b> friction against the screw. Mould: coolant channels, ejector pins, taper.</td></tr>
+<tr><td>Die casting</td><td>Molten Al, Mg or Zn alloys forced into steel dies at high pressure and high speed; pins eject the casting.</td></tr>
+<tr><td>Sintering / annealing</td><td>Sintering: powder compact heated <b>below</b> \(T_m\), particles fuse by diffusion, to densify. Annealing: stressed solid heated <b>above</b> \(T_{rx}\) (≈ 0.3–0.5 \(T_m\) in kelvin), to soften.</td></tr>
+<tr><td>Peening / blasting</td><td>Shot peening: round shot leaves a surface layer in compression, for fatigue life. Sandblasting: sharp grit cleans and roughens.</td></tr>
+<tr><td>Electroplating</td><td>Part = <b>cathode</b>; metal ions are reduced onto it. \(m=\dfrac{ItM}{nF}\), \(F=96\,485\) C/mol.</td></tr>
+<tr><td>Anodising</td><td>Part = <b>anode</b>; its natural oxide (Al₂O₃) is thickened. Gains: corrosion and wear resistance, adhesion for primers and glues, can be dyed.</td></tr>
+<tr><td>Joining</td><td>Permanent: welding, brazing, soldering, adhesive bonding; also rivets, press fits, expansion fits. Detachable: screws and bolts.</td></tr>
+<tr><td>3D printing</td><td>Four types: FFF (thermoplastic filament), SLA (liquid resin), SLS and MJF (polymer powder). Advantages: low waste, shorter value chain, design freedom, cheap at small scale, flexibility.</td></tr>
+<tr><td>Photopolymerisation</td><td>\(\mathrm{PI}\xrightarrow{h\nu}\mathrm{PI^*}\to\mathrm{R\cdot}\), then \(\mathrm{R\cdot+M\to RM\cdot}\). \(E=hc/\lambda\): 365 nm gives 3.4 eV.</td></tr>
+<tr><td>SLA / DLP</td><td>SLA: laser spot steered by a galvanoscanner, lateral resolution a few µm, time per slice grows with area. DLP: micromirror chip projects the whole slice.</td></tr>
+<tr><td>CLIP</td><td>Teflon AF 2400 window, oxygen-permeable and UV-transparent. Dead zone where \(k_i[\mathrm{O_2}]\gg k_p[\mathrm{M}]\). No recoating; about 100 times faster, about 100 cm/h.</td></tr>
+<tr><td>Slicing</td><td>\(\delta=t\cos\theta\): step error = layer thickness × cos(surface angle from the plate).</td></tr>
+</tbody></table></div></div>
+
+<div class="scroll"><table class="glance">
+<thead><tr><th>Type</th><th>Asks for</th><th>Parts · marks</th><th>Style</th></tr></thead>
+<tbody>
+<tr><td><a href="#C3-1">C3.1</a></td><td>Classify a process as primary or secondary, with a reason</td><td>0 past · 3 practice</td><td>Expected · card</td></tr>
+<tr><td><a href="#C3-2">C3.2</a></td><td>Choose a process for a given part and justify it</td><td>0 past · 3 practice</td><td>Expected · card</td></tr>
+<tr><td><a href="#C3-3">C3.3</a></td><td>Injection moulding, die casting, powder pressing: parts and steps</td><td>0 past · 3 practice</td><td>Expected · card</td></tr>
+<tr><td><a href="#C3-4">C3.4</a></td><td>Surface and heat treatments compared; plating thickness</td><td>0 past · 3 practice</td><td>Expected · card</td></tr>
+<tr><td><a href="#C3-5">C3.5</a></td><td>3D printing vs traditional; the four types; SLA vs DLP</td><td>0 past · 3 practice</td><td>Expected · card</td></tr>
+<tr><td><a href="#C3-6">C3.6</a></td><td>Photopolymerisation, oxygen inhibition and CLIP; slicing</td><td>0 past · 3 practice</td><td>Expected · card</td></tr>
+</tbody></table></div>
+<p class="small muted">Counts are unique past-paper parts, Dec 2012–Dec 2025 (14 sittings): there are none for C3, so every question below is a practice question.</p>
+<p class="small">Exam format: 3 hours, any 5 of 6 questions, 20 marks each, calculator allowed, no formula sheet; papers are from the predecessor course MECH2419. Expect short written parts (define, compare, explain why, sketch and label) with a few small calculations, probably inside a Part C question.</p>
+
+<div class="box difflegend" id="difficulty"><span class="tag">Difficulty rating · how much imagination the question needs</span><p class="small">The rating measures how much you must picture or invent before the method takes over, not how long the algebra is.</p><ul><li><span class="diff d1" title="Imagination 1/5 · Recipe: Straight procedure from the notes; nothing to picture or invent"><i aria-hidden="true"><b class="on"></b><b></b><b></b><b></b><b></b></i>1/5 · Recipe</span><span>straight procedure</span></li><li><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span><span>one small decision</span></li><li><span class="diff d3" title="Imagination 3/5 · Picture it: You must picture or set something up first (a region, a path, which variables, how to split)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></i>3/5 · Picture it</span><span>picture or set up first</span></li><li><span class="diff d4" title="Imagination 4/5 · Creative step: Needs a non-obvious idea you have to come up with yourself"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b></i>4/5 · Creative step</span><span>one non-obvious idea</span></li><li><span class="diff d5" title="Imagination 5/5 · Inventive: Build your own approach: several ideas combined or a hard 3-D picture with no template"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></i>5/5 · Inventive</span><span>build your own approach</span></li></ul></div>
+</section>
+
+<!-- =========================================================== C3.1 -->
+<section id="C3-1">
+<h2><span class="n">C3.1</span>Classify a process as primary or secondary</h2>
+<p class="freq">No past parts · expected type · <a class="note" href="note-C3.html#s1">Learn it · note §1</a></p>
+
+<div class="card"><span class="tag">Type card · expected (no past record)</span>
+<div class="row"><b>Looks like</b><div>“Define a primary and a secondary manufacturing process” (2 marks), then “classify each of the following, giving a reason” for a list of four to six processes (1 mark each).</div></div>
+<div class="row"><b>Do</b><div>Quote both definitions. For each process ask one question: does it set the shape and dimensions? If yes it is primary; if it only changes the surface or properties, adds a coating or joins finished parts, it is secondary. Name the family in the reason.</div></div>
+<div class="row"><b>Watch</b><div>Classify by what the process does, not by when it happens: drilling a cast part is still primary. Heat treatment can distort a part slightly, but that is unintentional, so it stays secondary.</div></div></div>
+
+<p>The chart below is the whole method on one line. Start at the top with the process named in the question, answer the single yes/no question, and you land in a family. The lists under each family are the seven families of traditional processes; naming the family in your reason is what earns the mark.</p>
+<div class="figure"><svg class="pd" viewBox="0 0 560 262" role="img" aria-label="Decision chart: if a process sets the shape and dimensions it is primary (moulding and casting, powder compaction and sintering, mechanical deformation, material removal); if it changes only surface or properties, adds a coating or joins parts, it is secondary (heat treatment, surface processing, joining)" style="width:100%;max-width:560px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3cls" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3cls" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><rect x="150" y="8" width="260" height="44" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/><text x="280" y="27" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">Does the process set the part’s</text><text x="280" y="43" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">shape and dimensions?</text><path d="M220 52L140 92" stroke="var(--muted)" stroke-width="1.4" fill="none" marker-end="url(#ah-c3cls)"/><path d="M340 52L420 92" stroke="var(--muted)" stroke-width="1.4" fill="none" marker-end="url(#ah-c3cls)"/><text x="160" y="72" text-anchor="end" fill="var(--muted)" style="font-size:12px">yes</text><text x="400" y="72" text-anchor="start" fill="var(--muted)" style="font-size:12px">no</text><rect x="20" y="94" width="250" height="158" rx="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/><text x="145" y="116" text-anchor="middle" fill="var(--accent)" style="font-size:13px;font-weight:700">PRIMARY</text><text x="34" y="140" text-anchor="start" fill="var(--ink)" style="font-size:12px">(1) moulding and casting</text><text x="34" y="159" text-anchor="start" fill="var(--ink)" style="font-size:12px">(2) powder compaction + sintering</text><text x="34" y="178" text-anchor="start" fill="var(--ink)" style="font-size:12px">(3) mechanical deformation</text><text x="34" y="197" text-anchor="start" fill="var(--ink)" style="font-size:12px">(4) material removal</text><text x="48" y="216" text-anchor="start" fill="var(--ink)" style="font-size:12px">(drilling, milling, grinding,</text><text x="48" y="235" text-anchor="start" fill="var(--ink)" style="font-size:12px">lathing, lapping)</text><rect x="290" y="94" width="250" height="158" rx="4" fill="var(--card)" stroke="var(--warm)" stroke-width="2"/><text x="415" y="116" text-anchor="middle" fill="var(--warm)" style="font-size:13px;font-weight:700">SECONDARY</text><text x="304" y="140" text-anchor="start" fill="var(--ink)" style="font-size:12px">(1) heat treatment</text><text x="318" y="159" text-anchor="start" fill="var(--ink)" style="font-size:12px">(sintering, annealing)</text><text x="304" y="178" text-anchor="start" fill="var(--ink)" style="font-size:12px">(2) surface processing (peening,</text><text x="318" y="197" text-anchor="start" fill="var(--ink)" style="font-size:12px">blasting, electroplating, anodising)</text><text x="304" y="216" text-anchor="start" fill="var(--ink)" style="font-size:12px">(3) joining and fastening</text><text x="318" y="235" text-anchor="start" fill="var(--muted)" style="font-size:12px;font-style:italic">shape left unchanged</text></svg><p class="cap">One question decides the family. Sintering is the trap: it is the second step of the primary powder route, and it is also listed as a heat treatment, so say which role you mean.</p></div>
+
+<div class="box ready" id="ra-classify"><span class="tag">Ready answer · one-line reasons</span>
+<p>“X is <b>primary</b> because it [moulds / presses / deforms / removes] material, so it sets the shape and dimensions of the part.”</p>
+<p>“X is <b>secondary</b> because it changes only the [material properties / surface / coating] of a part that already has its shape” (or, for joining, “because it assembles finished parts without reshaping them”).</p></div>
+
+<div class="wx" id="C3-1-wx">
+  <div class="wx-h"><span class="tag">Worked example</span><b>Classify five processes with reasons</b><span class="wx-src">Exam-style example</span></div>
+  <p class="wx-what">Cue: a list of processes and “classify, giving a reason”. Method: ask whether each process sets the shape, then name its family in one sentence.</p>
+  <div class="wx-q"><p>Classify each of the following as a primary or a secondary manufacturing process, giving a reason in each case: forging of a crankshaft, sandblasting of a steel beam, lapping of a gauge block, riveting of two aircraft sheets, drilling holes in a die-cast housing.</p><p class="wx-m">5 marks</p></div>
+  <ol class="wx-steps">
+    <li><p class="wx-do"><b>Do</b>Forging squeezes a hot billet between dies into the crankshaft shape, so it is <b>primary</b> (mechanical deformation).</p></li>
+    <li><p class="wx-do"><b>Do</b>Sandblasting removes rust and paint and roughens the surface, but the beam keeps its shape, so it is <b>secondary</b> (surface processing).</p>
+        <p class="wx-why"><b>Why</b>The tiny amount of surface removed does not set the geometry.</p></li>
+    <li><p class="wx-do"><b>Do</b>Lapping rubs loose abrasive over the face to reach final flatness and size, so it is <b>primary</b> (material removal).</p>
+        <p class="wx-why"><b>Why</b>Lapping and grinding are listed under material removal, the fourth primary family.</p></li>
+    <li><p class="wx-do"><b>Do</b>Riveting joins two finished sheets without reshaping them into a new part, so it is <b>secondary</b> (joining and fastening, a permanent mechanical method).</p></li>
+    <li><p class="wx-do"><b>Do</b>Drilling changes the shape by cutting holes, so it is <b>primary</b> (material removal), even though it comes after casting.</p></li>
+  </ol>
+  <div class="wx-ans">\[\boxed{\begin{aligned}&\text{Primary: forging, lapping, drilling}\\&\text{Secondary: sandblasting, riveting}\end{aligned}}\]</div>
+  <p class="wx-take"><b>Takeaway</b> One reason per process, naming the family, is the full mark; order of operations never decides the answer.</p>
+</div>
+
+<h3>Practice questions</h3>
+
+<div class="q" id="q-C3-1-p1"><div class="src"><b>Practice C3.1 Q1 · 4 marks</b><span class="diff d1" title="Imagination 1/5 · Recipe: Straight procedure from the notes; nothing to picture or invent"><i aria-hidden="true"><b class="on"></b><b></b><b></b><b></b><b></b></i>1/5 · Recipe</span></div>
+<p class="qtext">Classify each of the following as primary or secondary, giving a reason: (i) injection moulding of a chair, (ii) shot peening of a spring, (iii) deep drawing of a can, (iv) electroplating chromium onto a tap.</p>
+<details><summary>Hint</summary><div><p>For each one, ask whether the part's geometry comes from this step.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>Injection moulding forces molten plastic into a mould cavity, so the chair takes its shape here: primary (moulding and casting).</li>
+<li>Shot peening only dimples the surface to leave it in compression; the spring keeps its shape: secondary (surface processing).</li>
+<li>Deep drawing pushes a sheet into a die to form the cup shape of the can: primary (mechanical deformation).</li>
+<li>Electroplating deposits a thin chromium coating on a tap that already has its shape: secondary (surface processing, a coating).</li></ol>
+<div class="boxed">(i) primary, (ii) secondary, (iii) primary, (iv) secondary</div>
+</div></details></div>
+
+<div class="q" id="q-C3-1-p2"><div class="src"><b>Practice C3.1 Q2 · 5 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">A small steel gear is made by this route: powder is pressed in a die, the compact is sintered, the teeth are ground to size, and the gear is shot peened. (a) Classify each of the four steps as primary or secondary. [4] (b) Every manufacturing process controls one or both of two things. Name them. [1]</p>
+<details><summary>Hint</summary><div><p>Sintering here is the second half of the powder route; ask what the gear would be without it.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>Pressing the powder in a die gives the gear its shape as a green compact: primary (powder compaction).</li>
+<li>Sintering bonds the pressed particles into a solid part at its final size; as the second step of the powder route it is counted with the primary process (powder compaction and sintering). Read as a stand-alone treatment it is a heat treatment, which is secondary; either answer earns the mark if the reason matches.</li>
+<li>Grinding the teeth removes material to bring them to final size: primary (material removal).</li>
+<li>Shot peening puts the tooth surfaces into compression without changing the shape: secondary (surface processing).</li>
+<li>(b) The two things are the shape and dimensions, and the composition and microscopic structure, which set the material properties.</li></ol>
+<p class="flag">Reading used: sintering in a powder route is taken as part of the primary process, as the chapter's process map shows it under both families.</p>
+<div class="boxed">Pressing, sintering (as part of the powder route) and grinding are primary; shot peening is secondary. (b) Shape and dimensions; composition and microstructure.</div>
+</div></details></div>
+
+<div class="q" id="q-C3-1-p3"><div class="src"><b>Practice C3.1 Q3 · 3 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">A student writes: “Heat treatment is a primary process, because a quenched steel part often distorts slightly.” Explain what is wrong, and state which of the six means used by processes (thermal, mechanical, electromagnetic, chemical, electrochemical, radiation) anodising and stereolithography use.</p>
+<details><summary>Hint</summary><div><p>Re-read the last clause of the definition of a secondary process.</p></div></details>
+<details><summary>Solution</summary><div>
+<div class="model"><span class="tag">Model answer</span><p>Heat treatment is secondary: its purpose is to change the material properties of a part that already has its shape. Any distortion during quenching is unintentional, and the definition of a secondary process allows for that. Anodising uses electrochemical means (an electric current through an electrolyte), and stereolithography uses radiation (UV light curing a resin).</p></div>
+<div class="skel"><span class="tag">Marker's key points</span><ul class="list"><li>Secondary: properties change, shape is not the aim.</li><li>Distortion is unintentional, so it does not make it primary.</li><li>Anodising electrochemical; SLA radiation.</li></ul></div>
+<div class="boxed">Secondary (distortion is unintentional); anodising: electrochemical; SLA: radiation</div>
+</div></details></div>
+</section>
+
+<!-- =========================================================== C3.2 -->
+<section id="C3-2">
+<h2><span class="n">C3.2</span>Choose a process for a given part</h2>
+<p class="freq">No past parts · expected type · <a class="note" href="note-C3.html#s2">Learn it · note §2</a> <a class="note" href="note-C3.html#s5">§5</a> <a class="note" href="note-C3.html#s9">§9</a></p>
+
+<div class="card"><span class="tag">Type card · expected (no past record)</span>
+<div class="row"><b>Looks like</b><div>“Suggest a suitable process for making part X and justify your choice” (2–4 marks each), often with a material, a number of parts or a special need such as a mirror finish or internal channels.</div></div>
+<div class="row"><b>Do</b><div>Read three clues in turn: the material (plastic, light alloy, powder, sheet), the quantity (one-offs or millions), and any special need (finish, hidden channels, removable joint). Match them to a process and give one reason for each clue you used.</div></div>
+<div class="row"><b>Watch</b><div>A choice with no reason scores little. Tooling cost is the usual deciding reason: moulds and dies pay off only over large numbers, while 3D printing needs no tooling.</div></div></div>
+
+<div class="box ready" id="ra-choose"><span class="tag">Ready answer · clue → process</span>
+<div class="scroll"><table><tbody>
+<tr><td>Many plastic parts</td><td>Injection moulding: fast cycle, low cost per part once the mould is paid for.</td></tr>
+<tr><td>Many thin-walled Al, Mg or Zn parts</td><td>Die casting: high pressure and speed into steel dies; these alloys melt low enough for the dies to survive.</td></tr>
+<tr><td>Many small precise metal parts (gears, bushes, cams)</td><td>Powder compaction and sintering: the lowest cost, little waste and little machining.</td></tr>
+<tr><td>Sheet shapes, panels, cans</td><td>Press-brake bending, roll forming, deep drawing (cups, cans) or stretch forming (aircraft skins).</td></tr>
+<tr><td>Holes, flat faces, threads on a cast part</td><td>Drilling, milling, lathing; grinding for size; lapping for extreme flatness and smoothness (lenses, gauges, bearings).</td></tr>
+<tr><td>Few parts, complex inside, or one-piece assemblies</td><td>3D printing: no tooling, design freedom, low waste.</td></tr>
+<tr><td>Joint that must come apart</td><td>Screws or bolts; otherwise welding, brazing, soldering, adhesives or rivets.</td></tr>
+</tbody></table></div></div>
+
+<div class="wx" id="C3-2-wx">
+  <div class="wx-h"><span class="tag">Worked example</span><b>Pick a process for three different parts</b><span class="wx-src">Exam-style example</span></div>
+  <p class="wx-what">Cue: a part, its material and how many. Method: read material, quantity and special need, then justify with one reason per clue.</p>
+  <div class="wx-q"><p>Suggest, with reasons, a suitable process for: (a) 500 000 zinc-alloy housings for door locks, with thin walls and several holes; (b) the flat measuring face of a steel gauge block; (c) 20 prototype plastic brackets containing curved internal cooling channels.</p><p class="wx-m">6 marks</p></div>
+  <ol class="wx-steps">
+    <li><p class="wx-do"><b>Do</b>(a) Die casting. Zinc alloy is a die-casting metal, the high pressure and speed fill thin walls and holes, and the cost of the steel die is shared over 500 000 parts.</p>
+        <p class="wx-why"><b>Why</b>Material and quantity both point the same way.</p></li>
+    <li><p class="wx-do"><b>Do</b>(b) Grinding to size, then lapping. Lapping wears down only the highest peaks with loose abrasive, giving the extreme accuracy and smoothness a gauge needs.</p></li>
+    <li><p class="wx-do"><b>Do</b>(c) 3D printing, for example FFF or SLA. No mould is needed for only 20 parts, and printing layer by layer can build curved internal channels that no tool could cut or mould.</p>
+        <p class="wx-why"><b>Why</b>Small quantity and hidden geometry are the two 3D-printing clues.</p></li>
+  </ol>
+  <div class="wx-ans">\[\boxed{\begin{aligned}&\text{(a) die casting}\quad\text{(b) grinding + lapping}\\&\text{(c) 3D printing (FFF or SLA)}\end{aligned}}\]</div>
+  <p class="wx-take"><b>Takeaway</b> Name the process, then tie one reason to each clue in the question: material, quantity, special need.</p>
+</div>
+
+<h3>Practice questions</h3>
+
+<div class="q" id="q-C3-2-p1"><div class="src"><b>Practice C3.2 Q1 · 6 marks</b><span class="diff d3" title="Imagination 3/5 · Picture it: You must picture or set something up first (a region, a path, which variables, how to split)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></i>3/5 · Picture it</span></div>
+<p class="qtext">Suggest, with a reason for each, a suitable process for: (i) 2 million polypropylene bottle caps; (ii) a curved aluminium aircraft skin panel; (iii) 100 000 small self-lubricating bronze bushes; (iv) fixing a machine cover that is removed for servicing; (v) cylindrical steel shafts; (vi) bonding a copper wire to a circuit board.</p>
+<details><summary>Hint</summary><div><p>Look for the clue word in each: “million”, “skin”, “self-lubricating”, “removed”, “cylindrical”, “electronics”.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>(i) Injection moulding: the mass-production method for plastics, with a short melt–inject–cool–eject cycle.</li>
+<li>(ii) Stretch forming: the sheet is gripped at both ends and pulled over a curved former, as used for aircraft skin panels.</li>
+<li>(iii) Powder compaction and sintering, sintered only partly so that the pores stay connected and hold oil; it is also the cheapest route for many small precise parts.</li>
+<li>(iv) Screws or bolts, because threaded fasteners can be conveniently disassembled and refitted.</li>
+<li>(v) Lathing (turning): the workpiece spins against a fixed tool, which makes round parts such as shafts.</li>
+<li>(vi) Soldering: a low-melting tin-alloy filler wets the wire and the pad without melting either.</li></ol>
+<div class="boxed">Injection moulding · stretch forming · powder compaction + sintering · bolts/screws · lathing · soldering</div>
+</div></details></div>
+
+<div class="q" id="q-C3-2-p2"><div class="src"><b>Practice C3.2 Q2 · 5 marks</b><span class="diff d3" title="Imagination 3/5 · Picture it: You must picture or set something up first (a region, a path, which variables, how to split)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></i>3/5 · Picture it</span><span class="pill gf">Going further</span></div>
+<p class="qtext">A plastic housing can be injection moulded, with a mould costing $20 000 and $0.50 of material and machine time per part, or 3D printed for $8.00 per part with no tooling. (a) Find the number of parts at which the two routes cost the same. [3] (b) Use your answer to explain why 3D printing is called cost-effective at small scale. [2]</p>
+<details><summary>Hint</summary><div><p>Write the total cost of each route as a function of the number of parts \(N\) and set them equal.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>Total cost of moulding is the fixed mould cost plus the cost per part: \(C_{\text{mould}}=20\,000+0.50N\).</li>
+<li>Printing has no fixed cost: \(C_{\text{print}}=8.00N\).</li>
+<li>Setting them equal gives \(7.50N=20\,000\), so \(N\approx 2667\) parts.</li>
+<li>Below about 2700 parts printing is cheaper, because the mould cost is shared over too few parts (for 100 parts each moulded part effectively costs $200.50). Above it moulding wins: at 100 000 parts each costs only $0.70.</li></ol>
+<div class="model"><span class="tag">Model answer (b)</span><p>3D printing needs no mould or tooling, so one part costs about the same as the hundredth. Moulding must pay for an expensive mould first, which is cheap per part only when it is shared over thousands of parts. So for small numbers, such as prototypes or custom parts, printing is cheaper.</p></div>
+<div class="boxed">\(N\approx 2.7\times10^{3}\) parts; printing wins below this, moulding above</div>
+</div></details></div>
+
+<div class="q" id="q-C3-2-p3"><div class="src"><b>Practice C3.2 Q3 · 6 marks</b><span class="diff d4" title="Imagination 4/5 · Creative step: Needs a non-obvious idea you have to come up with yourself"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b></i>4/5 · Creative step</span></div>
+<p class="qtext">An engine maker needs (a) 20 aerospace fuel injectors per year, each normally assembled from many brazed sub-parts supplied by several factories, and (b) 200 000 aluminium gearbox housings per year. Choose a process for each and justify it. For (a), give two supply-chain benefits of your choice.</p>
+<details><summary>Hint</summary><div><p>(a) Few parts, many sub-parts: what can replace an assembly with one piece? (b) Light alloy, large numbers, complex thin walls.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>(a) Metal 3D printing from atomised powder. With only 20 a year, tooling would never pay off, and printing can make the whole injector, with its internal passages, as one piece instead of an assembly of brazed sub-parts.</li>
+<li>Supply-chain benefits: one truck delivers powder to one factory instead of sub-parts arriving by air, road and sea from several suppliers, so the chain is shorter; there are fewer assembly steps; powder packs densely, giving higher transport density and less packing material.</li>
+<li>(b) Die casting. Aluminium alloy is a standard die-casting metal, high-pressure injection fills complex thin-walled housings quickly, and the cost of the steel dies is spread over 200 000 parts. Holes and mating faces are then drilled and milled.</li></ol>
+<div class="skel"><span class="tag">Marker's key points</span><ul class="list"><li>(a) 3D printing: no tooling for 20 parts; one piece replaces an assembly.</li><li>Two of: shorter supply chain, fewer assembly steps, higher transport density, less packing.</li><li>(b) Die casting: Al alloy, high pressure and speed, thin walls, die cost shared.</li></ul></div>
+<div class="boxed">(a) metal 3D printing (one piece, no tooling, shorter chain); (b) die casting, then machining</div>
+</div></details></div>
+</section>
+
+<!-- =========================================================== C3.3 -->
+<section id="C3-3">
+<h2><span class="n">C3.3</span>Moulding, casting and pressing: parts and steps</h2>
+<p class="freq">No past parts · expected type · <a class="note" href="note-C3.html#s2">Learn it · note §2</a> <a class="note" href="note-C3.html#s3">§3</a></p>
+
+<div class="card"><span class="tag">Type card · expected (no past record)</span>
+<div class="row"><b>Looks like</b><div>“Sketch an injection-moulding machine and label its main parts”, “Describe the steps of the cycle”, “How is the plastic melted?”, “How does die casting differ?” or “Describe the powder pressing cycle” (2–6 marks).</div></div>
+<div class="row"><b>Do</b><div>Draw the machine in a line (clamp – mould – injection unit) and label it. Give the cycle as numbered steps, each with what moves and why. Always name both heat sources and the three mould features.</div></div>
+<div class="row"><b>Watch</b><div>The heaters are not the only heat source: friction of the plastic against the screw is the second. In die casting the material is metal and it is forced in by a plunger, not melted by a screw.</div></div></div>
+
+<p>Use the sketch below as the template for any “sketch and label” part. Read it from the hopper on the right, where pellets enter, to the clamp on the left. The orange bands are the heaters, the zigzag is the screw's flights, and the purple rods and dots in the mould are the ejector pins and coolant channels that a marker looks for.</p>
+<div class="figure"><svg class="pd" viewBox="0 0 560 232" role="img" aria-label="Injection-moulding machine in a line: clamp on the left, the two-part mould with cavity, coolant channels and ejector pins in the middle, and the injection unit on the right with barrel, heater bands, reciprocating screw, hopper and nozzle" style="width:100%;max-width:560px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3imm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3imm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><rect x="14" y="70" width="70" height="90" rx="4" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.4"/><path d="M84 115L118 115" stroke="var(--ink)" stroke-width="6" fill="none"/><text x="49" y="60" text-anchor="middle" fill="var(--ink)" style="font-size:12px;font-weight:600">clamp</text><text x="49" y="182" text-anchor="middle" fill="var(--muted)" style="font-size:11px">holds mould shut</text><rect x="118" y="60" width="56" height="110" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/><rect x="176" y="60" width="56" height="110" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/><path d="M150 95H200V135H150z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="175" y="119" text-anchor="middle" fill="var(--accent)" style="font-size:11px">cavity</text><circle cx="134" cy="74" r="5" fill="var(--accent)" opacity=".55"/><circle cx="216" cy="74" r="5" fill="var(--accent)" opacity=".55"/><circle cx="134" cy="156" r="5" fill="var(--accent)" opacity=".55"/><circle cx="216" cy="156" r="5" fill="var(--accent)" opacity=".55"/><path d="M122 105L150 105" stroke="var(--c4)" stroke-width="3" fill="none"/><path d="M122 125L150 125" stroke="var(--c4)" stroke-width="3" fill="none"/><text x="175" y="50" text-anchor="middle" fill="var(--ink)" style="font-size:12px;font-weight:600">mould (two die blocks)</text><text x="175" y="186" text-anchor="middle" fill="var(--muted)" style="font-size:11px">coolant channels (dots)</text><text x="175" y="201" text-anchor="middle" fill="var(--c4)" style="font-size:11px">ejector pins (purple)</text><path d="M232 108L250 112V118L232 122z" fill="var(--warm)"/><rect x="250" y="96" width="250" height="38" rx="3" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/><rect x="275" y="90" width="26" height="50" rx="2" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="1.2"/><rect x="320" y="90" width="26" height="50" rx="2" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="1.2"/><rect x="365" y="90" width="26" height="50" rx="2" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="1.2"/><rect x="410" y="90" width="26" height="50" rx="2" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="1.2"/><path d="M262 106L267.6 124L273.2 106L278.8 124L284.4 106L290 124L295.6 106L301.2 124L306.8 106L312.4 124L318 106L323.6 124L329.2 106L334.8 124L340.4 106L346 124L351.6 106L357.2 124L362.8 106L368.4 124L374 106L379.6 124L385.2 106L390.8 124L396.4 106L402 124L407.6 106L413.2 124L418.8 106L424.4 124L430 106L435.6 124L441.2 106L446.8 124L452.4 106L458 124L463.6 106L469.2 124L474.8 106L480.4 124L486 106" fill="none" stroke="var(--muted)" stroke-width="1.6"/><path d="M255 115L500 115" stroke="var(--ink)" stroke-width="2.4" fill="none"/><path d="M440 44H490L474 96H456z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/><circle cx="458" cy="60" r="3" fill="var(--muted)"/><circle cx="468" cy="66" r="3" fill="var(--muted)"/><circle cx="476" cy="56" r="3" fill="var(--muted)"/><circle cx="463" cy="76" r="3" fill="var(--muted)"/><circle cx="471" cy="82" r="3" fill="var(--muted)"/><text x="465" y="36" text-anchor="middle" fill="var(--ink)" style="font-size:11px">hopper (pellets)</text><path d="M540 115L506 115" stroke="var(--c2)" stroke-width="1.8" fill="none" marker-end="url(#ar-c3imm)"/><text x="545" y="104" text-anchor="end" fill="var(--c2)" style="font-size:11px">turn +</text><text x="545" y="152" text-anchor="end" fill="var(--c2)" style="font-size:11px">slide</text><text x="375" y="170" text-anchor="middle" fill="var(--ink)" style="font-size:11.5px;font-weight:600">injection unit: barrel, heater bands (orange),</text><text x="375" y="186" text-anchor="middle" fill="var(--ink)" style="font-size:11.5px;font-weight:600">reciprocating screw, nozzle</text><text x="300" y="222" text-anchor="middle" fill="var(--muted)" style="font-size:11px">feed zone → compression zone → metering zone runs from hopper to screw tip</text></svg><p class="cap">Injection-moulding machine, schematic. The screw both turns (to carry and melt the pellets) and slides (to inject the shot), which is what “reciprocating” means.</p></div>
+
+<div class="box ready" id="ra-cycle"><span class="tag">Ready answer · the injection-moulding cycle</span>
+<p>“(1) The mould is closed and clamped. (2) The screw turns, carrying pellets from the hopper through the feed, compression and metering zones; they are melted by the barrel heaters and by friction against the screw, and the melt collecting in front of the tip pushes the screw back until one shot is ready. (3) The screw is driven forward like a plunger and injects the melt into the mould. (4) Coolant in channels removes heat until the part is solid. (5) The mould opens and ejector pins push the part out; a taper makes removal easy.”</p></div>
+
+<div class="wx" id="C3-3-wx">
+  <div class="wx-h"><span class="tag">Worked example</span><b>The injection unit and the mould</b><span class="wx-src">Exam-style example</span></div>
+  <p class="wx-what">Cue: “injection unit” or “describe how the plastic is melted and injected”. Method: name the three parts of the unit, then transport, melting, shot and injection in order; then the mould features.</p>
+  <div class="wx-q"><p>(a) Name the three components of the injection unit and explain how they melt the plastic and deliver one shot into the mould. (b) Give the purpose of the coolant and the ejector pins in the mould.</p><p class="wx-m">6 marks</p></div>
+  <ol class="wx-steps">
+    <li><p class="wx-do"><b>Do</b>The injection unit is a reciprocating screw inside a barrel, with barrel heaters (heater bands) clamped round it.</p></li>
+    <li><p class="wx-do"><b>Do</b>The turning screw's flights carry the pellets from the hopper towards the tip, through the feed, compression and metering zones.</p>
+        <p class="wx-why"><b>Why</b>The channel gets shallower in the compression zone, squeezing and melting the pellets.</p></li>
+    <li><p class="wx-do"><b>Do</b>The plastic is melted by the heaters and by heat from friction as the viscous plastic is sheared between screw and barrel.</p></li>
+    <li><p class="wx-do"><b>Do</b>Melt collects in front of the tip and pushes the turning screw back; limit switches stop it when one shot is ready. The screw then stops turning and is driven forward like a plunger, injecting the melt through the nozzle.</p></li>
+    <li><p class="wx-do"><b>Do</b>(b) Coolant (for example water) in channels speeds up solidification, shortening the longest step of the cycle; ejector pins push the solid part off the mould once it opens.</p></li>
+  </ol>
+  <div class="wx-ans"><div class="boxed">Screw, barrel, heaters; melted by heaters + friction; screw backs up to meter a shot, then acts as a plunger. Coolant: faster solidification. Pins: eject the part.</div></div>
+  <p class="wx-take"><b>Takeaway</b> Markers look for both heat sources and for the screw's two motions: turning to melt and meter, sliding to inject.</p>
+</div>
+
+<h3>Practice questions</h3>
+
+<div class="q" id="q-C3-3-p1"><div class="src"><b>Practice C3.3 Q1 · 4 marks</b><span class="diff d1" title="Imagination 1/5 · Recipe: Straight procedure from the notes; nothing to picture or invent"><i aria-hidden="true"><b class="on"></b><b></b><b></b><b></b><b></b></i>1/5 · Recipe</span></div>
+<p class="qtext">(a) Describe die casting and name the three main alloy families used. [3] (b) State one feature it shares with injection moulding. [1]</p>
+<details><summary>Hint</summary><div><p>Molten what, into what, under what conditions?</p></div></details>
+<details><summary>Solution</summary><div>
+<div class="model"><span class="tag">Model answer</span><p>Die casting is a metal casting process in which molten metal is forced into steel dies under high pressure and at high speed, so parts are made rapidly. The main materials are aluminium, magnesium and zinc alloys. Like injection moulding, it ejects the solidified part from the die with pins.</p></div>
+<div class="skel"><span class="tag">Marker's key points</span><ul class="list"><li>Molten metal, steel dies, high pressure, high speed.</li><li>Al, Mg, Zn alloys.</li><li>Shared: pins eject the part (or: a closed two-part mould gives the shape).</li></ul></div>
+<p class="marker">Why these alloys (going further): they melt low (Al 660 °C, Mg 650 °C, Zn 420 °C), so steel dies survive many shots.</p>
+<div class="boxed">Molten Al/Mg/Zn alloy forced into steel dies at high pressure and speed; ejector pins as in injection moulding</div>
+</div></details></div>
+
+<div class="q" id="q-C3-3-p2"><div class="src"><b>Practice C3.3 Q2 · 5 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">(a) Describe, in order, the steps of compacting a metal powder in a die with an upper and a lower punch, ending with the sintering step. [4] (b) What is a green part? [1]</p>
+<details><summary>Hint</summary><div><p>Five steps: fill, close, press, eject, sinter.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>A feed shoe slides over the die and fills it with powder on top of the lower punch; the fill depth sets the mass of the part.</li>
+<li>The upper punch enters the die and closes the cavity.</li>
+<li>Force is applied through both punches, so the particles are pushed together and interlock into the shape; pressing from both ends gives a more even density.</li>
+<li>The upper punch withdraws and the lower punch pushes the compact out, freeing the die for the next cycle.</li>
+<li>The compact is sintered in a furnace below its melting point, so diffusion bonds the particles into a dense, strong part.</li>
+<li>(b) A green part is the pressed but unsintered compact: it has the right shape but little strength, held only by mechanical interlocking.</li></ol>
+<div class="boxed">Fill → close → press with both punches → eject → sinter below \(T_m\); green part = pressed, unsintered, weak compact</div>
+</div></details></div>
+
+<div class="q" id="q-C3-3-p3"><div class="src"><b>Practice C3.3 Q3 · 4 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">(a) What does “reciprocating” mean in “reciprocating screw”, and how is the size of one shot set? [2] (b) A designer gives a moulded box perfectly vertical walls. Explain why this causes trouble at ejection and how a mould design fixes it. [2]</p>
+<details><summary>Hint</summary><div><p>(b) Think of pulling a straight-sided cup off a tight core.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>(a) Reciprocating means the screw can slide back and forth along its axis as well as turn. Melt collecting in front of the tip pushes the screw back, and adjustable travel limit switches stop it when exactly one shot of melt is ready.</li>
+<li>(b) A straight-walled part grips the core along its whole wall as it is pulled, so it rubs and a vacuum forms behind it, and it may stick or be damaged. A tapered shape (a small draft angle) loses contact as soon as the part moves and lets air in, so it ejects easily.</li></ol>
+<div class="boxed">(a) slides as well as turns; shot set by travel limit switches. (b) add a taper (draft) so the part releases at once.</div>
+</div></details></div>
+</section>
+
+<!-- =========================================================== C3.4 -->
+<section id="C3-4">
+<h2><span class="n">C3.4</span>Surface and heat treatments compared</h2>
+<p class="freq">No past parts · expected type · <a class="note" href="note-C3.html#s6">Learn it · note §6</a> <a class="note" href="note-C3.html#s7">§7</a> <a class="note" href="note-C3.html#s8">§8</a></p>
+
+<div class="card"><span class="tag">Type card · expected (no past record)</span>
+<div class="row"><b>Looks like</b><div>“Compare X and Y” for a pair that sounds alike: shot peening vs sandblasting, electroplating vs anodising, sintering vs annealing, brazing vs welding (3–4 marks). A plating part may add “estimate the coating thickness” (2–4 marks).</div></div>
+<div class="row"><b>Do</b><div>Compare on the same three headings for both: what is done (mechanism), what it starts from, and what it is for. For plating, go charge → moles of electrons → moles of metal → mass → thickness.</div></div>
+<div class="row"><b>Watch</b><div>In electroplating the part is the cathode; in anodising it is the anode. Sintering stays below the melting point; annealing goes above the recrystallisation temperature. Peening removes nothing.</div></div></div>
+
+<div class="box ready" id="ra-pairs"><span class="tag">Ready answer · the four look-alike pairs</span>
+<div class="scroll"><table><tbody>
+<tr><td>Shot peening</td><td>Round shot dimples the surface, leaving a layer in compression: better fatigue life (springs, turbine blades).</td></tr>
+<tr><td>Sandblasting</td><td>Sharp grit removes rust, paint and scale and roughens the surface so coatings grip; also decorative etching.</td></tr>
+<tr><td>Electroplating</td><td>Part = cathode; dissolved metal cations are reduced onto it as a coherent coating of another metal.</td></tr>
+<tr><td>Anodising</td><td>Part = anode; its own natural oxide is thickened (Al₂O₃): corrosion and wear resistance, adhesion, dyeable.</td></tr>
+<tr><td>Sintering</td><td>Green compact below \(T_m\); particles fuse by diffusion; goal: densify and strengthen.</td></tr>
+<tr><td>Annealing</td><td>Stressed solid above \(T_{rx}\), then controlled cooling; goal: relieve stress, more ductile, less hard.</td></tr>
+<tr><td>Welding</td><td>The parts themselves melt and fuse (or bond by pressure and heat in the solid state).</td></tr>
+<tr><td>Brazing / soldering</td><td>Only a lower-melting filler melts and wets the parts (soldering below about 450 °C, brazing above).</td></tr>
+</tbody></table></div></div>
+
+<div class="box ready" id="ra-faraday"><span class="tag">Ready answer · coating mass and thickness</span>
+\[m=\frac{I\,t\,M}{n\,F},\qquad \text{thickness}=\frac{m}{\rho A}\]
+<p class="word"><b>In words:</b> mass plated = charge passed ÷ charge per mole of electrons ÷ electrons per ion × molar mass; thickness = volume ÷ area.</p>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(I\,t\)</dt><dd>charge passed, in coulombs (current × time in seconds)</dd>
+<dt>\(F\)</dt><dd>Faraday constant, 96 485 C per mole of electrons</dd>
+<dt>\(n\)</dt><dd>electrons per ion (2 for Cu²⁺ and Ni²⁺)</dd>
+<dt>\(M,\ \rho,\ A\)</dt><dd>molar mass, density of the coating metal, plated area</dd>
+</dl></div>
+<p class="small">Use it whenever a question gives a current, a time and an area. Convert minutes to seconds first, and give the thickness in µm (1 cm = 10⁴ µm).</p></div>
+
+<p>The two cells below are the sketches to draw for a plating or anodising part. In each, find which terminal the part is wired to and what grows on it. In the plating cell the coating (orange) is a different metal arriving from the solution; in the anodising cell the green layer is the part's own metal turned into oxide.</p>
+<div class="figure"><div class="pair"><svg class="pd" viewBox="0 0 280 266" role="img" aria-label="Electroplating cell: steel part on the negative terminal is the cathode, where Ni2+ ions gain two electrons and deposit as nickel; the nickel bar on the positive terminal is the anode and dissolves" style="width:100%;max-width:300px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3ep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3ep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><text x="140" y="16" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">Electroplating (Ni on steel)</text><rect x="105" y="26" width="70" height="26" rx="3" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/><text x="140" y="44" text-anchor="middle" fill="var(--ink)" style="font-size:11px">DC supply</text><text x="98" y="44" text-anchor="end" fill="var(--c2)" style="font-size:15px;font-weight:700">−</text><text x="182" y="44" text-anchor="start" fill="var(--c2)" style="font-size:15px;font-weight:700">+</text><path d="M105 39H70V80" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M175 39H210V80" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M30 70V200H250V70" fill="none" stroke="var(--ink)" stroke-width="1.6"/><rect x="31" y="92" width="218" height="107" fill="var(--accent-soft)" opacity=".7"/><rect x="58" y="80" width="24" height="100" rx="2" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.4"/><rect x="82" y="92" width="5" height="88" rx="1" fill="var(--warm)" stroke="none" stroke-width="1.4"/><rect x="198" y="80" width="24" height="100" rx="2" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.4"/><text x="140" y="140" text-anchor="middle" fill="var(--accent)" style="font-size:11.5px">Ni²⁺ drift → part</text><text x="70" y="216" text-anchor="middle" fill="var(--ink)" style="font-size:11px;font-weight:600">steel part = cathode</text><text x="210" y="216" text-anchor="middle" fill="var(--ink)" style="font-size:11px;font-weight:600">Ni bar = anode</text><text x="140" y="238" text-anchor="middle" fill="var(--ink)" style="font-size:11.5px">part: Ni²⁺ + 2e⁻ → Ni</text><text x="140" y="256" text-anchor="middle" fill="var(--ink)" style="font-size:11.5px">bar: Ni → Ni²⁺ + 2e⁻</text></svg><svg class="pd" viewBox="0 0 280 266" role="img" aria-label="Anodising cell: aluminium part on the positive terminal is the anode; its surface is oxidised into a thick porous Al2O3 layer in an acid bath" style="width:100%;max-width:300px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><text x="140" y="16" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">Anodising (aluminium)</text><rect x="105" y="26" width="70" height="26" rx="3" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/><text x="140" y="44" text-anchor="middle" fill="var(--ink)" style="font-size:11px">DC supply</text><text x="98" y="44" text-anchor="end" fill="var(--c2)" style="font-size:15px;font-weight:700">+</text><text x="182" y="44" text-anchor="start" fill="var(--c2)" style="font-size:15px;font-weight:700">−</text><path d="M105 39H70V80" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M175 39H210V80" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M30 70V200H250V70" fill="none" stroke="var(--ink)" stroke-width="1.6"/><rect x="31" y="92" width="218" height="107" fill="var(--accent-soft)" opacity=".7"/><rect x="58" y="80" width="24" height="100" rx="2" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.4"/><rect x="82" y="92" width="5" height="88" rx="1" fill="var(--c3)" stroke="none" stroke-width="1.4"/><rect x="198" y="80" width="24" height="100" rx="2" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.4"/><text x="140" y="140" text-anchor="middle" fill="var(--accent)" style="font-size:11.5px">acid electrolyte</text><text x="70" y="216" text-anchor="middle" fill="var(--ink)" style="font-size:11px;font-weight:600">Al part = anode</text><text x="210" y="216" text-anchor="middle" fill="var(--ink)" style="font-size:11px;font-weight:600">cathode</text><text x="140" y="238" text-anchor="middle" fill="var(--ink)" style="font-size:11.5px">part: Al oxidised → Al₂O₃</text><text x="140" y="256" text-anchor="middle" fill="var(--ink)" style="font-size:11.5px">porous oxide, can be dyed</text></svg></div><p class="cap">First cell: nickel electroplating, part on the negative terminal (cathode). Second cell: anodising aluminium, part on the positive terminal (anode). Swapping the terminals is the most common mistake.</p></div>
+
+<div class="wx" id="C3-4-wx">
+  <div class="wx-h"><span class="tag">Worked example</span><b>Electroplating vs anodising, and a nickel layer</b><span class="wx-src">Exam-style example</span></div>
+  <p class="wx-what">Cue: “compare” plus a current and a time. Method: compare electrode, reaction and coating; then charge → moles → mass → thickness.</p>
+  <div class="wx-q"><p>(a) Compare electroplating and anodising in terms of the electrode the part forms, the reaction at the part, and the coating produced. [3] (b) A steel bracket of surface area 80 cm² is nickel plated at 3.0 A for 20 min. Estimate the thickness of the nickel layer. Given: \(F=96\,485\) C/mol; for Ni, \(M=58.69\) g/mol and \(\rho=8.91\) g/cm³. [3]</p><p class="wx-m">6 marks</p></div>
+  <ol class="wx-steps">
+    <li><p class="wx-do"><b>Do</b>(a) In electroplating the part is the cathode, metal ions are reduced onto it, and the coating is a different metal (Ni, Cu, Cr, Au). In anodising the part is the anode, its own surface is oxidised, and the coating is an oxide of its metal (Al₂O₃).</p></li>
+    <li><p class="wx-do"><b>Do</b>(b) Charge passed, with 20 min = 1200 s: \[Q=It=3.0\times1200=3600\ \text{C}\]</p></li>
+    <li><p class="wx-do"><b>Do</b>Moles of electrons are \(3600/96\,485=0.0373\) mol; each Ni²⁺ takes two, so moles of Ni are 0.0187 mol.</p>
+        <p class="wx-why"><b>Why</b>\(n=2\) for Ni²⁺ + 2e⁻ → Ni.</p></li>
+    <li><p class="wx-do"><b>Do</b>Mass deposited is \(0.0187\times58.69=1.09\) g.</p></li>
+    <li><p class="wx-do"><b>Do</b>Thickness is volume over area: \[\frac{m}{\rho A}=\frac{1.09}{8.91\times80}=1.54\times10^{-3}\ \text{cm}\]</p></li>
+  </ol>
+  <div class="wx-ans">\[\boxed{\text{Ni layer}\approx 15\ \mu\text{m}}\]</div>
+  <p class="wx-take"><b>Takeaway</b> Compare on matching headings, and carry the factor \(n\) (electrons per ion) through the calculation.</p>
+</div>
+
+<h3>Practice questions</h3>
+
+<div class="q" id="q-C3-4-p1"><div class="src"><b>Practice C3.4 Q1 · 4 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">A coil spring for a car suspension and a rusty steel bridge that is to be repainted both receive a particle-blasting treatment. State which treatment each should receive, and explain the difference between the two treatments.</p>
+<details><summary>Hint</summary><div><p>One part needs fatigue life, the other needs a clean, rough surface.</p></div></details>
+<details><summary>Solution</summary><div>
+<div class="model"><span class="tag">Model answer</span><p>The spring should be shot peened. Round shot leaves dimples that plastically stretch a thin surface layer; the metal underneath holds it back, so the layer ends up in compression, which stops fatigue cracks from opening. The bridge should be sandblasted: sharp abrasive grit in compressed air removes the rust, paint and scale and roughens the steel so the new paint grips.</p></div>
+<div class="skel"><span class="tag">Marker's key points</span><ul class="list"><li>Spring: shot peening, round shot, surface compression, fatigue life.</li><li>Bridge: sandblasting, sharp grit, removes rust and paint, roughens for adhesion.</li><li>Peening deforms; blasting removes.</li></ul></div>
+<div class="boxed">Spring: shot peening (compressive layer); bridge: sandblasting (clean and roughen)</div>
+</div></details></div>
+
+<div class="q" id="q-C3-4-p2"><div class="src"><b>Practice C3.4 Q2 · 4 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">A brass fitting of surface area 60 cm² is to receive a copper layer 25 µm thick, plated at 1.2 A. How long, in minutes, must the current flow? Given: \(F=96\,485\) C/mol; for Cu, \(M=63.55\) g/mol and \(\rho=8.96\) g/cm³.</p>
+<details><summary>Hint</summary><div><p>Work backwards: thickness → volume → mass → moles of Cu → charge → time.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>Volume of copper is area × thickness, with 25 µm = 25 × 10⁻⁴ cm: \(60\times25\times10^{-4}=0.150\ \text{cm}^3\).</li>
+<li>Mass is \(0.150\times8.96=1.344\) g, which is \(1.344/63.55=0.0211\) mol of Cu.</li>
+<li>Each Cu²⁺ needs two electrons, so the charge is \(Q=2\times96\,485\times0.0211\), which is \(4.08\times10^{3}\) C.</li>
+<li>Time is charge over current: \(t=4080/1.2=3.40\times10^{3}\) s, which is 56.7 min.</li></ol>
+<div class="boxed">\(t\approx 57\ \text{min}\)</div>
+</div></details></div>
+
+<div class="q" id="q-C3-4-p3"><div class="src"><b>Practice C3.4 Q3 · 5 marks</b><span class="diff d3" title="Imagination 3/5 · Picture it: You must picture or set something up first (a region, a path, which variables, how to split)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></i>3/5 · Picture it</span><span class="pill gf">Going further</span></div>
+<p class="qtext">A copper sheet has been cold rolled until it cracks when bent further. (a) Name the heat treatment that restores its ductility and explain what happens inside the metal. [3] (b) The recrystallisation temperature of a metal is typically 0.3 to 0.5 of its absolute melting temperature. Copper melts at 1085 °C. Estimate the range, in °C, above which the sheet should be held. [2]</p>
+<details><summary>Hint</summary><div><p>(b) Convert the melting point to kelvin before multiplying, then convert back.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>(a) Annealing: the sheet is heated above its recrystallisation temperature, held, and cooled in a controlled way.</li>
+<li>At that temperature atoms can move by diffusion, so the tangled dislocations left by cold rolling are removed, internal stress is relieved and new strain-free grains form. Hardness falls and ductility rises.</li>
+<li>(b) The melting point in kelvin is \(1085+273=1358\) K.</li>
+<li>So \(T_{rx}\) is 0.3 × 1358 = 407 K up to 0.5 × 1358 = 679 K, which is about 134–406 °C.</li></ol>
+<p class="marker">Sintering would be the wrong answer: it starts from a powder compact, not a stressed solid.</p>
+<div class="boxed">Annealing above \(T_{rx}\approx\) 130–410 °C (407–679 K)</div>
+</div></details></div>
+</section>
+
+<!-- =========================================================== C3.5 -->
+<section id="C3-5">
+<h2><span class="n">C3.5</span>3D printing: types compared and chosen</h2>
+<p class="freq">No past parts · expected type · <a class="note" href="note-C3.html#s9">Learn it · note §9</a> <a class="note" href="note-C3.html#s10">§10</a> <a class="note" href="note-C3.html#s12">§12</a></p>
+
+<div class="card"><span class="tag">Type card · expected (no past record)</span>
+<div class="row"><b>Looks like</b><div>“Compare 3D printing with traditional manufacturing”, “Name the four main types and their feedstock”, “Describe FFF”, “Compare SLA and DLP” or “Which type would you choose for …?” (2–6 marks).</div></div>
+<div class="row"><b>Do</b><div>Start from additive vs subtractive. For a type, give its feedstock and how one layer is made solid. For SLA vs DLP, compare how the light pattern is made and how the time per layer scales with area.</div></div>
+<div class="row"><b>Watch</b><div>FFF needs a thermoplastic, because a thermoset cannot be re-melted. SLA is slow because the spot must visit every point; DLP exposes the whole slice at once.</div></div></div>
+
+<div class="box ready" id="ra-types"><span class="tag">Ready answer · the four types</span>
+<div class="scroll"><table><tbody>
+<tr><td>FFF</td><td>Thermoplastic filament, melted in a heated nozzle and laid along a tool path; cheapest and most common.</td></tr>
+<tr><td>SLA</td><td>Liquid photosensitive resin in a vat, cured by a scanned UV laser spot; smooth surfaces, a few µm lateral resolution.</td></tr>
+<tr><td>SLS</td><td>Polymer powder bed; a laser heats and fuses the layer's shape; loose powder supports the part.</td></tr>
+<tr><td>MJF</td><td>Polymer powder bed; print heads jet a heat-absorbing agent and a lamp fuses those areas.</td></tr>
+</tbody></table></div></div>
+
+<p>The graph explains the SLA vs DLP comparison with numbers. It plots the time to cure one slice against the slice's area. Follow the blue SLA line up: doubling the area doubles the time, because the spot must sweep every point. The orange DLP line stays flat, because one projected image cures any slice in a single exposure.</p>
+<div class="figure"><svg class="pd" viewBox="0 0 560 300" role="img" aria-label="Time per slice against slice area: the SLA line rises from 0 through 5 s at 5 square centimetres to 40 s at 40 square centimetres (spot 0.1 mm, 1 m/s); the DLP line stays flat at 3 s" style="width:100%;max-width:560px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3sd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3sd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><path d="M58 254V16" stroke="var(--grid)"/><text x="58" y="269" text-anchor="middle" fill="var(--muted)" style="font-size:11.5px">0</text><path d="M154.4 254V16" stroke="var(--grid)"/><text x="154.4" y="269" text-anchor="middle" fill="var(--muted)" style="font-size:11.5px">10</text><path d="M250.8 254V16" stroke="var(--grid)"/><text x="250.8" y="269" text-anchor="middle" fill="var(--muted)" style="font-size:11.5px">20</text><path d="M347.2 254V16" stroke="var(--grid)"/><text x="347.2" y="269" text-anchor="middle" fill="var(--muted)" style="font-size:11.5px">30</text><path d="M443.6 254V16" stroke="var(--grid)"/><text x="443.6" y="269" text-anchor="middle" fill="var(--muted)" style="font-size:11.5px">40</text><path d="M540 254V16" stroke="var(--grid)"/><text x="540" y="269" text-anchor="middle" fill="var(--muted)" style="font-size:11.5px">50</text><path d="M58 254H540" stroke="var(--grid)"/><text x="53" y="258" text-anchor="end" fill="var(--muted)" style="font-size:11.5px">0</text><path d="M58 206.4H540" stroke="var(--grid)"/><text x="53" y="210.4" text-anchor="end" fill="var(--muted)" style="font-size:11.5px">10</text><path d="M58 158.8H540" stroke="var(--grid)"/><text x="53" y="162.8" text-anchor="end" fill="var(--muted)" style="font-size:11.5px">20</text><path d="M58 111.2H540" stroke="var(--grid)"/><text x="53" y="115.2" text-anchor="end" fill="var(--muted)" style="font-size:11.5px">30</text><path d="M58 63.6H540" stroke="var(--grid)"/><text x="53" y="67.6" text-anchor="end" fill="var(--muted)" style="font-size:11.5px">40</text><path d="M58 16H540" stroke="var(--grid)"/><text x="53" y="20" text-anchor="end" fill="var(--muted)" style="font-size:11.5px">50</text><rect x="58" y="16" width="482" height="238" rx="0" fill="none" stroke="var(--axis)" stroke-width="1.2"/><path d="M58 254L540 16" stroke="var(--accent)" stroke-width="2.6" fill="none"/><path d="M58 239.7L540 239.7" stroke="var(--warm)" stroke-width="2.6" fill="none"/><circle cx="106.2" cy="230.2" r="4.5" fill="var(--c2)"/><circle cx="106.2" cy="239.7" r="4.5" fill="var(--c2)"/><circle cx="443.6" cy="63.6" r="4.5" fill="var(--c2)"/><circle cx="443.6" cy="239.7" r="4.5" fill="var(--c2)"/><text x="114.2" y="224.2" text-anchor="start" fill="var(--c2)" style="font-size:12px">5 s</text><text x="435.6" y="57.6" text-anchor="end" fill="var(--c2)" style="font-size:12px">40 s</text><text x="443.6" y="230.7" text-anchor="middle" fill="var(--c2)" style="font-size:12px">3 s</text><text x="293" y="125" text-anchor="end" fill="var(--accent)" style="font-size:12px;font-weight:600">SLA: t = A/(v d)</text><text x="289.4" y="229.7" text-anchor="middle" fill="var(--warm)" style="font-size:12px;font-weight:600">DLP: one exposure per slice</text><text x="299" y="292" text-anchor="middle" fill="var(--muted)" style="font-size:12px">Slice area A (cm²)</text><text transform="translate(16 135) rotate(-90)" text-anchor="middle" fill="var(--muted)" style="font-size:12px">Time per slice (s)</text></svg><p class="cap">SLA time per slice \(t\approx A/(vd)\) for a 0.1 mm spot at 1 m/s, against a DLP exposure of 3 s per slice (illustrative values). The red dots are the two slices of the worked example.</p></div>
+
+<div class="wx" id="C3-5-wx">
+  <div class="wx-h"><span class="tag">Worked example</span><b>SLA or DLP for a large slice?</b><span class="wx-src">Exam-style example</span></div>
+  <p class="wx-what">Cue: “compare SLA and DLP” with a slice size. Method: state how each makes the light pattern, then estimate the SLA time from area ÷ area swept per second.</p>
+  <div class="wx-q"><p>(a) Explain how the light pattern is made in SLA and in DLP. [3] (b) An SLA laser spot 0.1 mm wide scans at 1 m/s. Estimate the time to cure slices of 5 cm² and 40 cm², and compare with a DLP printer that needs 3 s per slice. [3]</p><p class="wx-m">6 marks</p></div>
+  <ol class="wx-steps">
+    <li><p class="wx-do"><b>Do</b>(a) SLA: a single focused UV laser spot is steered by two fast mirrors in a galvanoscanner, one for \(x\) and one for \(y\), curing the slice point by point.</p></li>
+    <li><p class="wx-do"><b>Do</b>DLP: a digital micromirror chip has one tilting mirror per pixel; mirrors tilted “on” send light to the projection lens, “off” ones to an absorber, so the whole slice is projected at once.</p></li>
+    <li><p class="wx-do"><b>Do</b>(b) The spot sweeps \(vd=1000\times0.1=100\ \text{mm}^2\) per second. A 5 cm² slice is 500 mm², so \(t=500/100=5\) s; a 40 cm² slice is 4000 mm², so 40 s.</p>
+        <p class="wx-why"><b>Why</b>Time per slice ≈ area to cure ÷ area swept per second.</p></li>
+    <li><p class="wx-do"><b>Do</b>DLP takes 3 s for either slice, so it is a little faster for the small slice and over ten times faster for the large one.</p></li>
+  </ol>
+  <div class="wx-ans">\[\boxed{\text{SLA: }5\ \text{s and }40\ \text{s per slice; DLP: }3\ \text{s each}}\]</div>
+  <p class="wx-take"><b>Takeaway</b> SLA time grows with slice area; DLP time does not, which is why projection wins for large cross-sections.</p>
+</div>
+
+<h3>Practice questions</h3>
+
+<div class="q" id="q-C3-5-p1"><div class="src"><b>Practice C3.5 Q1 · 6 marks</b><span class="diff d3" title="Imagination 3/5 · Picture it: You must picture or set something up first (a region, a path, which variables, how to split)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></i>3/5 · Picture it</span></div>
+<p class="qtext">(a) State five advantages of 3D printing over traditional manufacturing. [3] (b) In the conventional route from raw metal to a part, rolling to sheet has a yield of 12–18 % and the cutting, stamping and assembly steps 30–60 %. In the additive route, atomising to powder has a yield of 10–50 % and printing and finishing above 90 %. Estimate the overall yield of each route and comment. [3]</p>
+<details><summary>Hint</summary><div><p>(b) Yield is the fraction of input material that ends up in the product, so step yields multiply.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>(a) Low waste; shorter value chain; greater design freedom; cost effectiveness at small scale; manufacturing flexibility.</li>
+<li>(b) Conventional overall yield is \(0.12\times0.30=3.6\,\%\) up to \(0.18\times0.60=10.8\,\%\).</li>
+<li>Additive overall yield is \(0.10\times0.90=9\,\%\) up to \(0.50\times0.90=45\,\%\) (or a little more, since printing is above 90 %).</li>
+<li>So the conventional route needs roughly 9 to 28 kg of metal for each 1 kg of part, while the additive route can need far less, with fewer steps and much shorter lead times.</li></ol>
+<p class="flag">Reading used: the overall yield of a route is the product of its step yields.</p>
+<div class="boxed">Conventional ≈ 4–11 %; additive ≈ 9–45 %: additive wastes much less metal</div>
+</div></details></div>
+
+<div class="q" id="q-C3-5-p2"><div class="src"><b>Practice C3.5 Q2 · 5 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">(a) Describe fused filament fabrication in three steps, from the spool to the finished layer. [3] (b) Why must the material be a thermoplastic, and why is the filament dried? [2]</p>
+<details><summary>Hint</summary><div><p>Drive gears, heated zone, nozzle along a tool path.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>Two drive gears grip the filament and push or pull it back by exactly the right amount, giving consistent beads.</li>
+<li>The dried filament enters the heated zone and melts.</li>
+<li>The melt is extruded through the nozzle along the digitally defined tool path; the bead cools, bonds to the layer below, and each finished layer becomes the base for the next.</li>
+<li>(b) A thermoplastic softens on heating so it can be extruded, and hardens again on cooling after deposition; a cross-linked thermoset cannot be re-melted. The filament is dried because absorbed water boils in the hot nozzle, giving bubbly, weak beads.</li></ol>
+<div class="boxed">Gears feed → heated zone melts → nozzle lays beads along the path; thermoplastic re-melts; dry to avoid steam bubbles</div>
+</div></details></div>
+
+<div class="q" id="q-C3-5-p3"><div class="src"><b>Practice C3.5 Q3 · 5 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">A part 30 mm tall, with a slice area of 20 cm², is printed with 50 µm layers. (a) An SLA spot 0.1 mm wide scans at 2 m/s. Estimate the total exposure time. [3] (b) A DLP printer needs 2 s of exposure per layer. Find its total exposure time, and explain why it is shorter. [2]</p>
+<details><summary>Hint</summary><div><p>Number of layers = height ÷ layer thickness; SLA time per layer = area ÷ (speed × spot width).</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>Number of layers is \(30/0.050=600\).</li>
+<li>The spot sweeps \(2000\times0.1=200\ \text{mm}^2\) per second, and a slice is 2000 mm², so each takes 10 s.</li>
+<li>SLA exposure is \(600\times10=6000\) s, which is 100 min.</li>
+<li>(b) DLP exposure is \(600\times2=1200\) s, which is 20 min. It is shorter because the micromirror chip projects each whole slice at once instead of scanning a spot over every point.</li></ol>
+<div class="boxed">SLA ≈ 100 min; DLP ≈ 20 min (exposure only)</div>
+</div></details></div>
+</section>
+
+<!-- =========================================================== C3.6 -->
+<section id="C3-6">
+<h2><span class="n">C3.6</span>Photopolymerisation, oxygen inhibition and CLIP</h2>
+<p class="freq">No past parts · expected type · <a class="note" href="note-C3.html#s11">Learn it · note §11</a> <a class="note" href="note-C3.html#s13">§13</a> <a class="note" href="note-C3.html#s14">§14</a></p>
+
+<div class="card"><span class="tag">Type card · expected (no past record)</span>
+<div class="row"><b>Looks like</b><div>“Explain the role of the photoinitiator”, “Write the initiation and propagation steps”, “Explain how CLIP prints continuously” (4 marks), or a short calculation: photon energy, staircase error \(\delta\), number of slices, print time.</div></div>
+<div class="row"><b>Do</b><div>Chain the story: light splits the photoinitiator into radicals; radicals open monomer double bonds and grow chains; oxygen captures radicals; CLIP's oxygen-permeable window keeps a liquid dead zone, so there is no separation or recoating.</div></div>
+<div class="row"><b>Watch</b><div>The dead zone is caused by oxygen, not by too little light. Light is absorbed by the photoinitiator, not by the monomer. \(\delta=t\cos\theta\) is zero on a vertical wall.</div></div></div>
+
+<div class="box ready" id="ra-clip"><span class="tag">Ready answer · the competition at the window</span>
+\[\mathrm{PI}\xrightarrow{h\nu}\mathrm{PI^*}\to\mathrm{R^*}\qquad\begin{cases}\mathrm{R^*+O_2\to R{-}O{-}O^*}\\[2pt]\mathrm{R^*+}n\mathrm{M\to RM_n^*}\end{cases}\]
+<p class="word"><b>In words:</b> light excites the photoinitiator, which splits into radicals; each radical either meets oxygen and dies as a sluggish peroxy radical, or meets monomer and grows a chain.</p>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(\mathrm{R^*}\)</dt><dd>free radical that can start a chain</dd>
+<dt>\(k_i[\mathrm{O_2}]\)</dt><dd>rate of capture by oxygen; largest at the window</dd>
+<dt>\(k_p[\mathrm{M}]\)</dt><dd>rate of adding monomer; about the same everywhere</dd>
+<dt>dead zone</dt><dd>where \(k_i[\mathrm{O_2}]\gg k_p[\mathrm{M}]\): resin stays liquid</dd>
+</dl></div>
+<p class="small">Use it for any “explain CLIP” or “why does oxygen matter” part: state the scheme, then the rate condition, then the consequence (no sticking, no recoating, continuous rise).</p></div>
+
+<p>The graph shows where the dead zone comes from. Height above the window runs to the right. The green oxygen-capture rate is highest at the window, where oxygen enters, and falls as oxygen is used up; the blue monomer-addition rate is flat. Where green is above blue, radicals die before they can grow, so that thin red band stays liquid.</p>
+<div class="figure"><svg class="pd" viewBox="0 0 560 290" role="img" aria-label="Schematic of rate against height above the CLIP window: the oxygen-capture rate is largest at the window and falls with height; the monomer-addition rate is flat; where oxygen capture is higher, next to the window, is the dead zone that stays liquid, and above it resin cures onto the part" style="width:100%;max-width:560px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3dz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3dz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><rect x="58" y="18" width="120.5" height="226" fill="var(--c2)" opacity=".16"/><rect x="48" y="18" width="10" height="226" rx="0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><path d="M58 29.3L67.6 46.6L77.3 62.5L86.9 77.1L96.6 90.6L106.2 102.9L115.8 114.3L125.5 124.7L135.1 134.4L144.8 143.2L154.4 151.3L164 158.8L173.7 165.6L183.3 172L193 177.8L202.6 183.1L212.2 188L221.9 192.5L231.5 196.7L241.2 200.5L250.8 204L260.4 207.2L270.1 210.2L279.7 212.9L289.4 215.4L299 217.7L308.6 219.8L318.3 221.8L327.9 223.6L337.6 225.2L347.2 226.7L356.8 228.1L366.5 229.4L376.1 230.6L385.8 231.7L395.4 232.6L405 233.6L414.7 234.4L424.3 235.2L434 235.9L443.6 236.5L453.2 237.1L462.9 237.7L472.5 238.2L482.2 238.7L491.8 239.1L501.4 239.5L511.1 239.9L520.7 240.2L530.4 240.5L540 240.8" fill="none" stroke="var(--c3)" stroke-width="2.6"/><path d="M58 168.9L540 168.9" stroke="var(--accent)" stroke-width="2.6" fill="none"/><path d="M58 244L540 244" stroke="var(--axis)" stroke-width="1.2" fill="none"/><path d="M58 244L58 18" stroke="var(--axis)" stroke-width="1.2" fill="none"/><text x="118.2" y="225.9" text-anchor="middle" fill="var(--c2)" style="font-size:12px;font-weight:600">dead zone</text><text x="118.2" y="239.5" text-anchor="middle" fill="var(--c2)" style="font-size:11px">(stays liquid)</text><text x="115.8" y="45.1" text-anchor="start" fill="var(--c3)" style="font-size:12px;font-weight:600">oxygen capture k<tspan baseline-shift="sub" style="font-size:9px">i</tspan>[O₂]</text><text x="356.8" y="160.9" text-anchor="middle" fill="var(--accent)" style="font-size:12px;font-weight:600">monomer addition k<tspan baseline-shift="sub" style="font-size:9px">p</tspan>[M]</text><text x="385.8" y="216.9" text-anchor="middle" fill="var(--ink)" style="font-size:12px">cures onto the part</text><text x="299" y="282" text-anchor="middle" fill="var(--muted)" style="font-size:12px">Height above the window →</text><text transform="translate(18 131) rotate(-90)" text-anchor="middle" fill="var(--muted)" style="font-size:12px">Rate (schematic)</text><text x="54" y="260" text-anchor="start" fill="var(--accent)" style="font-size:11px">window</text></svg><p class="cap">Schematic, not measured values. A more oxygen-permeable window raises the green curve and widens the dead zone; curing happens only to the right of the crossing, on the underside of the rising part.</p></div>
+
+<div class="wx" id="C3-6-wx">
+  <div class="wx-h"><span class="tag">Worked example</span><b>Why CLIP never sticks, and how much faster it is</b><span class="wx-src">Exam-style example</span></div>
+  <p class="wx-what">Cue: “CLIP”, “dead zone” or “oxygen”. Method: scheme → rate condition → no sticking → continuous; then height ÷ speed for the time.</p>
+  <div class="wx-q"><p>(a) In a bottom-up layer printer each cured layer sticks to the window and must be peeled off. Explain why a CLIP part does not stick. [3] (b) Estimate the time to print a part 8 cm tall by CLIP at 100 cm/h, and by a layer printer working at one hundredth of that speed. [2]</p><p class="wx-m">5 marks</p></div>
+  <ol class="wx-steps">
+    <li><p class="wx-do"><b>Do</b>CLIP's window is Teflon AF 2400, transparent to UV and highly permeable to oxygen, so oxygen diffuses into the resin just above it.</p></li>
+    <li><p class="wx-do"><b>Do</b>Oxygen captures radicals faster than they add monomer, \(\mathrm{R^*+O_2\to ROO^*}\), so where \(k_i[\mathrm{O_2}]\gg k_p[\mathrm{M}]\) polymerisation is inhibited: a thin dead zone stays liquid.</p>
+        <p class="wx-why"><b>Why</b>Radical polymerisation does not occur at high oxygen concentration.</p></li>
+    <li><p class="wx-do"><b>Do</b>Curing happens only above the dead zone, so the part never touches the window and fresh resin is always beneath it; the plate rises continuously with no separation or recoating.</p></li>
+    <li><p class="wx-do"><b>Do</b>(b) CLIP: \(8/100=0.08\) h = 4.8 min. Layer printer at 1 cm/h: 8 h.</p></li>
+  </ol>
+  <div class="wx-ans">\[\boxed{\text{CLIP}\approx4.8\ \text{min};\ \text{layer printer}\approx8\ \text{h}}\]</div>
+  <p class="wx-take"><b>Takeaway</b> The oxygen-permeable window is the whole trick: no cured layer at the window means nothing to peel off.</p>
+</div>
+
+<h3>Practice questions</h3>
+
+<div class="q" id="q-C3-6-p1"><div class="src"><b>Practice C3.6 Q1 · 5 marks</b><span class="diff d2" title="Imagination 2/5 · One twist: Standard method with one small decision (a case split, which form to use)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></i>2/5 · One twist</span></div>
+<p class="qtext">(a) Define a free radical and a photoinitiator, and write the reaction scheme by which light produces radicals. [3] (b) A printer uses 385 nm light. Calculate the photon energy in eV, and explain why red light at 650 nm would not cure the resin. Given: \(h=6.626\times10^{-34}\) J s, \(c=3.00\times10^{8}\) m/s, 1 eV \(=1.602\times10^{-19}\) J, C–C bond energy about 3.6 eV. [2]</p>
+<details><summary>Hint</summary><div><p>(b) \(E=hc/\lambda\); compare each photon energy with the bond energy.</p></div></details>
+<details><summary>Solution</summary><div>
+<ol class="steps">
+<li>(a) A free radical is a molecule with an unpaired electron (written \(\mathrm{R\cdot}\)), which makes it very reactive. A photoinitiator is an initiator that splits into radicals when it absorbs light.</li>
+<li>Scheme: \(\mathrm{PI}\xrightarrow{h\nu}\mathrm{PI^*}\to\mathrm{R\cdot}\); the excited molecule breaks one bond (photocleavage), leaving an unpaired electron on each fragment.</li>
+<li>(b) Photon energy: \[\begin{aligned}E&=\frac{(6.626\times10^{-34})(3.00\times10^{8})}{385\times10^{-9}}\\&=5.16\times10^{-19}\ \text{J}=3.22\ \text{eV}\end{aligned}\]</li>
+<li>At 650 nm the same formula gives 1.91 eV, far below the roughly 3.6 eV of a bond, so red photons cannot split the initiator and no radicals form.</li></ol>
+<div class="boxed">\(E_{385}\approx3.2\ \text{eV}\) (close to a bond energy); \(E_{650}\approx1.9\ \text{eV}\): too little</div>
+</div></details></div>
+
+<div class="q" id="q-C3-6-p2"><div class="src"><b>Practice C3.6 Q2 · 6 marks</b><span class="diff d3" title="Imagination 3/5 · Picture it: You must picture or set something up first (a region, a path, which variables, how to split)"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></i>3/5 · Picture it</span></div>
+<p class="qtext">A part 30 mm tall has a sloping face at 45° to the build plate. (a) Find the staircase error \(\delta\) on that face for 100 µm and for 25 µm slices, and the number of slices in each case. [3] (b) A layer printer needs 10 s per layer. Compare its time at 25 µm with CLIP at 100 cm/h. [2] (c) With 50 µm slices, should a face that must be smooth be oriented at 20° or 70° to the plate? [1]</p>
+<details><summary>Hint</summary><div><p>\(\delta=t\cos\theta\); slices = height ÷ \(t\).</p></div></details>
+<details><summary>Solution</summary><div>
+<div class="figure"><svg class="pd" viewBox="0 0 520 260" role="img" aria-label="Staircase effect: a surface at angle theta to the build plate is printed as steps of height t; the outer corner of each step lies a distance delta equal to t cos theta from the true surface" style="width:100%;max-width:520px;display:block;margin:.4rem auto;font:12.5px var(--body)"><defs><marker id="ah-c3st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="ar-c3st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs><path d="M40 225L378.7 29.5" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-dasharray="6 4"/><path d="M40 225H119.7V179H199.3V133H279V87H358.7V41" fill="none" stroke="var(--warm)" stroke-width="2.6"/><path d="M40 225H119.7V179H199.3V133H279V87H358.7V41V225H40z" fill="var(--warm-soft)" opacity=".7"/><path d="M199.3 179L179.4 144.5" stroke="var(--c2)" stroke-width="2.2" fill="none"/><text x="197.4" y="173.8" text-anchor="start" fill="var(--c2)" style="font-size:12px;font-weight:600">δ = t cos θ</text><text x="285" y="114" text-anchor="start" fill="var(--warm)" style="font-size:13px;font-weight:700;font-style:italic">t</text><path d="M100 225A60 60 0 0 0 92 195" fill="none" stroke="var(--muted)" stroke-width="1.2"/><text x="110" y="213" text-anchor="start" fill="var(--muted)" style="font-size:13px;font-style:italic">θ</text><path d="M20 225L500 225" stroke="var(--axis)" stroke-width="1.2" fill="none"/><text x="498" y="243" text-anchor="end" fill="var(--muted)" style="font-size:11px">build plate</text><text x="40" y="30" text-anchor="start" fill="var(--ink)" style="font-size:11.5px">model surface (dashed)</text><text x="40" y="48" text-anchor="start" fill="var(--warm)" style="font-size:11.5px">printed layers (orange)</text></svg><p class="cap">Each layer rises by \(t\); the outer step corner lies \(\delta=t\cos\theta\) from the true surface, measured at right angles to it. Steeper faces (larger \(\theta\)) give smaller steps.</p></div>
+<ol class="steps">
+<li>(a) At 100 µm: \(\delta=100\cos45^\circ=70.7\ \mu\text{m}\), and \(30/0.1=300\) slices.</li>
+<li>At 25 µm: \(\delta=25\cos45^\circ=17.7\ \mu\text{m}\), and \(30/0.025=1200\) slices.</li>
+<li>(b) The layer printer takes \(1200\times10=12\,000\) s ≈ 3.3 h. CLIP at 100 cm/h = 1000 mm/h takes \(30/1000\) h = 108 s ≈ 1.8 min, and slice thickness does not slow it because it is continuous.</li>
+<li>(c) At 70°: \(\delta=50\cos70^\circ=17.1\ \mu\text{m}\), against \(50\cos20^\circ=47.0\ \mu\text{m}\) at 20°, so orient the face steeply.</li></ol>
+<div class="boxed">\(\delta\) = 71 µm (300 slices) and 18 µm (1200 slices); 3.3 h vs 1.8 min; choose 70°</div>
+</div></details></div>
+
+<div class="q" id="q-C3-6-p3"><div class="src"><b>Practice C3.6 Q3 · 5 marks</b><span class="diff d4" title="Imagination 4/5 · Creative step: Needs a non-obvious idea you have to come up with yourself"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b></i>4/5 · Creative step</span></div>
+<p class="qtext">An engineer replaces the Teflon AF 2400 window of a CLIP printer with ordinary glass, which is transparent to UV but does not let oxygen through. (a) Predict what happens when printing starts, and explain why. [3] (b) Why do CLIP parts have better mechanical properties than parts made by layer printing? [2]</p>
+<details><summary>Hint</summary><div><p>Without oxygen supply, what stops resin curing next to the window?</p></div></details>
+<details><summary>Solution</summary><div>
+<div class="model"><span class="tag">Model answer</span><p>(a) With no oxygen coming through the glass, nothing captures the radicals near the window, so \(k_i[\mathrm{O_2}]\) is no longer greater than \(k_p[\mathrm{M}]\) there and there is no dead zone. Resin cures right on the window and the part sticks to it. The printer would have to peel each layer off, let resin flow back and reposition, so it becomes a slow layer-by-layer printer. (b) CLIP is continuous, so there are no layer-to-layer interfaces, which are weak planes in layer-printed parts.</p></div>
+<div class="skel"><span class="tag">Marker's key points</span><ul class="list"><li>No O₂ → no radical capture → no dead zone.</li><li>Part cures onto and sticks to the window.</li><li>Separation and recoating needed again: slow.</li><li>(b) No layer interfaces, so no weak planes.</li></ul></div>
+<div class="boxed">No dead zone: the part sticks; printing reverts to stop-peel-recoat. CLIP parts have no weak layer interfaces.</div>
+</div></details></div>
+</section>
+
+<section id="checklist">
+<h2><span class="n">◆</span>Before the exam</h2>
+<ul class="tick">
+<li>Learn both definitions word for word: “at or close to the final shape” and “surface, properties or coating, shape unchanged”.</li>
+<li>Classify by what a process does, never by when it happens in the route.</li>
+<li>For “choose a process”, give one reason for each clue: material, quantity, special need.</li>
+<li>Injection moulding: name both heat sources, the screw's two motions, and coolant, pins and taper.</li>
+<li>Electroplating: the part is the cathode. Anodising: the part is the anode.</li>
+<li>Sintering is below \(T_m\); annealing is above \(T_{rx}\). Peening compresses; blasting removes.</li>
+<li>Know the four 3D printing types with their feedstock, and the five advantages.</li>
+<li>CLIP: oxygen-permeable window, dead zone, \(k_i[\mathrm{O_2}]\gg k_p[\mathrm{M}]\), no recoating, about 100 times faster.</li>
+<li>Calculations: \(m=ItM/(nF)\), \(E=hc/\lambda\), \(\delta=t\cos\theta\), slices = height ÷ \(t\).</li>
+<li>Allow about 1.8 min per mark, so about 7 min for a 4-mark comparison.</li>
+</ul>
+<p>Other guide pages: <a href="guide-C2.html">C2</a> · <a href="guide-C4.html">C4</a> · <a href="guide-prev.html">previous-syllabus questions</a> · <a href="note-C3.html">Chapter note C3</a> · <a href="index.html">Start Here</a></p>
+</section>
+<footer class="foot">MECH2422 Revision Bundle · written for students revising on their own. Orange “Going further” material goes past the core course content; purple boxes point to previous-syllabus questions. <a href="index.html">Start Here</a></footer>
+<!-- packnav:start -->
+<style>
+.packnav{margin:48px 0 24px;padding-top:20px;border-top:1px solid var(--line)}
+.packnav .pn-h{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.packnav .pn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.packnav .pn-b{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.3;transition:border-color .15s,background .15s}
+.packnav a.pn-b:hover,.packnav a.pn-b:focus-visible{border-color:var(--accent);background:var(--accent-soft,var(--card))}
+.packnav .pn-k{font-size:12px;font-weight:600;color:var(--accent)}
+.packnav .pn-t{font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.packnav .pn-next{text-align:right}
+.packnav .pn-off{opacity:.45}
+.packnav .pn-off .pn-k{color:var(--muted)}
+.packnav [aria-current] {border-color:var(--accent)}
+@media (max-width:720px){.packnav .pn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.packnav{display:none}}
+</style>
+<nav class="packnav" aria-label="Pack navigation"><p class="pn-h">Keep going</p><div class="pn-grid"><a class="pn-b " href="index.html"><span class="pn-k">Start Here</span><span class="pn-t">Back to the index</span></a><a class="pn-b " href="guide-C2.html"><span class="pn-k">← Previous chapter</span><span class="pn-t">C2 guide</span></a><a class="pn-b pn-next" href="guide-C4.html"><span class="pn-k">Next chapter →</span><span class="pn-t">C4 guide</span></a><a class="pn-b " href="index.html#format"><span class="pn-k">Exam guide</span><span class="pn-t">Exam format &amp; strategy</span></a><a class="pn-b pn-tree" href="tree.html#C3"><span><span class="pn-k">Tech tree</span><span class="pn-t">C3 on the tech tree: mark this chapter's concepts as practised</span></span><span class="pn-k">→</span></a></div></nav>
+<!-- packnav:end -->
+</main>
+</div>
+<script>
+/* contents rail: highlight the section in view */
+(function(){
+  const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  if(!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}});},{rootMargin:'-20% 0px -70% 0px'});
+  map.forEach((a,id)=>{const s=document.getElementById(id);if(s)io.observe(s);});
+})();
+</script>
+<script src="/ach.js" defer></script><script data-goatcounter="https://danielf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!--sym-data--><script>window.SYMS={"secs": {"g0": [["t", "slice (layer) thickness"], ["\\delta", "staircase error: largest gap between the steps and the true surface \\(=t\\cos\\theta\\)"], ["\\theta", "angle of the surface from horizontal"], ["T_m", "melting temperature (in kelvin for ratios)"], ["T_{rx}", "recrystallisation temperature"], ["m", "mass deposited"], ["n", "electrons per ion deposited"], ["F", "Faraday's constant \\(=96\\,485\\ \\mathrm{C/mol}\\)"], ["h\\nu", "energy of one photon (\\(h\\) Planck, \\(\\nu\\) frequency)"], ["E", "photon energy \\(=hc/\\lambda\\)"], ["\\lambda", "wavelength"], ["k_i,\\ k_p", "rate constants of inhibition (by O₂) and of propagation"]], "C3-1": [], "C3-2": [["N", "number of parts made"], ["C", "cost"]], "C3-3": [["T_m", "melting temperature (in kelvin for ratios)"]], "C3-4": [["T_m", "melting temperature (in kelvin for ratios)"], ["T_{rx}", "recrystallisation temperature"], ["m", "mass deposited"], ["I", "current (A)"], ["t", "time"], ["M", "molar mass of the metal"], ["n", "electrons per ion deposited"], ["F", "Faraday's constant \\(=96\\,485\\ \\mathrm{C/mol}\\)"], ["Q", "charge passed \\(=It\\)"]], "C3-5": [["t,\\ A,\\ v,\\ d", "time per slice ≈ slice area ÷ (scan speed × spot width)"]], "C3-6": [["t", "slice (layer) thickness"], ["\\delta", "staircase error: largest gap between the steps and the true surface \\(=t\\cos\\theta\\)"], ["\\theta", "angle of the surface from horizontal"], ["h\\nu", "energy of one photon (\\(h\\) Planck, \\(\\nu\\) frequency)"], ["E", "photon energy \\(=hc/\\lambda\\)"], ["\\lambda", "wavelength"], ["c", "speed of light \\(=3.00\\times10^{8}\\ \\mathrm{m/s}\\)"], ["k_i,\\ k_p", "rate constants of inhibition (by O₂) and of propagation"]], "checklist": [["t", "slice (layer) thickness"], ["\\delta", "staircase error: largest gap between the steps and the true surface \\(=t\\cos\\theta\\)"], ["\\theta", "angle of the surface from horizontal"], ["T_m", "melting temperature (in kelvin for ratios)"], ["T_{rx}", "recrystallisation temperature"], ["m", "mass deposited"], ["n", "electrons per ion deposited"], ["E", "photon energy \\(=hc/\\lambda\\)"], ["\\lambda", "wavelength"], ["k_i,\\ k_p", "rate constants of inhibition (by O₂) and of propagation"]]}, "all": [["t", "slice (layer) thickness"], ["\\delta", "staircase error: largest gap between the steps and the true surface \\(=t\\cos\\theta\\)"], ["\\theta", "angle of the surface from horizontal"], ["T_m", "melting temperature (in kelvin for ratios)"], ["T_{rx}", "recrystallisation temperature"], ["m", "mass deposited"], ["n", "electrons per ion deposited"], ["F", "Faraday's constant \\(=96\\,485\\ \\mathrm{C/mol}\\)"], ["h\\nu", "energy of one photon (\\(h\\) Planck, \\(\\nu\\) frequency)"], ["E", "photon energy \\(=hc/\\lambda\\)"], ["\\lambda", "wavelength"], ["k_i,\\ k_p", "rate constants of inhibition (by O₂) and of propagation"], ["N", "number of parts made"], ["C", "cost"], ["I", "current (A)"], ["t", "time"], ["M", "molar mass of the metal"], ["Q", "charge passed \\(=It\\)"], ["t,\\ A,\\ v,\\ d", "time per slice ≈ slice area ÷ (scan speed × spot width)"], ["c", "speed of light \\(=3.00\\times10^{8}\\ \\mathrm{m/s}\\)"]]};</script><script src="sym.js" defer></script><!--/sym-data-->
+</body>
+</html>

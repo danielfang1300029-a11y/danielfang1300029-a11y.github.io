@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>B2 Solidification and diffusion · MECH2422 notes</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+/* MECH2422 house style (copied from MECH2407) (from the MATH1851 bundle): one 46rem reading column, sticky contents rail on wide screens,
+   teal accent, warm orange for "Going further", dark mode through CSS variables. Figures read colours via css('--accent') etc. */
+:root{
+  --paper:#f6f8fa; --card:#ffffff; --ink:#17212b; --muted:#5b6875; --line:#d5dce3; --grid:#e3e8ee; --axis:#8a96a3;
+  --accent:#0b6e8a; --accent-soft:#e1f0f4;
+  --warm:#c2551b; --warm-soft:#fbeadf; --prev:#6a4c9c; --prev-soft:#efe9f8;
+  --c2:#c23a4e; --c3:#1f7a4d; --c4:#7a4fc2;
+  --warn:#a3321f; --warn-soft:#fbe5e1;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:"Space Grotesk", "Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b; --axis:#6f7d8a;
+    --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518; --prev:#b9a2e6; --prev-soft:#2a2238;
+    --c2:#ff8596; --c3:#5fd39a; --c4:#b79bff; --warn:#ff9c8a; --warn-soft:#3a1d1a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b; --axis:#6f7d8a;
+  --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518; --prev:#b9a2e6; --prev-soft:#2a2238;
+  --c2:#ff8596; --c3:#5fd39a; --c4:#b79bff; --warn:#ff9c8a; --warn-soft:#3a1d1a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+.wrap{display:grid;grid-template-columns:1fr;gap:40px;max-width:1120px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+@media (min-width:1000px){.wrap{grid-template-columns:230px minmax(0,46rem)}}
+nav.toc{display:none}
+@media (min-width:1000px){nav.toc{display:block;position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13.5px}}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+nav.toc a{display:block;padding:4px 10px;border-radius:6px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible,nav.toc a.on{background:var(--accent-soft);color:var(--ink);border-left-color:var(--accent)}
+nav.toc .h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 10px}
+nav.toc .home{display:block;margin:0 0 12px 10px;font-size:12.5px}
+main{min-width:0;max-width:46rem}
+header.top{display:grid;gap:8px;margin-bottom:24px}
+header.top .course{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header.top .crumbs{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:600;text-wrap:balance}
+h1{font-size:2.1rem;line-height:1.15;margin:0}
+h2{font-size:1.35rem;line-height:1.25;margin:0 0 12px;display:flex;gap:10px;align-items:baseline}
+h2 .n{font-family:var(--mono);font-size:.85rem;color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
+h3{font-size:1.05rem;margin:22px 0 8px}
+h4{font-size:.98rem;margin:26px 0 4px;color:var(--muted)}
+section{padding:24px 0 20px;border-top:1px solid var(--line);margin-top:12px}
+p{margin:10px 0}
+a{color:var(--accent)}
+b,strong{font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.lede{color:var(--muted);font-size:1.05rem;max-width:65ch}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;min-width:0}
+.box>.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.def{border-left:4px solid var(--accent)} .def>.tag{color:var(--accent)}
+.thm{background:var(--accent-soft);border-color:transparent} .thm>.tag{color:var(--accent)}
+.eg{border-left:4px solid var(--line)} .eg>.tag{color:var(--ink)}
+.warn{background:var(--warn-soft);border-color:transparent} .warn>.tag{color:var(--warn)}
+.beyond{background:var(--warm-soft);border-color:transparent} .beyond>.tag{color:var(--warm)}
+.box.prev{background:var(--prev-soft);border-color:transparent;border-left:4px solid var(--prev)} .box.prev>.tag{color:var(--prev)}
+.pill.prev{background:var(--prev-soft);color:var(--prev)}
+.analogy{border-left:4px solid var(--c3)} .analogy>.tag{color:var(--c3)}
+.ready{border:2px solid var(--accent)} .ready>.tag{color:var(--accent)}
+.word{font-size:.93rem;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin-top:10px}
+.word b{color:var(--ink);font-weight:500}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--warm-soft);color:var(--warm);vertical-align:1px}
+.flag{font-size:.88rem;color:var(--muted);background:var(--paper);border:1px dashed var(--axis);border-radius:6px;padding:6px 10px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-family:var(--display);font-weight:600;font-size:.85rem;color:var(--muted)}
+ol.steps,ul.list{padding-left:1.3rem;margin:8px 0}
+ol.steps li,ul.list li{margin:6px 0}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:16px 0}
+.figure .cap{font-size:.88rem;color:var(--muted);margin:8px 2px 0}
+.figure .ttl{font-size:.82rem;font-weight:600;margin:0 2px 8px}
+.figure .pair{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+canvas.plot{width:100%;display:block;border-radius:4px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 2px 4px;font-size:.92rem}
+.ctrl label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;min-width:0}
+.ctrl input[type=range]{width:170px;max-width:100%;accent-color:var(--accent)}
+.ctrl button{font:inherit;font-size:.88rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+select{font:inherit;font-size:.9rem;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%}
+select:focus-visible,input:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readout{font-family:var(--mono);font-size:.82rem;background:var(--paper);border-radius:6px;padding:8px 10px;margin-top:8px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.readout b{font-weight:500;color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;color:var(--muted);margin:6px 2px 0}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px;background:var(--k)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:0 14px}
+details>summary{cursor:pointer;padding:9px 0;font-weight:600;font-size:.93rem;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+details>div{padding-bottom:10px;min-width:0}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:14px 16px;margin:14px 0;min-width:0}
+.q .qh{font-weight:600;margin-bottom:4px}
+.q .src{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0 0 6px}
+.q .src b{color:var(--ink);font-weight:500}
+a.guide,a.note{font-family:var(--mono);font-size:11px;letter-spacing:.02em;text-decoration:none;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+a.guide:hover,a.note:hover{text-decoration:underline}
+.older{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.handwork{background:var(--paper);border:1px dashed var(--axis);border-radius:6px;padding:10px 14px;overflow-x:auto}
+.boxed{border:1.5px solid var(--accent);border-radius:6px;padding:6px 10px;display:block;margin:8px 0;overflow-x:auto}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+mjx-container{max-width:100%}
+main svg[role="img"][aria-label] text{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+mjx-container svg text{stroke:none}
+mjx-container:not([display="true"]){display:inline-block;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:baseline}
+.mistake .x{color:var(--c2);font-weight:700}
+.mistake .ok{color:var(--c3);font-weight:700}
+.cases{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
+.cases>div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0;font-size:.95rem}
+.cases b{display:block;margin-bottom:2px}
+footer.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+@media (max-width:480px){h1{font-size:1.7rem} body{font-size:15px} .box,.q{padding:10px 10px} .figure{padding:10px} details{padding:0 10px} mjx-container[display="true"]{font-size:92%}}
+
+/* ---- exam-guide classes (added Phase 4; notes do not use them) ---- */
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:6px;padding:12px 16px;margin:14px 0;min-width:0}
+.card>.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card .row{display:grid;grid-template-columns:6.2rem 1fr;gap:4px 12px;padding:6px 0;border-top:1px solid var(--grid);min-width:0}
+.card .row>b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.card .row>div{min-width:0}
+@media (max-width:520px){.card .row{grid-template-columns:1fr}}
+.freq{font-family:var(--mono);font-size:12px;color:var(--muted);margin:2px 0 6px}
+.proc{border:1px solid var(--line);border-left:4px solid var(--c3,#2a9d6a);border-radius:6px;padding:10px 16px;margin:14px 0;background:var(--card);min-width:0}
+.proc>.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.marker{font-size:.9rem;background:var(--accent-soft);border-radius:6px;padding:6px 10px;margin:8px 0}
+.marker::before{content:"Marker note · ";font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.alsoset{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px}
+.glance{width:100%;border-collapse:collapse;font-size:.92rem}
+.glance td,.glance th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+
+/* s15 intuition-first components */
+.box.idea{border-left:4px solid var(--accent)} .box.idea>.tag{color:var(--accent)}
+.box.link>.tag{color:var(--accent)}
+dl.map{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 14px;margin:6px 0}
+dl.map dt{font-weight:600;min-width:0;overflow-x:auto} dl.map dd{margin:0;min-width:0}
+@media (max-width:560px){dl.map{grid-template-columns:1fr} dl.map dd{padding-left:12px;margin-bottom:6px}}
+ol.proc>li{margin-bottom:8px} .why{display:block;color:var(--muted);font-size:.93em;margin-top:2px;padding-left:10px;border-left:2px solid var(--line)}
+.why::before{content:"Why: ";font-weight:600;color:var(--accent)}
+p.cannow{border-top:1px dashed var(--line);padding-top:8px;margin-top:18px;color:var(--muted)} p.cannow b{color:var(--ink)}
+.checkpoint{margin:22px 0 10px;padding:4px 0 2px 14px;border-left:3px solid var(--accent)}
+.checkpoint h3{margin-top:6px}
+h2 .mins{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.box.onepage ol{margin:6px 0 0;padding-left:1.3em} .box.onepage li{margin-bottom:6px}
+.pill.skip{background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+
+/* responsive display maths (s15): joined version on wide screens, split version on phones */
+.eqw,.eqn{display:block}
+@media (max-width:759px){.eqw{display:none}}
+@media (min-width:760px){.eqn{display:none}}
+
+/* s15: What-is-this collapsed */
+details.idea{border-left:4px solid var(--accent)}
+details.idea>summary::after{content:" (tap to open)";font-weight:400;color:var(--muted);font-size:.85em}
+details.idea[open]>summary::after{content:""}
+
+/* s15: Why lines collapsed behind a small toggle */
+button.whyb{font:inherit;font-size:.78em;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:99px;padding:0 9px;margin-left:6px;cursor:pointer;vertical-align:1px;line-height:1.6}
+button.whyb[aria-expanded="true"]{background:transparent;border-color:var(--line)}
+.js .why.shut{display:none}
+
+/* MECH2422 additions (pilot B3) */
+section.prevsec{border-top:3px solid var(--prev);background:linear-gradient(180deg,var(--prev-soft),transparent 220px);padding-left:12px;padding-right:12px;border-radius:0 0 6px 6px}
+section.prevsec h2 .n{color:var(--prev)}
+section.prevsec>.box.prev:first-of-type>.tag{font-weight:600}
+.calcwhy{display:block;color:var(--muted);font-size:.9em;padding-left:10px}
+.figure canvas.plot+canvas.plot{margin-top:10px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:.93rem}
+.chain>span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.chain>i{font-style:normal;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{
+  wt:'\\,\\text{wt\\%}', degC:'\\,{}^\\circ\\mathrm{C}'}},
+  svg:{fontCache:'global'}};
+</script>
+<script src="assets/mathjax/tex-svg.js"></script>
+<style id="pn-tree-css">nav.packnav a.pn-b.pn-tree{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--accent-soft,var(--card));border-color:var(--accent)}</style></head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <a class="home" href="index.html">← Start Here</a>
+  <p class="h">Chapter B2</p>
+  <ol>
+    <li><a href="#s0">0 · Where this chapter sits</a></li>
+    <li><a href="#s1">1 · Nucleation and growth</a></li>
+    <li><a href="#s2">2 · Supercooling; where nuclei form</a></li>
+    <li><a href="#s3">3 · Gibbs free energy</a></li>
+    <li><a href="#s4">4 · Critical radius</a></li>
+    <li><a href="#s5">5 · Effect of temperature</a></li>
+    <li><a href="#s6">6 · Heterogeneous nucleation</a></li>
+    <li><a href="#s7">7 · Cast grain structures</a></li>
+    <li><a href="#s8">8 · Inter- and self-diffusion</a></li>
+    <li><a href="#s9">9 · Vacancy and interstitial</a></li>
+    <li><a href="#s10">10 · Fick's first law</a></li>
+    <li><a href="#s11">11 · D and temperature</a></li>
+    <li><a href="#s12">12 · Chip packaging</a></li>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#mistakes">Common mistakes</a></li>
+    <li><a href="#find-mistake">Find the mistake</a></li>
+    <li><a href="#taster">Exam taster</a></li>
+  </ol>
+</nav>
+<main>
+<header class="top">
+  <span class="course">MECH2422 · Materials Science and Engineering · Chapter B2</span>
+  <h1>Solidification and diffusion</h1>
+  <div class="crumbs"><a href="index.html">← Start Here</a><a href="guide-B2.html">Exam guide for this chapter →</a><a href="note-B3.html">Next: B3 Phase diagrams →</a></div>
+</header>
+
+<section id="s0">
+<h2><span class="n">0</span><span class="h2t">Where this chapter sits</span></h2>
+<p>This chapter is about atoms on the move. In <b>solidification</b> the atoms of a liquid settle into crystals; in <b>diffusion</b> atoms in a solid wander from site to site. Both decide the grains, compositions and joints of real metal parts, from a cast car body to the tiny solder bumps inside a phone.</p>
+<div class="box onepage"><span class="tag">Chapter on one page</span><ol>
+<li><a href="#s1">§1</a> A melt freezes in two steps: <b>nuclei form</b>, then <b>grow</b> until they meet. The result is a <b>polycrystal</b> of grains separated by grain boundaries. <span class="pill">Asked: define and explain</span></li>
+<li><a href="#s2">§2</a> Freezing only starts <b>below</b> the melting point (<b>supercooling</b>). Nuclei form either anywhere in the liquid (homogeneous) or on surfaces and impurities (heterogeneous).</li>
+<li><a href="#s3">§3</a> The <b>Gibbs free energy</b> \(G=H-TS\) decides which state is stable: below \(T_m\) the solid has the lower \(G\).</li>
+<li><a href="#s4">§4</a> A nucleus gains volume energy but pays surface energy, so it must pass a <b>critical radius</b> \(r^*\) before it can grow. <span class="pill">Asked: derive \(r^*\)</span></li>
+<li><a href="#s5">§5</a> More supercooling means a larger driving force, a <b>smaller \(r^*\)</b> and a lower barrier.</li>
+<li><a href="#s6">§6</a> Nucleating on a surface keeps the same \(r^*\) but needs much less energy.</li>
+<li><a href="#s7">§7</a> Cast grains are <b>equiaxed</b> near the cold mould wall and <b>columnar</b> along the heat flow further in.</li>
+<li><a href="#s8">§8</a> <b>Diffusion</b> is mass transport by atomic motion: between two metals (interdiffusion) and within one (self-diffusion).</li>
+<li><a href="#s9">§9</a> Atoms move by swapping with <b>vacancies</b> or by squeezing through the gaps (<b>interstitial</b>, faster).</li>
+<li><a href="#s10">§10</a> <b>Fick's first law</b> \(J=-D\,dC/dx\): flux is proportional to the concentration gradient. <span class="pill">Asked: state, define, use</span></li>
+<li><a href="#s11">§11</a> \(D\) rises steeply with temperature: \(D=D_0\exp(-Q_d/RT)\). <span class="pill">Asked: \(D\) at a new temperature</span></li>
+<li><a href="#s12">§12</a> In chip packaging both ideas meet: solder joints freeze and grow brittle compounds by diffusion, and Cu-Cu joints are made by diffusion bonding.</li>
+</ol></div>
+<p><b>You need:</b> crystal structures, vacancies and interstitials from <a href="note-A3.html" class="xref">A3</a>, and grains and grain boundaries from <a href="note-B1.html" class="xref">B1</a>. Diffusion is used again in <a href="note-B3.html" class="xref">B3</a> (cored structures) and <a href="note-B4.html" class="xref">B4</a>. <b>In the exam:</b> short explain-questions on polycrystals and supercooling, the derivation of \(r^*\), stating Fick's law with units, and a 5-mark Arrhenius calculation. No data sheet is given. See the <a href="guide-B2.html">B2 exam guide</a>.</p>
+</section>
+
+<section id="s1">
+<h2><span class="n">1</span><span class="h2t">Solidification: nucleation and growth into a polycrystal</span> <span class="mins">~5 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Think of a pond freezing in winter. Ice does not appear everywhere at once: small crystals start at many separate spots, each spreads outward, and in the end they meet and lock together into one sheet. Each crystal kept its own direction, so the sheet is a patchwork. A metal casting freezes the same way, and the patches are its <b>grains</b>.</p></div></details>
+<p><b>Casting</b> means pouring molten metal into a mould and letting it freeze into shape. It is one of the oldest and cheapest ways to make metal parts, and it still grows: <b>integrated die casting</b> now uses huge presses to inject molten aluminium into a steel die and make a whole car underbody section as one casting, replacing dozens of stamped and welded pieces. Whatever the scale, the part's properties depend on how the liquid froze.</p>
+<p>In a <b>liquid</b> the atoms touch their neighbours but are arranged at random and keep sliding past each other. In a <b>solid crystal</b> they sit in a regular, repeating pattern (the crystal lattice of <a href="note-A3.html" class="xref">A3</a>). Solidification is the change from the first arrangement to the second.</p>
+<div class="figure">
+  <p class="ttl">Liquid and solid at the atomic scale</p>
+  <canvas class="plot" id="f-liqsol" style="aspect-ratio:2/0.8" aria-label="Left: atoms packed at random with gaps, labelled liquid. Right: atoms in neat close-packed rows, labelled solid."></canvas>
+  <p class="cap">Both panels hold atoms of the same size at nearly the same density. On the left they are jumbled with irregular gaps; on the right every atom sits in a repeating row. Solidification is the jump from left to right.</p>
+</div>
+<div class="box def"><span class="tag">Solidification in two steps</span>
+<p>Solidification is the result of casting a molten material. Starting from an all-liquid melt, it happens in two steps:</p>
+<ol class="steps">
+<li><b>Nucleation:</b> tiny crystals, called <b>nuclei</b>, form at many places in the liquid.</li>
+<li><b>Growth:</b> the nuclei grow into crystals by adding atoms from the liquid, until they meet and form the <b>grain structure</b>.</li>
+</ol></div>
+<p>The figure lets you run this process. The coloured lines inside each crystal show the direction of its atom rows (its <b>orientation</b>). Move the slider from left to right to go from the first nuclei to the finished solid.</p>
+<div class="figure">
+  <p class="ttl">Nucleation and growth: move through time</p>
+  <canvas class="plot" id="f-grow" style="aspect-ratio:1.6/1" aria-label="Square of liquid in which crystals appear at random points, grow as patches with lattice lines in random directions, and finally fill the square as grains separated by boundaries"></canvas>
+  <div class="ctrl"><label>Time <input type="range" id="grow-t" min="0" max="100" step="1" value="35"></label></div>
+  <div class="readout" id="grow-out"></div>
+  <p class="cap">Pale background is liquid. Each crystal starts at its own random spot and time, with its own random orientation. Where two growing crystals touch they stop, and the line where they meet becomes a grain boundary. At the end no liquid is left.</p>
+</div>
+<p>Notice two things in the figure. First, nuclei appear at different places in the melt and their orientations are by and large <b>uncorrelated</b>: nothing tells one nucleus which way its neighbour's rows point. Second, as the nuclei grow they finally <b>impinge</b> on (run into) one another, and growth stops at the contact lines.</p>
+<div class="box def"><span class="tag">Definitions</span>
+<ul class="list">
+<li><b>Grain:</b> one single crystal inside the solid, a region in which the atom rows run in one direction throughout.</li>
+<li><b>Grain boundary:</b> the thin, disordered surface where two grains of different orientation meet.</li>
+<li><b>Polycrystalline microstructure:</b> a solid made of many grains with different orientations, joined at grain boundaries. (A <b>single crystal</b> is one grain with no boundaries.)</li>
+</ul></div>
+<p>So a cast metal is polycrystalline because crystallisation starts at many separate sites at once, each nucleus has its own random orientation, and the crystals grow until they impinge. The rows cannot line up where two crystals meet, so a boundary is left between them.</p>
+
+<div class="checkpoint" id="chk-s1"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Why do most metals come out of a mould polycrystalline rather than as one crystal?</p>
+<details><summary>Hint</summary><div><p>How many nuclei form, and do they agree on direction?</p></div></details>
+<details><summary>Answer</summary><div><p>Many nuclei form at different places in the melt with uncorrelated orientations. Each grows into a crystal until it impinges on its neighbours, so the solid ends up as many grains of different orientation separated by grain boundaries.</p></div></details></div>
+<div class="q"><p class="qh">2. If only a few nuclei formed in the melt, would the grains be larger or smaller?</p>
+<details><summary>Hint</summary><div><p>Each nucleus becomes one grain; the volume is fixed.</p></div></details>
+<details><summary>Answer</summary><div><p>Larger. The same volume is shared among fewer grains. Many nuclei give many small grains.</p></div></details></div>
+<div class="q"><p class="qh">3. Is a grain boundary a crack?</p>
+<details><summary>Hint</summary><div><p>Are the atoms on the two sides bonded?</p></div></details>
+<details><summary>Answer</summary><div><p>No. The atoms across it are bonded; only their arrangement is disordered over a few atom spacings because the two lattices point different ways.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> describe solidification as nucleation and growth, define grain, grain boundary and polycrystalline microstructure, and explain why castings are polycrystalline.</p>
+</section>
+
+<section id="s2">
+<h2><span class="n">2</span><span class="h2t">Supercooling, and where nuclei form</span> <span class="mins">~4 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Put a very clean, smooth bottle of pure water in a freezer and it can stay liquid well below 0 °C. Tap the bottle and ice suddenly races through it. The water was ready to freeze, but nothing had started a crystal. Liquids generally need to be cooled a little below their melting point before freezing can begin, and they start more easily where there is a surface or a speck of dirt to build on.</p></div></details>
+<p>The <b>melting temperature</b> \(T_m\) (also the equilibrium solidification temperature) is the temperature at which solid and liquid are equally stable. You might expect a cooling liquid to start freezing the moment it reaches \(T_m\). It does not.</p>
+<div class="box def"><span class="tag">Supercooling (undercooling)</span>
+<p>During the cooling of a liquid, solidification (nucleation) begins only after the temperature has been lowered <b>below</b> the equilibrium melting temperature \(T_m\). This is called <b>supercooling</b> or <b>undercooling</b>. The <b>degree of supercooling</b> is how far below \(T_m\) the liquid is:</p>
+\[\Delta T=T_m-T\]
+<p class="word"><b>In words:</b> supercooling = melting point − actual temperature (a positive number when the liquid is below \(T_m\)).</p>
+</div>
+<p>The figure is a sketch of a <b>cooling curve</b>: the temperature of a small pure melt recorded against time. Drag the slider to choose how deep the supercooling is; the readout gives \(\Delta T\).</p>
+<div class="figure">
+  <p class="ttl">Cooling curve of a pure metal</p>
+  <canvas class="plot" id="f-cool" style="aspect-ratio:1.7/1" aria-label="Temperature against time: liquid cools past the melting temperature, dips below it by Delta T, then nucleation occurs, the temperature jumps back to Tm and stays flat while freezing, then the solid cools"></canvas>
+  <div class="ctrl"><label>Supercooling \(\Delta T\) <input type="range" id="cool-dT" min="2" max="40" step="1" value="15"></label></div>
+  <div class="readout" id="cool-out"></div>
+  <p class="cap">The dashed line is \(T_m\). The liquid cools past it to the lowest point, where the first nuclei form. Then freezing releases heat (the latent heat), which warms the metal back to \(T_m\), and it stays there on a flat step until all the liquid is gone.</p>
+</div>
+<p>The reason for supercooling is that a brand-new nucleus is tiny and has to pay an energy cost for its surface. The liquid must be cold enough for the gain from freezing to outweigh that cost; §3 to §5 work this out.</p>
+<h3>Homogeneous and heterogeneous nucleation</h3>
+<p>Nuclei can form in two kinds of places, shown in the figure.</p>
+<div class="figure">
+  <p class="ttl">Two places a nucleus can form</p>
+  <canvas class="plot" id="f-homhet" style="aspect-ratio:2/0.85" aria-label="Two boxes of supercooled liquid. Left: a round solid nucleus floating in the middle, homogeneous nucleation. Right: a half-lens of solid sitting on the box wall, heterogeneous nucleation."></canvas>
+  <p class="cap">Both boxes hold the same supercooled liquid. Left: the nucleus is a full sphere surrounded by liquid. Right: it is a cap sitting on the container wall, so part of its surface is shared with the wall instead of with the liquid.</p>
+</div>
+<div class="scroll"><table>
+<tr><th></th><th>Homogeneous nucleation</th><th>Heterogeneous nucleation</th></tr>
+<tr><td>Where</td><td>uniformly throughout the parent phase (the liquid)</td><td>at structural inhomogeneities: container (mould) surfaces, insoluble impurities, cracks</td></tr>
+<tr><td>Shape of nucleus</td><td>sphere, all surface in contact with liquid</td><td>cap on the surface</td></tr>
+<tr><td>Supercooling needed</td><td>large</td><td>small (§6 explains why)</td></tr>
+<tr><td>In practice</td><td>only in very clean liquids</td><td>the usual case in casting</td></tr>
+</table></div>
+
+<div class="checkpoint" id="chk-s2"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Pure copper melts at \(1085\degC\). A copper melt starts to nucleate at \(1060\degC\). What is the degree of supercooling?</p>
+<details><summary>Hint</summary><div><p>\(\Delta T=T_m-T\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(\Delta T=1085-1060=25\degC\) (or 25 K: a temperature difference is the same in both).</p></div></details></div>
+<div class="q"><p class="qh">2. Why does the cooling curve climb back up to \(T_m\) after nucleation?</p>
+<details><summary>Hint</summary><div><p>Freezing gives out heat.</p></div></details>
+<details><summary>Answer</summary><div><p>Once nuclei grow quickly, the latent heat released by freezing warms the metal back to \(T_m\), where solid and liquid can coexist until freezing is complete.</p></div></details></div>
+<div class="q"><p class="qh">3. Which kind of nucleation happens in an ordinary sand or steel mould, and where?</p>
+<details><summary>Hint</summary><div><p>What surfaces does the melt touch?</p></div></details>
+<details><summary>Answer</summary><div><p>Heterogeneous: mainly on the mould walls and on impurity particles in the melt.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> define supercooling and its degree \(\Delta T\), read a cooling curve, and tell homogeneous from heterogeneous nucleation.</p>
+</section>
+
+<section id="s3">
+<h2><span class="n">3</span><span class="h2t">Gibbs free energy: the driving force</span> <span class="mins">~5 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>A ball on hilly ground rolls into the lowest valley it can reach. Materials behave the same way with a quantity called the <b>Gibbs free energy</b> \(G\): of the states available, the one with the lowest \(G\) is the stable one. Freezing happens because, below the melting point, the solid sits in a lower valley than the liquid. The depth difference is the <b>driving force</b>.</p></div></details>
+<p>At constant temperature and pressure, a change happens by itself only if it lowers the Gibbs free energy. The free energy has two parts, one that likes strong bonds and one that likes disorder:</p>
+<div class="box thm"><span class="tag">Gibbs free energy</span>
+\[G=H-TS\]
+<p class="word"><b>In words:</b> free energy = enthalpy − temperature × entropy.</p>
+</div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(H\)</dt><dd><b>enthalpy</b>, a measure of the heat content of the system</dd>
+<dt>\(T\)</dt><dd>absolute temperature, in kelvin</dd>
+<dt>\(S\)</dt><dd><b>entropy</b>, a measure of the randomness (disorder) of the system</dd>
+<dt>\(-TS\)</dt><dd>disorder lowers \(G\), and counts for more the hotter it is</dd>
+</dl></div>
+<p>The enthalpy itself is</p>
+\[H=E+PV\]
+<p class="word"><b>In words:</b> enthalpy = internal energy + pressure × volume.</p>
+<p>Here \(E\) is the <b>internal energy</b>, the total kinetic energy (atoms vibrating) plus potential energy (atoms bonded) of the atoms. For condensed phases (solids and liquids) the volume hardly changes, so \(PV\approx0\) in comparisons and \(H\approx E\). Strong, regular bonding therefore means low \(H\).</p>
+<p>This explains the melting point. The crystal has the lower enthalpy (better bonding); the liquid has the higher entropy (more disorder). At low \(T\) the enthalpy term wins and the solid has the lower \(G\); at high \(T\) the \(-TS\) term wins and the liquid does. The two are equal at \(T_m\).</p>
+<p>The figure plots \(G\) of both phases against temperature. The liquid's line is steeper because its larger entropy makes \(-TS\) fall faster. Drag the slider to pick a temperature; the arrow shows the gap \(\Delta G\) between the phases.</p>
+<div class="figure">
+  <p class="ttl">Free energy of solid and liquid against temperature</p>
+  <canvas class="plot" id="f-gibbs" style="aspect-ratio:1.6/1" aria-label="Two falling straight lines, G of solid (shallower) and G of liquid (steeper), crossing at the melting temperature; a slider-controlled vertical arrow shows the gap between them"></canvas>
+  <div class="ctrl"><label>Temperature <input type="range" id="gibbs-T" min="0" max="100" step="1" value="30"></label></div>
+  <div class="readout" id="gibbs-out"></div>
+  <p class="cap">Below \(T_m\) (left of the crossing) the solid's line is lower, so freezing lowers \(G\). Above \(T_m\) the liquid's line is lower. Notice that the gap grows in proportion to the distance from \(T_m\), so a deeper supercooling gives a bigger driving force.</p>
+</div>
+<p>For nucleation we need this gap per unit volume of solid formed, the <b>volume free energy change</b> \(\Delta G_v=G_{\text{solid}}-G_{\text{liquid}}\) (per m³). Below \(T_m\) it is negative. Close to \(T_m\) it is proportional to the supercooling:</p>
+<div class="box thm"><span class="tag">Driving force near \(T_m\)</span>
+\[\Delta G_v=\frac{\Delta H_f\,\Delta T}{T_m}\]
+<p class="word"><b>In words:</b> volume free-energy change = latent heat of fusion per volume × supercooling ÷ melting temperature.</p>
+</div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(\Delta H_f\)</dt><dd>latent heat of fusion per unit volume: the heat given out on freezing, negative for solidification (J/m³)</dd>
+<dt>\(\Delta T=T_m-T\)</dt><dd>degree of supercooling, positive below \(T_m\)</dd>
+<dt>\(T_m\)</dt><dd>melting temperature in kelvin</dd>
+<dt>\(\Delta G_v\)</dt><dd>negative below \(T_m\), and larger in size the deeper the supercooling</dd>
+</dl></div>
+<p>This is the form given in exam questions; it is used in §5 to show how the critical radius depends on \(\Delta T\).</p>
+<details><summary>Show the calculation: where \(\Delta G_v=\Delta H_f\Delta T/T_m\) comes from</summary><div>
+<ol class="steps">
+<li>For freezing, \(\Delta G_v=\Delta H_f-T\Delta S_f\), where \(\Delta S_f\) is the entropy change on freezing. <span class="calcwhy">This is \(G=H-TS\) written for the change from liquid to solid.</span></li>
+<li>At \(T_m\) the phases are equally stable, so \(\Delta G_v=0\) and \(\Delta S_f=\Delta H_f/T_m\). <span class="calcwhy">This fixes the entropy change from the latent heat.</span></li>
+<li>Near \(T_m\), \(\Delta H_f\) and \(\Delta S_f\) hardly change with \(T\), so \(\Delta G_v=\Delta H_f-T\dfrac{\Delta H_f}{T_m}\), which is \(\Delta H_f\dfrac{T_m-T}{T_m}\). <span class="calcwhy">Treating both as constants is why the lines in the figure are straight.</span></li>
+<li>With \(\Delta T=T_m-T\): \(\Delta G_v=\dfrac{\Delta H_f\,\Delta T}{T_m}\). Since \(\Delta H_f\lt0\), \(\Delta G_v\lt0\) whenever \(\Delta T\gt0\).</li>
+</ol></div></details>
+
+<div class="checkpoint" id="chk-s3"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Which term in \(G=H-TS\) favours the solid, and which favours the liquid?</p>
+<details><summary>Hint</summary><div><p>Which phase has better bonding, and which is more disordered?</p></div></details>
+<details><summary>Answer</summary><div><p>The low enthalpy \(H\) of the well-bonded crystal favours the solid. The large entropy \(S\) of the disordered liquid, through \(-TS\), favours the liquid, more strongly at high \(T\).</p></div></details></div>
+<div class="q"><p class="qh">2. Why can \(H\) be replaced by \(E\) for solids and liquids?</p>
+<details><summary>Hint</summary><div><p>\(H=E+PV\): how much does \(V\) change?</p></div></details>
+<details><summary>Answer</summary><div><p>Condensed phases change volume very little, so the \(PV\) term is negligible in comparisons and \(H\approx E\).</p></div></details></div>
+<div class="q"><p class="qh">3. What is \(\Delta G_v\) exactly at \(T_m\), and what does that mean for freezing?</p>
+<details><summary>Hint</summary><div><p>Put \(\Delta T=0\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(\Delta G_v=0\): there is no driving force, so no nucleus can form. Some supercooling is always needed.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> state \(G=H-TS\) and \(H=E+PV\) with each term's meaning, explain why the solid is stable below \(T_m\), and use \(\Delta G_v=\Delta H_f\Delta T/T_m\).</p>
+</section>
+
+<section id="s4">
+<h2><span class="n">4</span><span class="h2t">Homogeneous nucleation and the critical radius</span> <span class="mins">~5 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Picture pushing a boulder over a hill. At first every push takes you uphill, and if you let go it rolls back. Once you pass the crest it rolls down the other side by itself. A tiny crystal in a liquid is in the same position: while it is small, growing costs energy and it tends to melt away; once it passes a <b>critical size</b> (the crest), growing releases energy and it keeps going.</p></div></details>
+<p>Take the simplest case: a spherical solid nucleus of radius \(r\) forming inside the liquid (homogeneous nucleation). Two things change the free energy when it forms.</p>
+<div class="figure">
+  <p class="ttl">A spherical nucleus in the liquid</p>
+  <canvas class="plot" id="f-sphere" style="aspect-ratio:2/0.9" aria-label="A solid sphere of radius r in liquid, with its volume four thirds pi r cubed and its solid-liquid interface area four pi r squared labelled"></canvas>
+  <p class="cap">The volume of the sphere, \(\tfrac43\pi r^3\), is the amount of new solid. Its surface, \(4\pi r^2\), is the new solid-liquid interface.</p>
+</div>
+<ol class="steps">
+<li><b>Volume (bulk) free energy</b> \(\Delta G_V\): the difference between the solid and liquid phases. Each unit volume that freezes releases \(\Delta G_v\) (negative below \(T_m\), §3), so this term <b>stabilises</b> the nucleus.
+\[\Delta G_V=\tfrac43\pi r^3\,\Delta G_v\]</li>
+<li><b>Surface free energy</b> \(\Delta G_S\): the new solid-liquid phase boundary. Making an interface takes energy, \(\gamma\) per unit area, so this term <b>destabilises</b> the nucleus.
+\[\Delta G_S=4\pi r^2\gamma\]</li>
+</ol>
+<div class="box thm"><span class="tag">Total free energy of a nucleus</span>
+\[\Delta G_T=\Delta G_S+\Delta G_V=4\pi r^2\gamma+\tfrac43\pi r^3\Delta G_v\]
+<p class="word"><b>In words:</b> total change = surface cost (grows with area) + volume gain (negative, grows with volume).</p>
+</div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(4\pi r^2\gamma\)</dt><dd>positive; area × energy per area of the solid-liquid interface</dd>
+<dt>\(\tfrac43\pi r^3\Delta G_v\)</dt><dd>negative; volume × free energy released per volume</dd>
+<dt>\(r^2\) vs \(r^3\)</dt><dd>for small \(r\) the area term wins, for large \(r\) the volume term wins</dd>
+</dl></div>
+<p>The figure plots the three curves. The red rising curve is the surface term, the blue falling curve is the volume term, and the green curve is their sum. Drag the point along the green curve and watch the readout.</p>
+<div class="figure">
+  <p class="ttl">Free energy of a nucleus against its radius: drag the point</p>
+  <canvas class="plot" id="f-nuc" style="aspect-ratio:1.45/1" aria-label="Free energy change against radius r: surface term rising as r squared, volume term falling as r cubed, and their sum rising to a maximum Delta G star at r star and then falling; left of r star nuclei shrink, right of it nuclei grow"></canvas>
+  <div class="readout" id="nuc-out"></div>
+  <p class="cap">The green total first rises, reaches a maximum \(\Delta G^*\) at the radius \(r^*\), then falls and goes negative. A cluster always moves in the direction that lowers \(\Delta G_T\): downhill on the green curve. Left of the dashed line that means shrinking, right of it growing.</p>
+</div>
+<div class="box def"><span class="tag">Critical nucleus</span>
+<p>\(r^*\) is the <b>critical nucleus</b> radius. For \(r\lt r^*\) the cluster shrinks and redissolves (it is often called an <b>embryo</b>); for \(r\gt r^*\) it grows, because growing reduces the energy. \(\Delta G^*\), the height of the maximum, is the <b>activation free energy</b>: the energy barrier that must be crossed to form a stable nucleus.</p></div>
+<p>The maximum is where the curve is flat, so \(r^*\) comes from setting the derivative to zero. This derivation is asked in exams.</p>
+<ol class="steps proc">
+<li><b>Do:</b> differentiate: \(\dfrac{d(\Delta G_T)}{dr}=8\pi r\gamma+4\pi r^2\Delta G_v\). <span class="why">The barrier top is where the slope is zero.</span></li>
+<li><b>Do:</b> set it to zero and divide by \(4\pi r\): \(2\gamma+r\Delta G_v=0\). <span class="why">\(r=0\) is the trivial root; we want the maximum.</span></li>
+<li><b>Do:</b> solve: \(r^*=-\dfrac{2\gamma}{\Delta G_v}\). <span class="why">Positive, because \(\Delta G_v\lt0\) below \(T_m\).</span></li>
+<li><b>Do:</b> substitute \(r^*\) back into \(\Delta G_T\) to get \(\Delta G^*\). <span class="why">The height of the crest is the barrier.</span></li>
+</ol>
+<div class="box thm"><span class="tag">Critical radius and barrier</span>
+\[r^*=-\frac{2\gamma}{\Delta G_v}\qquad \Delta G^*=\frac{16\pi\gamma^3}{3\,(\Delta G_v)^2}\]
+<p class="word"><b>In words:</b> critical radius = 2 × surface energy ÷ size of the volume free-energy gain; the barrier grows as surface energy cubed and falls as the square of the driving force.</p>
+</div>
+<details><summary>Show the calculation: \(\Delta G^*\) from \(r^*\)</summary><div>
+<ol class="steps">
+<li>Put \(r^*=-2\gamma/\Delta G_v\) into the surface term: \(4\pi\gamma\cdot\dfrac{4\gamma^2}{\Delta G_v^2}=\dfrac{16\pi\gamma^3}{\Delta G_v^2}\).</li>
+<li>Volume term: \(\tfrac43\pi\Delta G_v\cdot\left(-\dfrac{8\gamma^3}{\Delta G_v^3}\right)=-\dfrac{32\pi\gamma^3}{3\Delta G_v^2}\). <span class="calcwhy">At \(r^*\) the volume gain is exactly −2/3 of the surface cost.</span></li>
+<li>Add: \(\Delta G^*=\dfrac{48\pi\gamma^3-32\pi\gamma^3}{3\Delta G_v^2}=\dfrac{16\pi\gamma^3}{3\Delta G_v^2}\).</li>
+<li>Side result: \(\Delta G_T=0\) again at \(r=-3\gamma/\Delta G_v=1.5\,r^*\), where the green curve crosses the axis.</li>
+</ol></div></details>
+
+<div class="checkpoint" id="chk-s4"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. A cluster with \(r\) slightly below \(r^*\) gains one atom. Does \(\Delta G_T\) rise or fall, and what will the cluster tend to do?</p>
+<details><summary>Hint</summary><div><p>Which side of the peak are you on?</p></div></details>
+<details><summary>Answer</summary><div><p>It rises (the curve slopes up left of the peak), so adding atoms is unfavourable and the cluster tends to shrink and redissolve.</p></div></details></div>
+<div class="q"><p class="qh">2. Why does the surface term win for very small nuclei?</p>
+<details><summary>Hint</summary><div><p>Compare \(r^2\) and \(r^3\) for small \(r\).</p></div></details>
+<details><summary>Answer</summary><div><p>For small \(r\), \(r^2\) is much larger than \(r^3\) in proportion: a tiny sphere has a lot of surface for its volume, so the interface cost dominates.</p></div></details></div>
+<div class="q"><p class="qh">3. Why must \(\Delta G_v\) be negative for \(r^*\) to make sense?</p>
+<details><summary>Hint</summary><div><p>\(r^*=-2\gamma/\Delta G_v\) with \(\gamma\gt0\).</p></div></details>
+<details><summary>Answer</summary><div><p>A radius must be positive, which needs \(\Delta G_v\lt0\): the solid must have the lower free energy, i.e. the liquid must be below \(T_m\). Above \(T_m\) there is no maximum and every cluster shrinks.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> write \(\Delta G_T\) as surface plus volume terms, explain the shape of the \(\Delta G\)-\(r\) curve and what happens either side of \(r^*\), and derive \(r^*\) and \(\Delta G^*\).</p>
+</section>
+
+<section id="s5">
+<h2><span class="n">5</span><span class="h2t">Effect of temperature: more supercooling, smaller nuclei</span> <span class="mins">~4 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Go back to the boulder and the hill. Cooling the liquid further does not change how much each new surface costs, but it makes every bit of solid pay back more. The hill becomes lower and its crest moves closer to where you start, so a smaller crystal is already over the top. That is why a deeply supercooled liquid freezes suddenly and everywhere at once.</p></div></details>
+<p>Substituting the driving force from §3, \(\Delta G_v=\Delta H_f\Delta T/T_m\), into the results of §4 shows how both the critical radius and the barrier depend on the supercooling \(\Delta T\):</p>
+<div class="box thm"><span class="tag">Critical radius and barrier against supercooling</span>
+\[r^*=-\frac{2\gamma T_m}{\Delta H_f}\cdot\frac{1}{\Delta T}\]
+\[\Delta G^*=\frac{16\pi\gamma^3T_m^2}{3\,\Delta H_f^2}\cdot\frac{1}{(\Delta T)^2}\]
+<p class="word"><b>In words:</b> the critical radius is inversely proportional to the supercooling, and the barrier to its square.</p>
+</div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(-2\gamma T_m/\Delta H_f\)</dt><dd>a positive constant for a given material (\(\Delta H_f\lt0\))</dd>
+<dt>\(1/\Delta T\)</dt><dd>double the supercooling and \(r^*\) halves</dd>
+<dt>\(1/(\Delta T)^2\)</dt><dd>double the supercooling and \(\Delta G^*\) drops to a quarter</dd>
+</dl></div>
+<p>So as the supercooling \(\Delta T\) increases, the driving force to nucleate increases and the critical radius decreases. Equivalently, <b>\(r^*\) decreases as \(T\) decreases</b> below \(T_m\). This is the answer to the common exam question "how does \(\Delta T\) affect \(r^*\)?"</p>
+<p>The figure compares two temperatures. The grey curve is a fixed reference at a higher temperature \(T_1\) (small supercooling). The coloured curve is at a lower temperature \(T_2\); the slider sets how many times larger its supercooling is.</p>
+<div class="figure">
+  <p class="ttl">Two temperatures: move the supercooling</p>
+  <canvas class="plot" id="f-temp" style="aspect-ratio:1.5/1" aria-label="Two Delta G against r curves: at the higher temperature T1 the peak is high and far out; at the lower temperature T2 the peak is lower and at smaller r; both r star and Delta G star are marked"></canvas>
+  <div class="ctrl"><label>\(\Delta T\) at \(T_2\) ÷ \(\Delta T\) at \(T_1\) <input type="range" id="temp-k" min="120" max="300" step="5" value="160"></label></div>
+  <div class="readout" id="temp-out"></div>
+  <p class="cap">Each curve has its peak marked: \(r^*\) is the horizontal distance to the peak and \(\Delta G^*\) its height. Increase the supercooling and watch the coloured peak move left (smaller \(r^*\)) and down (lower \(\Delta G^*\)), even though the surface energy is unchanged.</p>
+</div>
+<div class="box eg"><span class="tag">Example · how big is a critical nucleus?</span>
+<p>Pure copper: \(T_m=1085\degC=1358\) K, latent heat of fusion \(\Delta H_f=-1.88\times10^9\) J/m³, solid-liquid surface energy \(\gamma=0.177\) J/m². Homogeneous nucleation is observed at a supercooling of about \(\Delta T=236\) K. Find \(r^*\) and \(\Delta G^*\).</p>
+<ol class="steps">
+<li>Driving force:
+\[\begin{aligned}\Delta G_v&amp;=\frac{(-1.88\times10^9)(236)}{1358}\\&amp;=-3.27\times10^8\ \text{J/m}^3\end{aligned}\]</li>
+<li>\(r^*=-\dfrac{2(0.177)}{-3.27\times10^8}=1.08\times10^{-9}\) m \(\approx1.1\) nm.</li>
+<li>Barrier:
+\[\Delta G^*=\frac{16\pi(0.177)^3}{3(3.27\times10^8)^2}=8.7\times10^{-19}\ \text{J}\]
+<span class="why">A tiny energy, but huge compared with the thermal energy of one atom, which is why homogeneous nucleation needs deep supercooling.</span></li>
+</ol>
+<p class="boxed">\(r^*\approx1.1\) nm (a cluster of roughly 450 atoms); \(\Delta G^*\approx8.7\times10^{-19}\) J.</p>
+</div>
+<details><summary>Show the calculation: the number of atoms in the nucleus</summary><div>
+<ol class="steps">
+<li>Volume of the nucleus: \(\tfrac43\pi(1.08\times10^{-9})^3=5.3\times10^{-27}\) m³.</li>
+<li>Copper is FCC with lattice parameter \(a=0.3615\) nm, so 4 atoms per \(a^3=4.72\times10^{-29}\) m³. <span class="calcwhy">Unit-cell counting from <a href="note-A3.html" class="xref">A3</a>.</span></li>
+<li>Atoms: \(4\times5.3\times10^{-27}/4.72\times10^{-29}\approx450\).</li>
+</ol></div></details>
+<div class="box beyond"><span class="tag">Going further · faster nucleation is not without limit</span>
+<p>A smaller barrier makes nuclei form faster, but the atoms must also move (diffuse, §8) to join a nucleus, and that slows as \(T\) falls. The nucleation rate therefore rises with supercooling, reaches a peak, then falls at very low temperatures. In casting, more supercooling usually means more nuclei and therefore <b>finer grains</b>.</p></div>
+
+<div class="checkpoint" id="chk-s5"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. The supercooling is tripled. By what factors do \(r^*\) and \(\Delta G^*\) change?</p>
+<details><summary>Hint</summary><div><p>\(r^*\propto1/\Delta T\), \(\Delta G^*\propto1/(\Delta T)^2\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(r^*\) falls to 1/3 and \(\Delta G^*\) to 1/9 of their values.</p></div></details></div>
+<div class="q"><p class="qh">2. Explain in two sentences why \(r^*\) decreases as \(\Delta T\) increases.</p>
+<details><summary>Hint</summary><div><p>Which term in \(r^*=-2\gamma/\Delta G_v\) depends on \(T\)?</p></div></details>
+<details><summary>Answer</summary><div><p>A larger supercooling makes \(\Delta G_v\) more negative (\(\Delta G_v=\Delta H_f\Delta T/T_m\)), so the volume gain per unit volume is larger while the surface cost \(\gamma\) is unchanged. The volume term therefore overtakes the surface term at a smaller radius, so \(r^*=-2\gamma/\Delta G_v\) is smaller.</p></div></details></div>
+<div class="q"><p class="qh">3. What happens to \(r^*\) as \(T\) approaches \(T_m\) from below?</p>
+<details><summary>Hint</summary><div><p>\(\Delta T\to0\).</p></div></details>
+<details><summary>Answer</summary><div><p>\(r^*\to\infty\) (and so does \(\Delta G^*\)): no finite nucleus is stable, which is why freezing cannot start at \(T_m\) itself.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> express \(r^*\) and \(\Delta G^*\) in terms of \(\Delta T\), explain why both fall with supercooling, and estimate the size of a critical nucleus.</p>
+</section>
+
+<section id="s6">
+<h2><span class="n">6</span><span class="h2t">Heterogeneous nucleation: same critical radius, lower barrier</span> <span class="mins">~4 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Dew forms on blades of grass, not in mid-air, and raindrops start on specks of dust. A ready-made surface lets a new droplet or crystal skip part of the cost of making its own surface. In the boulder picture, the hill keeps its crest at the same place, but the hill is much lower, so far less effort gets you over it.</p></div></details>
+<p>In <b>heterogeneous nucleation</b> the nucleus forms on an existing surface: the mould wall, an impurity particle, an oxide film. It grows as a cap, and the part of its boundary that touches the surface replaces some of the expensive solid-liquid interface (§2 figure).</p>
+<p>The figure compares the \(\Delta G\)-\(r\) curves for the two cases at the same supercooling. Use the slider to change how well the solid "wets" the surface (its contact angle \(\theta\), defined in the box below).</p>
+<div class="figure">
+  <p class="ttl">Homogeneous against heterogeneous nucleation</p>
+  <canvas class="plot" id="f-het" style="aspect-ratio:1.5/1" aria-label="Delta G against r: a tall red curve for homogeneous nucleation and a much lower blue curve for heterogeneous nucleation, both with their peak at the same radius r star"></canvas>
+  <div class="ctrl"><label>Contact angle \(\theta\) <input type="range" id="het-th" min="10" max="170" step="5" value="60"></label></div>
+  <div class="readout" id="het-out"></div>
+  <p class="cap">Red: nucleus forming in the bulk liquid, barrier \(\Delta G^*_{\text{hom}}\). Blue: nucleus forming on a surface, barrier \(\Delta G^*_{\text{het}}\). Both peaks sit at the same \(r^*\) (dashed line); only their heights differ. A small contact angle (good wetting) gives a very low blue peak.</p>
+</div>
+<div class="box thm"><span class="tag">Key result</span>
+<p>The critical radius is the <b>same</b> for homogeneous and heterogeneous nucleation, but the energy barrier is <b>lower</b> on a surface:</p>
+\[r^*_{\text{het}}=r^*_{\text{hom}},\qquad \Delta G^*_{\text{het}}\lt\Delta G^*_{\text{hom}}\]
+<p class="word"><b>In words:</b> on a surface a nucleus needs the same curvature but far fewer atoms and much less energy.</p>
+</div>
+<p>Because the barrier is lower, heterogeneous nucleation happens at a much smaller supercooling. This is why real castings start freezing on the mould walls and on impurities after only a few degrees of supercooling, while homogeneous nucleation in very pure liquids needs hundreds of degrees.</p>
+<div class="box beyond"><span class="tag">Going further · the size of the reduction</span>
+<p>Model the nucleus as a spherical cap of radius \(r\) meeting the flat surface at the contact angle \(\theta\) (\(\theta\) small: the solid spreads over the surface; \(\theta=180°\): it does not touch it at all). The same derivation as §4 gives the same \(r^*=-2\gamma/\Delta G_v\) and</p>
+\[\Delta G^*_{\text{het}}=\Delta G^*_{\text{hom}}\,S(\theta)\]
+\[S(\theta)=\frac{(2+\cos\theta)(1-\cos\theta)^2}{4}\]
+<p class="word"><b>In words:</b> heterogeneous barrier = homogeneous barrier × a shape factor between 0 and 1.</p>
+<p>For example \(S(90°)=0.5\), \(S(60°)\approx0.16\) and \(S(30°)\approx0.013\). Foundries exploit this by adding fine particles (<b>inoculants</b> or <b>grain refiners</b>, e.g. Ti-B compounds in aluminium) that the metal wets well: many nuclei form at small supercooling, giving fine grains.</p></div>
+
+<div class="checkpoint" id="chk-s6"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. On the \(\Delta G\)-\(r\) graph, how does the heterogeneous curve differ from the homogeneous one?</p>
+<details><summary>Hint</summary><div><p>Position and height of the peak.</p></div></details>
+<details><summary>Answer</summary><div><p>Its peak is at the same \(r^*\) but much lower: \(\Delta G^*_{\text{het}}\lt\Delta G^*_{\text{hom}}\).</p></div></details></div>
+<div class="q"><p class="qh">2. Why is heterogeneous nucleation the normal case in a foundry?</p>
+<details><summary>Hint</summary><div><p>What does the melt touch, and what does a lower barrier mean for \(\Delta T\)?</p></div></details>
+<details><summary>Answer</summary><div><p>Real melts touch mould walls and contain impurity particles. Nucleating on these needs a much smaller barrier, so it starts at a small supercooling, long before homogeneous nucleation could.</p></div></details></div>
+<div class="q"><p class="qh">3. Why would adding many tiny particles to a melt give finer grains?</p>
+<details><summary>Hint</summary><div><p>One nucleus, one grain (§1).</p></div></details>
+<details><summary>Answer</summary><div><p>Each particle is a site for heterogeneous nucleation, so many more nuclei form. More nuclei sharing the same volume means more, smaller grains.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> explain heterogeneous nucleation, sketch its \(\Delta G\)-\(r\) curve against the homogeneous one, and say why it needs less supercooling.</p>
+</section>
+
+<section id="s7">
+<h2><span class="n">7</span><span class="h2t">Grain structures in castings: equiaxed and columnar</span> <span class="mins">~3 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Think of trees in a crowded forest. Seedlings at the edge of a clearing start in all directions, but only those growing towards the light keep going, and they end up tall and thin, packed side by side. In a mould, heat plays the part of the light: crystals that grow against the direction of heat flow win, and they become long, thin <b>columnar</b> grains.</p></div></details>
+<p>Grains in a casting come in two shapes:</p>
+<ul class="list">
+<li><b>Equiaxed</b> grains are roughly the same size in all directions.</li>
+<li><b>Columnar</b> grains are elongated, like columns, all pointing roughly the same way.</li>
+</ul>
+<p>The figure sketches a cross-section through a cast ingot about 8 cm wide, cut and etched so that each grain shows as one shade. Heat leaves through the mould walls and base (arrows). Use the buttons to highlight each zone.</p>
+<div class="figure">
+  <p class="ttl">Grain zones in a cast ingot</p>
+  <canvas class="plot" id="f-cast" style="aspect-ratio:1.25/1" aria-label="Cross-section of an ingot about 8 cm wide: a thin shell of small equiaxed grains along the walls and base, and long columnar grains growing inward from the shell, perpendicular to the walls; arrows show heat flowing out through the walls and base"></canvas>
+  <div class="ctrl"><span class="seg"><button type="button" data-cast="all" aria-pressed="true">Whole section</button><button type="button" data-cast="shell" aria-pressed="false">Equiaxed shell</button><button type="button" data-cast="col" aria-pressed="false">Columnar zone</button></span></div>
+  <p class="cap">The thin outer shell is made of many small equiaxed grains. Inside it, long columnar grains run from the walls towards the centre, roughly parallel to the heat flow (perpendicular to the wall they started on). Grains from the side walls and from the base meet along diagonal lines.</p>
+</div>
+<p>Each zone follows from §5 and §6:</p>
+<ol class="steps">
+<li><b>Shell of equiaxed grains at the wall.</b> The melt touching the cold mould wall is strongly supercooled, so many nuclei form there at once (heterogeneous, on the wall). Many nuclei means many small grains, with no time to grow in any one direction.</li>
+<li><b>Columnar grains further in.</b> Away from the wall there is less undercooling, so few new nuclei form. Instead, the shell grains whose fast-growth direction points into the liquid keep growing, against the direction of heat flow. Their neighbours crowd out the badly oriented ones, leaving long columns.</li>
+</ol>
+<div class="box beyond"><span class="tag">Going further · the central zone</span>
+<p>In large castings the liquid left at the centre can also cool evenly enough for new crystals to nucleate throughout it, giving a third zone of larger <b>equiaxed grains in the middle</b>. Columnar grains make properties directional, so foundries often add grain refiners (§6) or stir the melt to get equiaxed grains all through.</p></div>
+
+<div class="checkpoint" id="chk-s7"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Why are the grains at the mould wall small and equiaxed?</p>
+<details><summary>Hint</summary><div><p>How large is the supercooling there?</p></div></details>
+<details><summary>Answer</summary><div><p>The cold wall gives a large supercooling, so many nuclei form at once on the wall. With so many nuclei, each grain stays small and grows about equally in all directions before meeting its neighbours.</p></div></details></div>
+<div class="q"><p class="qh">2. Which way do columnar grains point, and why?</p>
+<details><summary>Hint</summary><div><p>Where does the heat go?</p></div></details>
+<details><summary>Answer</summary><div><p>Roughly perpendicular to the mould wall, along (against) the heat-flow direction, because crystals that grow into the liquid opposite the heat flow advance fastest and crowd out the others.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> describe equiaxed and columnar grains and explain where each forms in a casting.</p>
+</section>
+
+<section id="s8">
+<h2><span class="n">8</span><span class="h2t">Diffusion: interdiffusion and self-diffusion</span> <span class="mins">~3 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Drop ink into still water and, without any stirring, the colour slowly spreads until it is even. Each ink particle just jiggles at random, but because there are more of them where the ink is concentrated, more wander out of that region than into it. Atoms in a hot solid jiggle and occasionally jump to a neighbouring site; the same statistics make them spread out. That is <b>diffusion</b>.</p></div></details>
+<div class="box def"><span class="tag">Diffusion</span>
+<p><b>Diffusion</b> is mass transport by atomic motion: atoms moving from one place to another inside a material, one jump at a time. The two questions for this part of the chapter are: how do atoms move in solid materials (§8, §9), and how can we evaluate the rate of diffusion (§10, §11)?</p></div>
+<h3>Interdiffusion</h3>
+<p>In an alloy, atoms tend to migrate from regions of high concentration to regions of low concentration. When this happens between two different metals placed in contact, it is called <b>interdiffusion</b> (or impurity diffusion). The figure starts with a block of copper atoms (orange) pressed against a block of nickel atoms (grey) and heated; the lower panel shows the <b>concentration profile</b>, the percentage of each kind of atom against position.</p>
+<div class="figure">
+  <p class="ttl">Interdiffusion of two metals: move through time</p>
+  <canvas class="plot" id="f-inter" style="aspect-ratio:1.5/1" aria-label="Upper panel: grid of orange and grey atoms, initially orange on the left and grey on the right, mixing near the interface as time passes. Lower panel: concentration profiles of the two metals, a sharp step at first that becomes a smooth S-shaped crossover."></canvas>
+  <div class="ctrl"><label>Time <input type="range" id="inter-t" min="0" max="100" step="1" value="0"></label></div>
+  <p class="cap">At time zero the profiles are sharp steps: 100 % copper on the left, 100 % nickel on the right. As time passes, atoms cross the interface in both directions, and the steps smooth into S-shaped curves that cross at 50 %. Far from the interface nothing has changed yet.</p>
+</div>
+<p>Notice that both kinds of atom move, each from where it is plentiful towards where it is scarce. The net flow continues until the composition is uniform.</p>
+<h3>Self-diffusion</h3>
+<p>Atoms also migrate in a pure, elemental solid, where every atom is the same and nothing appears to change. This is <b>self-diffusion</b>. It can only be seen by labelling some atoms (in practice with radioactive isotopes of the same element) and finding them again later.</p>
+<div class="figure">
+  <p class="ttl">Self-diffusion: labelled atoms</p>
+  <canvas class="plot" id="f-self" style="aspect-ratio:2/0.8" aria-label="Two grids of identical atoms. In the first, four atoms are labelled A, B, C and D. In the second, after some time, the four labels are at different sites."></canvas>
+  <p class="cap">Left: four atoms are labelled A to D. Right: after some time each labelled atom has moved to a different site, although the crystal as a whole looks exactly the same.</p>
+</div>
+<p>Self-diffusion matters because it is the same atomic hopping that drives interdiffusion; a concentration difference only makes the random hops add up to a net flow.</p>
+
+<div class="checkpoint" id="chk-s8"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. What is the difference between interdiffusion and self-diffusion?</p>
+<details><summary>Hint</summary><div><p>How many kinds of atom are involved?</p></div></details>
+<details><summary>Answer</summary><div><p>Interdiffusion is migration in an alloy (two or more kinds of atom), from high to low concentration, giving a net change in composition. Self-diffusion is migration of atoms in a pure element; there is no net composition change and it can only be detected with labelled atoms.</p></div></details></div>
+<div class="q"><p class="qh">2. In the interdiffusion figure, where does the composition change first?</p>
+<details><summary>Hint</summary><div><p>Look at the profiles early on.</p></div></details>
+<details><summary>Answer</summary><div><p>Right at the interface, where the concentration difference (the gradient) is steepest. Regions far from the interface are unchanged until the mixing zone reaches them.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> define diffusion, interdiffusion and self-diffusion, and read a concentration profile before and after diffusion.</p>
+</section>
+
+<section id="s9">
+<h2><span class="n">9</span><span class="h2t">Diffusion mechanisms: vacancy and interstitial</span> <span class="mins">~3 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>A sliding-tile puzzle has one empty square, and a tile can only move by sliding into that gap; the gap then sits where the tile was. Atoms on lattice sites move the same way, by jumping into a missing-atom site. Very small atoms have a second option: like a child weaving through a crowd of adults, they slip through the gaps between the big atoms without waiting for an empty site.</p></div></details>
+<p>An atom can only jump if there is somewhere to jump to and it has enough energy to squeeze past its neighbours. There are two main mechanisms.</p>
+<h3>Vacancy diffusion</h3>
+<p>A <b>vacancy</b> is an empty lattice site (<a href="note-A3.html" class="xref">A3</a>). In <b>vacancy diffusion</b>, an atom next to a vacancy jumps into it, so the atom and the vacancy exchange places. Step through the figure to follow one vacancy.</p>
+<div class="figure">
+  <p class="ttl">Vacancy diffusion: step through time</p>
+  <canvas class="plot" id="f-vac" style="aspect-ratio:2/1" aria-label="Grid of atoms, orange on the left and dark on the right, with one empty site; at each step a neighbouring atom jumps into the empty site, so the vacancy moves one way while atoms move the other"></canvas>
+  <div class="ctrl"><span class="seg"><button type="button" data-vac="0" aria-pressed="true">Start</button><button type="button" data-vac="1" aria-pressed="false">Jump 1</button><button type="button" data-vac="2" aria-pressed="false">Jump 2</button><button type="button" data-vac="3" aria-pressed="false">Jump 3</button></span></div>
+  <p class="cap">The dashed circle is the vacancy and the arrow shows the next jump. Each jump moves one atom by one site and moves the vacancy the opposite way. After a few jumps an orange atom has crossed into the dark region.</p>
+</div>
+<ul class="list">
+<li>Atoms exchange places with vacancies.</li>
+<li>It applies to the host atoms themselves (self-diffusion) and to <b>substitutional impurity atoms</b>, which sit on normal lattice sites.</li>
+<li>The rate depends on the <b>number of vacancies</b> (more empty sites, more chances to jump) and on the <b>activation energy</b> needed for the exchange (the energy to push past the neighbours).</li>
+</ul>
+<h3>Interstitial diffusion</h3>
+<p>In <b>interstitial diffusion</b>, smaller atoms (such as H, C, N and O in metals) sit in the gaps between the host atoms, the <b>interstitial sites</b>, and diffuse by jumping from one gap to the next.</p>
+<div class="figure">
+  <p class="ttl">Interstitial diffusion</p>
+  <canvas class="plot" id="f-int" style="aspect-ratio:2/0.85" aria-label="Rows of large host atoms with a small atom in a gap between them; an arrow shows it jumping to the neighbouring gap; second panel shows it in the new gap"></canvas>
+  <p class="cap">Left: the small atom (orange) sits in an interstitial site among the large host atoms; the arrow is its jump. Right: after the jump it sits in the neighbouring gap. No vacancy was needed.</p>
+</div>
+<div class="box thm"><span class="tag">Which is faster?</span>
+<p>Interstitial diffusion is <b>more rapid</b> than vacancy diffusion, for two reasons: almost every neighbouring interstitial site is empty, so the small atom nearly always has somewhere to jump, whereas a substitutional atom must wait for a vacancy; and small atoms squeeze through more easily, so the activation energy is lower.</p></div>
+
+<div class="checkpoint" id="chk-s9"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Carbon in iron and nickel in copper: which diffuses by which mechanism, and which is faster?</p>
+<details><summary>Hint</summary><div><p>Compare atom sizes with the host.</p></div></details>
+<details><summary>Answer</summary><div><p>Carbon is small and sits in interstitial sites, so it diffuses interstitially and fast. Nickel is about the size of copper and substitutes on lattice sites, so it diffuses by the vacancy mechanism, more slowly.</p></div></details></div>
+<div class="q"><p class="qh">2. Name the two factors that control the rate of vacancy diffusion.</p>
+<details><summary>Hint</summary><div><p>Somewhere to go, and energy to get there.</p></div></details>
+<details><summary>Answer</summary><div><p>The number of vacancies and the activation energy for the atom-vacancy exchange. Both make the rate rise with temperature.</p></div></details></div>
+<div class="q"><p class="qh">3. When an atom moves left by vacancy diffusion, which way does the vacancy move?</p>
+<details><summary>Hint</summary><div><p>They swap places.</p></div></details>
+<details><summary>Answer</summary><div><p>Right: a flow of atoms one way is a flow of vacancies the other way.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> describe vacancy and interstitial diffusion, say which atoms use which, and explain why interstitial diffusion is faster.</p>
+</section>
+
+<section id="s10">
+<h2><span class="n">10</span><span class="h2t">Steady-state diffusion and Fick's first law</span> <span class="mins">~7 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Water runs downhill, and the steeper the slope the faster it flows. Diffusing atoms flow "downhill" in concentration: from high to low, faster where the concentration changes more steeply over a short distance. How easily they flow depends on the material and the temperature, like how smooth the slope is. Fick's first law is this picture written as an equation.</p></div></details>
+<p>The rate of diffusion is measured by the <b>flux</b> \(J\): the mass (or number) of atoms passing through a unit area, normal (perpendicular) to the direction \(x\), per unit time. Units: kg/(m²·s), g/(cm²·s) or atoms/(m²·s).</p>
+<p><b>Steady-state diffusion</b> is diffusion in which the flux does not change with time: the concentration at each point stays fixed while atoms keep flowing through, like a membrane with one side kept rich and the other kept lean. In steady state, the flux is proportional to the <b>concentration gradient</b> \(dC/dx\), the rate at which concentration changes with distance.</p>
+<div class="box thm"><span class="tag">Fick's first law of diffusion</span>
+\[J=-D\,\frac{dC}{dx}\]
+<p class="word"><b>In words:</b> diffusion flux = − diffusion coefficient × concentration gradient.</p>
+</div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(J\)</dt><dd>flux: mass of atoms passing through unit area normal to \(x\) per unit time, kg/(m²·s)</dd>
+<dt>\(D\)</dt><dd>diffusion coefficient: how fast these atoms diffuse in this material at this temperature, m²/s</dd>
+<dt>\(C\)</dt><dd>concentration, mass per unit volume, kg/m³</dd>
+<dt>\(dC/dx\)</dt><dd>concentration gradient along \(x\), kg/m⁴</dd>
+<dt>minus sign</dt><dd>the flow goes down the gradient, from high \(C\) to low \(C\)</dd>
+</dl></div>
+<p>Use it whenever a question asks how much material passes through a wall, membrane or layer per unit area and time, with both surfaces held at fixed concentrations. If the concentration falls linearly across the layer, the gradient is simply the difference over the thickness:</p>
+\[\frac{dC}{dx}\approx\frac{\Delta C}{\Delta x}=\frac{C_2-C_1}{x_2-x_1}\]
+<p class="word"><b>In words:</b> gradient = change in concentration ÷ distance across which it changes.</p>
+<p>In the figure, a layer of thickness \(x_2-x_1\) separates a side held at concentration \(C_1\) (left) from a side held at \(C_2\) (right). The line inside is the steady-state concentration profile. Change the thickness and watch the gradient and the flux.</p>
+<div class="figure">
+  <p class="ttl">Steady-state diffusion through a layer</p>
+  <canvas class="plot" id="f-fick" style="aspect-ratio:1.7/1" aria-label="Concentration against position: high constant C1 on the left side, a straight falling line across the layer from x1 to x2, and low C2 on the right side; arrow showing the flux direction"></canvas>
+  <div class="ctrl"><label>Thickness (cm) <input type="range" id="fick-L" min="0.02" max="0.12" step="0.005" value="0.04"></label></div>
+  <div class="readout" id="fick-out"></div>
+  <p class="cap">Numbers are those of the glove example below. The slope of the line is the gradient; the arrow is the flux, from high to low concentration. Halve the thickness and the slope, and therefore the flux, doubles.</p>
+</div>
+<ol class="steps proc">
+<li><b>Do:</b> list \(D\), \(C_1\), \(C_2\) and the thickness, in consistent units (all cm or all m). <span class="why">Mixed units are the commonest error.</span></li>
+<li><b>Do:</b> compute the gradient \((C_2-C_1)/(x_2-x_1)\). <span class="why">Negative when \(C\) falls along \(x\).</span></li>
+<li><b>Do:</b> \(J=-D\times\)gradient, and check \(J\) is positive in the direction from high to low \(C\). <span class="why">The minus sign makes the flow go downhill.</span></li>
+</ol>
+<div class="box eg"><span class="tag">Example · chemical protective clothing</span>
+<p>Methylene chloride is a common ingredient of paint removers. Besides being an irritant, it may also be absorbed through skin, so protective gloves should be worn. If butyl rubber gloves 0.04 cm thick are used, what is the diffusive flux of methylene chloride through the glove? Diffusion coefficient in butyl rubber \(D=110\times10^{-8}\) cm²/s; surface concentrations \(C_1=0.44\) g/cm³ (paint-remover side) and \(C_2=0.02\) g/cm³ (skin side).</p>
+<ol class="steps">
+<li>Assume a linear concentration gradient across the glove, from \(C_1\) at \(x_1\) (outer surface) to \(C_2\) at \(x_2\) (skin), with \(x_2-x_1=0.04\) cm.</li>
+<li>Gradient: \(\dfrac{C_2-C_1}{x_2-x_1}=\dfrac{0.02-0.44}{0.04}=-10.5\) g/cm⁴.</li>
+<li>Flux:
+\[\begin{aligned}J&amp;=-(110\times10^{-8})(-10.5)\\&amp;=1.16\times10^{-5}\ \text{g/(cm}^2\text{s)}\end{aligned}\]
+<span class="why">Positive: methylene chloride flows from the paint side towards the skin.</span></li>
+</ol>
+<p class="boxed">\(J\approx1.16\times10^{-5}\) g/(cm²·s), about 0.04 g per cm² of glove per hour.</p>
+</div>
+<div class="box beyond"><span class="tag">Going further · breakthrough time</span>
+<p>The flux above is the steady state. A fresh glove first has to fill up before any chemical reaches the skin. A standard estimate of this delay, the <b>breakthrough time</b>, for a layer of thickness \(\ell\) is</p>
+\[t_b=\frac{\ell^2}{6D}=\frac{(0.04)^2}{6\times110\times10^{-8}}\approx240\ \text{s}\]
+<p class="word"><b>In words:</b> breakthrough time grows with the square of the thickness and falls with the diffusion coefficient. Here it is about 4 minutes, so the glove should be changed often.</p></div>
+<div class="box beyond"><span class="tag">Going further · carburising steel</span>
+<p><span class="pill">Asked: Dec 2013, with Fick's law</span></p>
+<p><b>Carburising</b> hardens the surface of low-carbon steel parts such as gears and shafts. The parts are heated in austenite (about 900 to 950 °C) in a carbon-rich atmosphere (e.g. CO or methane gas, or packed in charcoal). Carbon atoms land on the surface and diffuse inwards <b>interstitially</b> (§9), driven by the concentration gradient between the carbon-rich surface and the lean core (Fick's law). After quenching, the high-carbon surface layer (the <b>case</b>) is hard and wear-resistant while the core stays tough. The case depth is set by \(D\) (temperature, §11) and time; because the surface concentration changes with time it is a non-steady-state problem, solved with Fick's second law.</p></div>
+
+<div class="checkpoint" id="chk-s10"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. State Fick's first law and give SI units for \(J\), \(D\), \(C\) and \(x\).</p>
+<details><summary>Hint</summary><div><p>Check that the units balance.</p></div></details>
+<details><summary>Answer</summary><div><p>\(J=-D\,dC/dx\). \(J\) in kg/(m²·s), \(D\) in m²/s, \(C\) in kg/m³, \(x\) in m. Check: (m²/s)(kg/m³)/m = kg/(m²·s).</p></div></details></div>
+<div class="q"><p class="qh">2. The glove thickness is doubled to 0.08 cm. What is the new flux?</p>
+<details><summary>Hint</summary><div><p>Gradient ∝ 1/thickness.</p></div></details>
+<details><summary>Answer</summary><div><p>Half: \(5.8\times10^{-6}\) g/(cm²·s).</p></div></details></div>
+<div class="q"><p class="qh">3. What does "steady state" mean here?</p>
+<details><summary>Hint</summary><div><p>What does not change with time?</p></div></details>
+<details><summary>Answer</summary><div><p>The flux (and the concentration at every point) does not change with time; atoms flow through but the profile stays the same.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> state Fick's first law with every symbol and unit, calculate a steady-state flux through a layer, and explain how carburising relies on diffusion.</p>
+</section>
+
+<section id="s11">
+<h2><span class="n">11</span><span class="h2t">Diffusion and temperature: the Arrhenius equation</span> <span class="mins">~5 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Imagine a crowd of people trying to jump a fence. Each jump needs a certain minimum energy, and only those with that much energy at a given moment succeed. Warm everyone up a little and a much larger fraction can make it. An atom's jump to a new site is like that fence: a small rise in temperature makes jumps far more frequent, so diffusion speeds up very steeply with temperature.</p></div></details>
+<p>The diffusion coefficient \(D\) increases with increasing temperature, and it does so exponentially:</p>
+<div class="box thm"><span class="tag">Temperature dependence of \(D\)</span>
+\[D=D_0\exp\!\left(-\frac{Q_d}{RT}\right)\]
+<p class="word"><b>In words:</b> diffusion coefficient = pre-exponential factor × e to the power (− activation energy ÷ (gas constant × absolute temperature)).</p>
+</div>
+<div class="box link"><span class="tag">Reading the formula</span><dl class="map">
+<dt>\(D\)</dt><dd>diffusion coefficient, m²/s</dd>
+<dt>\(D_0\)</dt><dd>pre-exponential factor, m²/s: the value \(D\) would approach at very high \(T\)</dd>
+<dt>\(Q_d\)</dt><dd>activation energy for diffusion, J/mol (or eV/atom): the height of the fence each jump must clear</dd>
+<dt>\(R\)</dt><dd>gas constant, 8.314 J/(mol·K)</dd>
+<dt>\(T\)</dt><dd>absolute temperature, <b>in kelvin</b></dd>
+<dt>\(\exp(-Q_d/RT)\)</dt><dd>roughly the fraction of jump attempts with enough energy; tiny, but rises steeply with \(T\)</dd>
+</dl></div>
+<p>If \(Q_d\) is given in eV per atom, use Boltzmann's constant \(k=8.62\times10^{-5}\) eV/K in place of \(R\). A larger \(Q_d\) means slower diffusion and a stronger dependence on temperature; interstitial diffusion (§9) has a smaller \(Q_d\) than vacancy diffusion.</p>
+<h3>Making the curve a straight line</h3>
+<p>Plotted directly, \(D\) against \(T\) is a curve that shoots upward. Taking the natural log of both sides transforms the data into a straight line:</p>
+\[\ln D=\ln D_0-\frac{Q_d}{R}\left(\frac{1}{T}\right)\]
+<p class="word"><b>In words:</b> a plot of \(\ln D\) against \(1/T\) is a straight line with slope \(-Q_d/R\) and intercept \(\ln D_0\).</p>
+<p>The figure shows both views for copper diffusing in silicon (the example below). Switch between them, and move the temperature to read \(D\).</p>
+<div class="figure">
+  <p class="ttl">\(D\) against \(T\), and \(\ln D\) against \(1/T\)</p>
+  <canvas class="plot" id="f-arr" style="aspect-ratio:1.6/1" aria-label="Diffusion coefficient of copper in silicon against temperature: an upward-curving line; in the second view the natural log of D against one over T is a falling straight line; the points at 300 and 350 degrees C are marked"></canvas>
+  <div class="ctrl"><span class="seg"><button type="button" data-arr="DT" aria-pressed="true">\(D\) vs \(T\)</button><button type="button" data-arr="ln" aria-pressed="false">\(\ln D\) vs \(1/T\)</button></span>
+  <label>T (°C) <input type="range" id="arr-T" min="200" max="500" step="5" value="350"></label></div>
+  <div class="readout" id="arr-out"></div>
+  <p class="cap">The two marked points are 300 °C and 350 °C. On the left view, \(D\) roughly doubles over these 50 degrees and keeps accelerating. On the right view the same data fall on a straight line, and its slope is \(-Q_d/R\). Note that high temperature is on the <i>left</i> of the \(1/T\) axis.</p>
+</div>
+<p>Writing the log form at two temperatures and subtracting removes the unknown \(D_0\):</p>
+\[\ln\frac{D_2}{D_1}=-\frac{Q_d}{R}\left(\frac{1}{T_2}-\frac{1}{T_1}\right)\]
+<div class="box thm"><span class="tag">\(D\) at a new temperature</span>
+\[D_2=D_1\exp\!\left[-\frac{Q_d}{R}\left(\frac{1}{T_2}-\frac{1}{T_1}\right)\right]\]
+<p class="word"><b>In words:</b> new \(D\) = known \(D\) × e to the power (− activation energy ÷ \(R\) × (1/new \(T\) − 1/old \(T\))).</p>
+</div>
+<p>Use this when a question gives \(D\) at one temperature and \(Q_d\), and asks for \(D\) at another. It is a 5-mark exam favourite.</p>
+<ol class="steps proc">
+<li><b>Do:</b> convert both temperatures to kelvin (add 273). <span class="why">The formula needs absolute temperature.</span></li>
+<li><b>Do:</b> convert \(Q_d\) to J/mol (kJ × 1000). <span class="why">\(R\) is in J/(mol·K).</span></li>
+<li><b>Do:</b> compute \(-\dfrac{Q_d}{R}\left(\dfrac1{T_2}-\dfrac1{T_1}\right)\), then \(D_2=D_1e^{(\dots)}\). <span class="why">The exponent is positive when \(T_2\gt T_1\).</span></li>
+<li><b>Do:</b> check \(D_2\gt D_1\) if \(T_2\gt T_1\). <span class="why">Hotter always diffuses faster.</span></li>
+</ol>
+<div class="box eg"><span class="tag">Example · copper diffusing in silicon</span>
+<p>At 300 °C the diffusion coefficient and activation energy for Cu in Si are \(D(300\degC)=7.8\times10^{-11}\) m²/s and \(Q_d=41.5\) kJ/mol. What is the diffusion coefficient at 350 °C?</p>
+<ol class="steps">
+<li>\(T_1=273+300=573\) K, \(T_2=273+350=623\) K, \(Q_d=41\,500\) J/mol.</li>
+<li>Exponent:
+\[\begin{aligned}&amp;-\frac{41\,500}{8.314}\left(\frac{1}{623}-\frac{1}{573}\right)\\&amp;=-4991.6\times(-1.401\times10^{-4})=0.699\end{aligned}\]</li>
+<li>\(D_2=(7.8\times10^{-11})\,e^{0.699}\), and \(e^{0.699}=2.01\). <span class="why">A 50-degree rise doubles \(D\).</span></li>
+</ol>
+<p class="boxed">\(D(350\degC)\approx15.7\times10^{-11}\) m²/s \(=1.57\times10^{-10}\) m²/s.</p>
+</div>
+
+<div class="checkpoint" id="chk-s11"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Why must \(T\) be in kelvin?</p>
+<details><summary>Hint</summary><div><p>What happens to \(1/T\) at 0 °C?</p></div></details>
+<details><summary>Answer</summary><div><p>The equation comes from the energy of atomic vibrations, which depends on absolute temperature. In °C the value \(1/T\) is meaningless (and infinite at 0 °C); using °C in the Cu-in-Si example would give a wrong answer.</p></div></details></div>
+<div class="q"><p class="qh">2. From a plot of \(\ln D\) against \(1/T\), how do you find \(Q_d\)?</p>
+<details><summary>Hint</summary><div><p>The slope.</p></div></details>
+<details><summary>Answer</summary><div><p>The slope is \(-Q_d/R\), so \(Q_d=-R\times\text{slope}\).</p></div></details></div>
+<div class="q"><p class="qh">3. Two solutes in the same metal have \(Q_d\) = 80 and 200 kJ/mol. Which diffuses by the interstitial mechanism, most likely?</p>
+<details><summary>Hint</summary><div><p>Which mechanism has the lower barrier (§9)?</p></div></details>
+<details><summary>Answer</summary><div><p>The one with 80 kJ/mol: interstitial diffusion has the lower activation energy and is faster.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> write the Arrhenius equation with units, linearise it as \(\ln D\) against \(1/T\), and find \(D\) at a new temperature from \(D\) at another.</p>
+</section>
+
+<section id="s12">
+<h2><span class="n">12</span><span class="h2t">Application: chip packaging, solder and Cu-Cu bonding</span> <span class="mins">~8 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Think of a city that has run out of room to spread sideways and starts building upwards. Chips have hit the same wall: once transistors became too hard to shrink further, engineers began stacking chips on top of each other. Every floor of the tower must be wired to the next by thousands of tiny metal joints, and those joints are made and aged by exactly the solidification and diffusion of this chapter.</p></div></details>
+<h3>Integrated circuits and Moore's law</h3>
+<p><b>Moore's law</b> is the observation that the density of transistors on a chip doubles at a steady rate: originally stated as every year, and over 1971 to 2011 closer to every two years. The figure plots transistor count per processor on a log scale against year. A straight line on a log scale means exponential growth.</p>
+<div class="figure">
+  <p class="ttl">Moore's law</p>
+  <canvas class="plot" id="f-moore" style="aspect-ratio:1.6/1" aria-label="Log-scale transistor count against year from 1971 to 2011: a straight line from about 2300 transistors in 1971 to about 2.6 billion in 2011, doubling every two years; milestones single-chip processor 1971, CMOS 1990, multi-core 2000s"></canvas>
+  <p class="cap">Each grid line up is ten times more transistors. The line rises from about 2300 transistors in the first single-chip processor (1971) to over 2 billion by 2011, a doubling roughly every two years. Milestones: single-chip processor (1971), CMOS chips (1990), multi-core processors (2000s).</p>
+</div>
+<p>The conventional way to make ever-smaller transistors is <b>lithography</b>: printing the circuit pattern with light through a mask. Today's most advanced chips (the 2 to 3 nm "nodes" made by TSMC and Samsung) need <b>EUV</b> (extreme ultraviolet) lithography. The cost of a lithography tool has also risen exponentially, from tens of thousands of US dollars around 1970 to tens of millions by the mid-2000s, so shrinking alone is becoming too expensive. Packaging chips in 3D is the alternative.</p>
+<h3>3D packaging</h3>
+<p>The figure compares three ways of connecting logic, memory and other chips. Use the buttons to switch between them.</p>
+<div class="figure">
+  <p class="ttl">From 2D to 3D packaging</p>
+  <canvas class="plot" id="f-pack" style="aspect-ratio:2/1" aria-label="Side views: traditional package with chips side by side on a board joined by flip-chip bumps and wire bonds; 2.5D with chips side by side on a silicon interposer with through-silicon vias; full 3D with chips stacked vertically; interconnect length shown as 4 mm for 2D and 200 micrometres for 3D"></canvas>
+  <div class="ctrl"><span class="seg"><button type="button" data-pack="0" aria-pressed="false">Traditional (2D)</button><button type="button" data-pack="1" aria-pressed="false">2.5D interposer</button><button type="button" data-pack="2" aria-pressed="true">Full 3D</button></span></div>
+  <div class="readout" id="pack-out"></div>
+  <p class="cap">Traditional: separate chips sit side by side on a board, joined by flip-chip bumps and wire bonds. 2.5D: the chips sit side by side on a thin silicon interposer with through-silicon vias (TSVs, vertical copper wires through the silicon). Full 3D: memory and logic are stacked vertically. The red path is the connection between two circuits; in 3D it shrinks from millimetres to the thickness of a chip.</p>
+</div>
+<div class="scroll"><table>
+<tr><th>Benefit of 3D packaging</th><th>Details</th></tr>
+<tr><td><b>Small form factor</b></td><td>Si chips thinned to 50–100 µm, about 90 % thinner; interconnects 5–20 µm, more than 90 % smaller</td></tr>
+<tr><td><b>Reduced interconnect length</b></td><td>e.g. 4 mm across a 2D package against 200 µm between stacked chips; a net 30 % increase in electrical performance</td></tr>
+<tr><td><b>Noise reduction</b></td><td>less signal reflection, crosstalk (signals leaking between neighbouring wires) and electromagnetic interference</td></tr>
+<tr><td><b>Enhanced interconnect usability and accessibility</b></td><td>in a 2D grid each chip has 8 neighbours; in a 3D stack more neighbours can be reached directly (up to 26 in a cube)</td></tr>
+</table></div>
+<h3>Solder interconnects and their challenges</h3>
+<p>Stacked chips are joined by small <b>solder bumps</b>: tin-based alloys that melt at low temperature, are placed molten (or reflowed) between copper pads, and then <b>solidify</b>. Three challenges limit them.</p>
+<ol class="steps">
+<li><b>Reliability.</b> At the solder/Cu interface, Cu and Sn interdiffuse (§8) and react to form brittle <b>intermetallic compounds</b> (IMCs), Cu₆Sn₅ next to the solder and Cu₃Sn next to the copper. With time in service these layers thicken and voids appear, so the joint can crack.</li>
+<li><b>Scaling.</b> The joint size limits how close joints can be (the <b>pitch</b>, centre-to-centre spacing). Standard flip-chip solder balls reach 200 µm and 130 µm pitch; fine-pitch <b>Cu pillar bumps</b> (a copper column with a thin solder cap) reach 110 µm and 40 µm. A 16-Gbit stacked memory device uses such fine joints through every layer.</li>
+<li><b>Service temperature.</b> Solder melts at low temperature, which constrains the service temperature to below about 250 °C.</li>
+</ol>
+<p>The figure shows a solder/Cu interface during ageing. Move the slider to age the joint and watch the two intermetallic layers grow and voids form.</p>
+<div class="figure">
+  <p class="ttl">Solder/Cu interface during ageing</p>
+  <canvas class="plot" id="f-imc" style="aspect-ratio:1.8/1" aria-label="Cross-section: copper at the bottom, a thin Cu3Sn layer, a scalloped Cu6Sn5 layer and solder on top; with ageing time both intermetallic layers thicken and small voids appear in the Cu3Sn layer"></canvas>
+  <div class="ctrl"><label>Ageing time <input type="range" id="imc-t" min="0" max="20" step="1" value="0"></label></div>
+  <div class="readout" id="imc-out"></div>
+  <p class="cap">Bottom to top: copper pad, Cu₃Sn, Cu₆Sn₅ (with its typical scalloped top), solder. The layers grow because Cu and Sn atoms keep diffusing through them. Small voids (dark dots) collect near the Cu₃Sn layer. Notice that growth slows down as the layers thicken.</p>
+</div>
+<div class="box beyond"><span class="tag">Going further · why the layers grow more slowly with time, and why voids form</span>
+<p>The atoms must diffuse <i>through</i> the IMC layer to react, so a thicker layer means a smaller gradient (§10) and slower growth. This gives the parabolic law, thickness \(\propto\sqrt{t}\): four times the ageing time only doubles the thickness. The voids are <b>Kirkendall voids</b>: Cu diffuses out faster than Sn diffuses in, so vacancies (§9) flow the other way and cluster into holes.</p></div>
+<h3>Cu-Cu bonding</h3>
+<p>To go below the pitch that solder allows, and to avoid its brittle IMCs and low melting point, chips can be joined copper to copper with no solder at all. The figure shows the three-step scheme, using <b>nanocrystalline copper</b> (nc-Cu, grains only tens of nanometres across).</p>
+<div class="figure">
+  <p class="ttl">Cu-Cu direct bonding with nanocrystalline copper</p>
+  <canvas class="plot" id="f-bond" style="aspect-ratio:2.2/1" aria-label="Three panels: (i) two silicon wafers with fine-grained copper surfaces are cleaned; (ii) a layer of nanocrystalline copper is electrodeposited on each; (iii) the wafers are pressed together under pressure and heat, giving a single bonded copper interface"></canvas>
+  <p class="cap">(i) Raw wafer cleaning: each Si wafer carries a fine-grained Cu layer. (ii) Electro-deposition of a nanocrystalline Cu layer. (iii) Thermocompression bonding: the wafers are pressed together and heated, and atoms diffuse across the contact until the interface disappears.</p>
+</div>
+<div class="box def"><span class="tag">Diffusion bonding</span>
+<p><b>Diffusion bonding</b> joins two solid surfaces without melting: they are held at <b>elevated temperature</b> (so \(D\) is large, §11) <b>under an external compression</b> (so the surfaces touch closely), and atoms diffuse across the interface until it is replaced by ordinary grains. Nanocrystalline copper helps because its many grain boundaries are fast diffusion paths, so bonding works at lower temperature.</p></div>
+
+<div class="checkpoint" id="chk-s12"><h3>Check yourself</h3>
+<div class="q"><p class="qh">1. Give three performance benefits of 3D packaging.</p>
+<details><summary>Hint</summary><div><p>Length, noise, neighbours.</p></div></details>
+<details><summary>Answer</summary><div><p>Shorter interconnects (about 30 % better electrical performance), less noise (reflection, crosstalk, electromagnetic interference), and more directly reachable neighbours than the 8 in a 2D layout. Also a much smaller form factor.</p></div>
+</details></div>
+<div class="q"><p class="qh">2. Which ideas from this chapter explain the growth of intermetallic layers in a solder joint?</p>
+<details><summary>Hint</summary><div><p>What must the Cu and Sn atoms do?</p></div></details>
+<details><summary>Answer</summary><div><p>Interdiffusion of Cu and Sn driven by the concentration gradient (Fick's law), speeding up exponentially with temperature (Arrhenius), with vacancy flow producing voids.</p></div></details></div>
+<div class="q"><p class="qh">3. Why are both heat and pressure needed in Cu-Cu diffusion bonding?</p>
+<details><summary>Hint</summary><div><p>One makes atoms move, the other makes surfaces meet.</p></div></details>
+<details><summary>Answer</summary><div><p>Heat raises \(D\) so atoms cross the interface quickly; compression closes the gaps between the rough surfaces so there is atom-to-atom contact for diffusion to act across.</p></div></details></div>
+</div>
+<p class="cannow"><b>You can now:</b> explain why chips are packaged in 3D, list the challenges of solder joints, and describe Cu-Cu diffusion bonding in terms of diffusion.</p>
+</section>
+
+<section id="summary">
+<h2><span class="n">◆</span><span class="h2t">Summary</span></h2>
+<p>The basic solidification process involves nucleation and growth. As the supercooling \(\Delta T\) increases, the driving force to nucleate increases and the critical radius of the nucleus decreases. Diffusion occurs by two mechanisms, the movement of vacancies or interstitial atoms moving between interstitial sites, and Fick's first law is used to evaluate its rate.</p>
+<div class="scroll"><table>
+<tr><th>Idea</th><th>Formula or rule</th><th>In words</th></tr>
+<tr><td>Solidification</td><td>nucleation, then growth until grains impinge</td><td>random orientations give a polycrystal</td></tr>
+<tr><td>Supercooling</td><td>\(\Delta T=T_m-T\)</td><td>freezing starts only below \(T_m\)</td></tr>
+<tr><td>Gibbs free energy</td><td>\(G=H-TS\), \(H=E+PV\approx E\)</td><td>lowest \(G\) is stable</td></tr>
+<tr><td>Driving force</td><td>\(\Delta G_v=\Delta H_f\Delta T/T_m\)</td><td>negative below \(T_m\), ∝ \(\Delta T\)</td></tr>
+<tr><td>Nucleus energy</td><td>\(\Delta G_T=4\pi r^2\gamma+\tfrac43\pi r^3\Delta G_v\)</td><td>surface cost + volume gain</td></tr>
+<tr><td>Critical radius</td><td>\(r^*=-2\gamma/\Delta G_v\), \(\Delta G^*=\dfrac{16\pi\gamma^3}{3\Delta G_v^2}\)</td><td>smaller shrinks, larger grows</td></tr>
+<tr><td>Effect of \(\Delta T\)</td><td>\(r^*\propto1/\Delta T\), \(\Delta G^*\propto1/\Delta T^2\)</td><td>colder: smaller nuclei, lower barrier</td></tr>
+<tr><td>Heterogeneous</td><td>same \(r^*\), \(\Delta G^*_{\text{het}}\lt\Delta G^*_{\text{hom}}\)</td><td>surfaces help; small \(\Delta T\)</td></tr>
+<tr><td>Cast grains</td><td>equiaxed shell, columnar inside</td><td>large \(\Delta T\) at wall; growth along heat flow</td></tr>
+<tr><td>Diffusion</td><td>interdiffusion, self-diffusion</td><td>mass transport by atomic motion</td></tr>
+<tr><td>Mechanisms</td><td>vacancy (substitutional), interstitial (small atoms)</td><td>interstitial is faster</td></tr>
+<tr><td>Fick's first law</td><td>\(J=-D\,dC/dx\)</td><td>flux ∝ gradient, downhill</td></tr>
+<tr><td>Arrhenius</td><td>\(D=D_0\exp(-Q_d/RT)\)</td><td>\(T\) in K; \(\ln D\) vs \(1/T\) slope \(-Q_d/R\)</td></tr>
+<tr><td>Two temperatures</td><td>\(D_2=D_1e^{x}\), with<br>\(x=-\dfrac{Q_d}{R}\left(\dfrac1{T_2}-\dfrac1{T_1}\right)\)</td><td>no \(D_0\) needed</td></tr>
+<tr><td>Packaging</td><td>3D stacking, solder IMCs, Cu-Cu diffusion bonding</td><td>freezing and diffusion in chips</td></tr>
+</table></div>
+</section>
+
+<section id="mistakes">
+<h2><span class="n">◆</span><span class="h2t">Common mistakes</span></h2>
+<div class="mistake">
+<span class="x">✗</span><span>Saying a liquid starts to freeze at \(T_m\). <b>Fix:</b> at \(T_m\) the driving force is zero and \(r^*\) is infinite; nucleation needs supercooling.</span>
+<span class="x">✗</span><span>"\(r^*\) increases as \(\Delta T\) increases." <b>Fix:</b> the opposite: \(r^*=-2\gamma T_m/(\Delta H_f\Delta T)\) falls as \(\Delta T\) rises (as \(T\) falls).</span>
+<span class="x">✗</span><span>Giving \(r^*=2\gamma/\Delta G_v\) without the minus sign, then a negative radius. <b>Fix:</b> \(\Delta G_v\lt0\) below \(T_m\), so \(r^*=-2\gamma/\Delta G_v\gt0\).</span>
+<span class="x">✗</span><span>Stating that heterogeneous nucleation has a smaller \(r^*\). <b>Fix:</b> same \(r^*\), lower \(\Delta G^*\).</span>
+<span class="x">✗</span><span>Explaining polycrystals without the key words. <b>Fix:</b> say many nuclei, uncorrelated orientations, growth until they impinge, grain boundaries.</span>
+<span class="x">✗</span><span>Using °C in the Arrhenius equation. <b>Fix:</b> add 273 to every temperature first.</span>
+<span class="x">✗</span><span>Leaving \(Q_d\) in kJ/mol with \(R=8.314\) J/(mol·K). <b>Fix:</b> multiply by 1000.</span>
+<span class="x">✗</span><span>Dropping the minus sign in Fick's law and getting a negative flux. <b>Fix:</b> \(J=-D\,dC/dx\); flow goes from high to low \(C\).</span>
+<span class="x">✗</span><span>Mixing cm and m in a flux calculation. <b>Fix:</b> convert \(D\), \(C\) and thickness to one system before substituting.</span>
+<span class="ok">✓</span><span>In written answers, define every symbol with its unit (\(J\), \(D\), \(C\), \(x\), \(\gamma\), \(\Delta G_v\)); markers give marks for each.</span>
+</div>
+</section>
+
+<section id="find-mistake">
+<h2><span class="n">◆</span><span class="h2t">Find the mistake</span></h2>
+<p class="muted small">Each worked attempt has one error. Find it before opening the answer.</p>
+<div class="q"><p class="qh">1. Arrhenius</p>
+<p>A student writes, for Cu in Si from 300 °C to 350 °C:</p>
+\[\begin{aligned}D_2&amp;=7.8\times10^{-11}\exp(x)\\x&amp;=-\frac{41\,500}{8.314}\left(\frac{1}{350}-\frac{1}{300}\right)\end{aligned}\]
+<details><summary>Answer</summary><div><p>The temperatures are in °C. With 623 K and 573 K the exponent is 0.699 and \(D_2=1.57\times10^{-10}\) m²/s; with °C the exponent becomes 2.38 and \(D_2\approx8.4\times10^{-10}\) m²/s, more than five times too large.</p></div></details></div>
+<div class="q"><p class="qh">2. Critical radius</p>
+<p>"Differentiating \(\Delta G_T=4\pi r^2\gamma+\tfrac43\pi r^3\Delta G_v\) and setting it to zero gives \(r^*=-\gamma/\Delta G_v\)."</p>
+<details><summary>Answer</summary><div><p>The derivative of \(4\pi r^2\gamma\) is \(8\pi r\gamma\), not \(4\pi r\gamma\). Then \(8\pi r\gamma+4\pi r^2\Delta G_v=0\) gives \(r^*=-2\gamma/\Delta G_v\).</p></div></details></div>
+<div class="q"><p class="qh">3. Fick's law</p>
+<p>A student writes, for the glove:</p>
+\[\begin{aligned}J&amp;=-D\frac{C_2-C_1}{x_2-x_1}\\&amp;=-(110\times10^{-8})\frac{0.02-0.44}{0.04}\\&amp;=-1.16\times10^{-5}\ \text{g/(cm}^2\text{s)}\end{aligned}\]
+<p>"So the chemical flows away from the skin."</p>
+<details><summary>Answer</summary><div><p>Sign slip: \(-(110\times10^{-8})(-10.5)=+1.16\times10^{-5}\). The flux is positive, from the paint side (high \(C\)) towards the skin.</p></div></details></div>
+<div class="q"><p class="qh">4. Diffusion mechanisms</p>
+<p>"Interstitial diffusion is slower than vacancy diffusion because the interstitial atom must wait for a vacancy next to it."</p>
+<details><summary>Answer</summary><div><p>Backwards. It is the substitutional atom that needs a vacancy. Interstitial atoms nearly always have an empty neighbouring gap and a lower activation energy, so interstitial diffusion is faster.</p></div></details></div>
+</section>
+
+<section id="taster">
+<h2><span class="n">◆</span><span class="h2t">Exam taster</span></h2>
+<p>One real past-paper question per type; full solutions in the exam guide (follow the tag). Papers: 3 hours, any five of six questions, 20 marks each, no formula or data sheet.</p>
+
+<div class="q"><div class="src"><b>Dec 2015 Q1(b)(i)</b><span>3 marks</span><a class="guide" href="guide-B2.html#B2-1">Guide B2.1 · polycrystalline structure</a></div>
+<p>Explain what is meant by a "polycrystalline microstructure" and "grains" in such a structure. Why do most metals exhibit polycrystalline microstructures as they are cast from melt?</p>
+<details><summary>Hint</summary><div><p>Define both terms, then use the two steps of solidification and the word "orientation".</p></div></details>
+<details><summary>Answer</summary><div><p>A polycrystalline microstructure is a solid made of many small crystals with different orientations, joined at grain boundaries. Each such crystal, a region in which the atoms are arranged in one continuous lattice of a single orientation, is a grain.</p><p>On casting, nuclei form at many sites in the melt at once, with uncorrelated orientations. Each grows by adding atoms from the liquid until it impinges on its neighbours; the mismatched lattices meet at grain boundaries, so the solid is polycrystalline.</p></div></details></div>
+
+<div class="figure">
+  <p class="ttl">Figure for question 2: free energy of a nucleus against radius</p>
+  <canvas class="plot" id="f-tq4" style="aspect-ratio:1.5/1" aria-label="Free energy change against radius r: surface term 4 pi r squared gamma rising, volume term four thirds pi r cubed Delta G v falling, total Delta G T rising to a maximum Delta G star at r star then falling; nuclei shrink left of r star and grow right of it"></canvas>
+  <p class="cap">\(4\pi r^2\gamma\) rising, \(\tfrac43\pi r^3\Delta G_\upsilon\) falling, total \(\Delta G_T\) with maximum \(\Delta G^*\) at \(r^*\); "nuclei shrink" to the left of \(r^*\), "nuclei grow" to the right. No numbers.</p>
+</div>
+<div class="q"><div class="src"><b>Dec 2024 Q4(a)(i)–(ii)</b><span>2 + 3 marks</span><a class="guide" href="guide-B2.html#B2-2">Guide B2.2 · supercooling and critical radius</a></div>
+<p>Consider the solidification of a pure material, assuming that nuclei of the solid phase form in the interior of the liquid (i.e., homogeneous nucleation) and each nucleus is spherical and has a radius \(r\). As shown in the figure, the total free energy change that accompanies the solidification transformation is equal to the sum of two contributions:</p>
+\[\Delta G_T=\frac43\pi r^3\Delta G_\upsilon+4\pi r^2\gamma\]
+<p>where \(\Delta G_\upsilon\) is the volume free energy and \(\gamma\) is the surface free energy. Given that \(\Delta G_\upsilon=\dfrac{\Delta H_f\,\Delta T}{T_m}\), where \(\Delta T\) represents the supercooling degree, and \(\Delta H_f\) and \(T_m\) can be treated as constants:</p>
+<p>(i) Explain what is meant by the "supercooling degree".</p>
+<p>(ii) Derive the expression for the critical nucleus radius \(r^*\) and explain how the supercooling degree \(\Delta T\) affects the critical radius \(r^*\).</p>
+<details><summary>Hint</summary><div><p>(i) §2. (ii) Set \(d(\Delta G_T)/dr=0\), then substitute \(\Delta G_\upsilon\) (§4, §5).</p></div></details>
+<details><summary>Answer</summary><div><p>(i) Solidification begins only below the melting temperature \(T_m\). The supercooling degree is how far below: \(\Delta T=T_m-T\).</p>
+<p>(ii) Set the slope of the curve to zero at its maximum:</p>
+\[\frac{d\Delta G_T}{dr}=4\pi r^2\Delta G_\upsilon+8\pi r\gamma=0\]
+\[r^*=-\frac{2\gamma}{\Delta G_\upsilon}=-\frac{2\gamma T_m}{\Delta H_f\,\Delta T}\]
+<p>This is positive, as \(\Delta H_f\lt0\). So \(r^*\propto1/\Delta T\): a larger supercooling gives a larger driving force and a smaller critical radius.</p></div></details></div>
+
+<div class="q"><div class="src"><b>Dec 2013 Q1(c)</b><span>5 marks</span><a class="guide" href="guide-B2.html#B2-3">Guide B2.3 · Fick's first law</a></div>
+<p>State Fick's law for diffusion. Define clearly all the parameters involved, and state their dimensions (units). Describe the industrial process of carburization of steel components and explain how this is related to diffusion.</p>
+<details><summary>Hint</summary><div><p>§10: law, four symbols with units; then the carburising box.</p></div></details>
+<details><summary>Answer</summary><div><p>\(J=-D\,dC/dx\): \(J\) flux, kg/(m²·s); \(D\) diffusion coefficient, m²/s; \(C\) concentration, kg/m³; \(x\) distance, m. The minus sign means flow from high to low concentration.</p>
+<p>Carburising: low-carbon steel parts are heated (about 900 °C, austenite) in a carbon-rich gas or solid; carbon diffuses interstitially from the carbon-rich surface into the lean interior, down the concentration gradient. After quenching the surface is hard and wear-resistant while the core stays tough; the case depth depends on \(D\) (temperature) and time.</p></div></details></div>
+
+<div class="q"><div class="src"><b>Dec 2024 Q4(b)</b><span>5 marks</span><a class="guide" href="guide-B2.html#B2-4">Guide B2.4 · Arrhenius at a new temperature</a></div>
+<p>The diffusion coefficient can be expressed as \(D=D_0\exp\left(-\dfrac{Q_d}{RT}\right)\), where \(D_0\) is the pre-exponential factor, \(Q_d\) is the activation energy in J/mol, \(R\) is the gas constant (8.314 J/(mol·K)) and \(T\) is the absolute temperature in K. Given that the diffusion activation energy for silver in copper is 196.7 kJ/mol and the diffusion coefficient at 650 °C is \(5.5\times10^{-16}\) m²/s, what is the diffusion coefficient at 900 °C?</p>
+<details><summary>Hint</summary><div><p>§11: convert to kelvin (923 K, 1173 K) and use the two-temperature ratio.</p></div></details>
+<details><summary>Answer</summary><div>
+<p>\(T_1=923\) K, \(T_2=1173\) K, \(Q_d=196\,700\) J/mol.</p>
+\[\begin{aligned}x&amp;=-\frac{196\,700}{8.314}\left(\frac{1}{1173}-\frac{1}{923}\right)\\&amp;=5.46\end{aligned}\]
+\[\begin{aligned}D_2&amp;=5.5\times10^{-16}\times e^{5.46}\\&amp;=5.5\times10^{-16}\times236\\&amp;\approx1.3\times10^{-13}\ \text{m}^2/\text{s}\end{aligned}\]
+</div></details></div>
+</section>
+
+<footer class="foot">MECH2422 Revision Bundle · orange "Going further" = beyond the core; purple = previous syllabus. <a href="index.html">Start Here</a></footer>
+<!-- packnav:start -->
+<style>
+.packnav{margin:48px 0 24px;padding-top:20px;border-top:1px solid var(--line)}
+.packnav .pn-h{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.packnav .pn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.packnav .pn-b{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.3;transition:border-color .15s,background .15s}
+.packnav a.pn-b:hover,.packnav a.pn-b:focus-visible{border-color:var(--accent);background:var(--accent-soft,var(--card))}
+.packnav .pn-k{font-size:12px;font-weight:600;color:var(--accent)}
+.packnav .pn-t{font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.packnav .pn-next{text-align:right}
+.packnav .pn-off{opacity:.45}
+.packnav .pn-off .pn-k{color:var(--muted)}
+.packnav [aria-current] {border-color:var(--accent)}
+@media (max-width:720px){.packnav .pn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.packnav{display:none}}
+</style>
+<nav class="packnav" aria-label="Pack navigation"><p class="pn-h">Keep going</p><div class="pn-grid"><a class="pn-b " href="index.html"><span class="pn-k">Start Here</span><span class="pn-t">Back to the index</span></a><a class="pn-b " href="note-B1.html"><span class="pn-k">← Previous chapter</span><span class="pn-t">B1 Deformation and defects</span></a><a class="pn-b pn-next" href="note-B3.html"><span class="pn-k">Next chapter →</span><span class="pn-t">B3 Phase diagrams</span></a><a class="pn-b " href="guide-B2.html"><span class="pn-k">Exam guide</span><span class="pn-t">Guide B2 · past papers</span></a><a class="pn-b pn-tree" href="tree.html#B2"><span><span class="pn-k">Tech tree</span><span class="pn-t">B2 on the tech tree: tick off concepts, see what they unlock</span></span><span class="pn-k">→</span></a></div></nav>
+<!-- packnav:end -->
+</main>
+</div>
+
+<script>
+/* ===== MV: shared plotting helpers (2D plot, 3D surface, contour map, vector field) ===== */
+window.MV=(function(){
+const root=document.documentElement;
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const redraws=[];
+const fmt=(v,d=3)=>{if(!isFinite(v))return '∞';let s=v.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s==='-0'?'0':s.replace('-','−');};
+function range(a,b,s){const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(+v.toFixed(6));return r;}
+function hex(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.substr(i,2),16));}
+function mix(a,b,t){const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
+function ramp(t){t=Math.max(0,Math.min(1,t));return t<.5?mix(css('--accent'),css('--c3'),t*2):mix(css('--c3'),css('--warm'),(t-.5)*2);}
+function setup(cv){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle=css('--card');g.fillRect(0,0,W,H);g.font='11px Inter, system-ui, sans-serif';return {g,W,H};}
+function arrow(g,x1,y1,x2,y2,col,w,head){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),L=head||8;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-L*Math.cos(a-.4),y2-L*Math.sin(a-.4));g.lineTo(x2-L*Math.cos(a+.4),y2-L*Math.sin(a+.4));g.closePath();g.fill();}
+function label(g,t,x,y,col,align,bold){g.font=(bold?'600 ':'')+'12px Inter, system-ui, sans-serif';g.fillStyle=col;g.textAlign=align||'left';g.textBaseline='middle';g.save();g.strokeStyle=css('--card');g.lineWidth=3.5;g.lineJoin='round';g.strokeText(t,x,y);g.restore();g.fillText(t,x,y);g.font='11px Inter, system-ui, sans-serif';}
+
+/* ---- 2D axes. o: xmin,xmax,ymin,ymax,xstep,ystep,equal, curves[{f,color,dash,width,from,to}], param[{x(t),y(t),t0,t1,color}],
+   segs[{x1,y1,x2,y2,color,dash}], arrows[{x1,y1,x2,y2,color,label}], pts[{x,y,color,label,open}], extra(g,X,Y) ---- */
+function axes2d(cv,o){
+  const s=setup(cv);if(!s)return;const {g,W,H}=s;
+  const pl=34,pr=12,pt=12,pb=26;
+  if(o.equal){const sx=(W-pl-pr)/(o.xmax-o.xmin),sy=(H-pt-pb)/(o.ymax-o.ymin);if(sx>sy){const c=(o.xmin+o.xmax)/2,h=(W-pl-pr)/sy/2;o=Object.assign({},o,{xmin:c-h,xmax:c+h});}else{const c=(o.ymin+o.ymax)/2,h=(H-pt-pb)/sx/2;o=Object.assign({},o,{ymin:c-h,ymax:c+h});}}
+  const X=x=>pl+(x-o.xmin)/(o.xmax-o.xmin)*(W-pl-pr), Y=y=>pt+(o.ymax-y)/(o.ymax-o.ymin)*(H-pt-pb);
+  const xs=o.xstep||1,ys=o.ystep||1;
+  const xt=range(Math.ceil(o.xmin/xs)*xs,o.xmax,xs),yt=range(Math.ceil(o.ymin/ys)*ys,o.ymax,ys);
+  g.strokeStyle=css('--grid');g.lineWidth=1;
+  xt.forEach(v=>{g.beginPath();g.moveTo(X(v),pt);g.lineTo(X(v),H-pb);g.stroke();});
+  yt.forEach(v=>{g.beginPath();g.moveTo(pl,Y(v));g.lineTo(W-pr,Y(v));g.stroke();});
+  g.strokeStyle=css('--axis');g.lineWidth=1.2;
+  if(o.ymin<=0&&o.ymax>=0){g.beginPath();g.moveTo(pl,Y(0));g.lineTo(W-pr,Y(0));g.stroke();}
+  if(o.xmin<=0&&o.xmax>=0){g.beginPath();g.moveTo(X(0),pt);g.lineTo(X(0),H-pb);g.stroke();}
+  g.fillStyle=css('--muted');g.textAlign='center';g.textBaseline='top';
+  xt.forEach(v=>{if(v!==0)g.fillText(fmt(v,2),X(v),H-pb+6);});
+  g.textAlign='right';g.textBaseline='middle';yt.forEach(v=>{if(v!==0)g.fillText(fmt(v,2),pl-6,Y(v));});
+  if(o.xlabel){g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xlabel,W-pr-2,Y(Math.max(o.ymin,Math.min(0,o.ymax)))-3);}
+  if(o.ylabel){g.textAlign='left';g.textBaseline='top';g.fillText(o.ylabel,X(Math.max(o.xmin,Math.min(0,o.xmax)))+5,pt+2);}
+  g.save();g.beginPath();g.rect(pl,pt,W-pl-pr,H-pt-pb);g.clip();
+  const span=o.ymax-o.ymin;
+  (o.curves||[]).forEach(c=>{const a=c.from!==undefined?c.from:o.xmin,b=c.to!==undefined?c.to:o.xmax,N=c.n||600;
+    g.strokeStyle=c.color;g.lineWidth=c.width||2.4;g.setLineDash(c.dash||[]);g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=c.f(x);if(!isFinite(y)||Math.abs(y)>span*20){pen=false;py=null;continue;}
+      if(pen&&py!==null&&Math.abs(y-py)>span*.5)pen=false;if(!pen){g.moveTo(X(x),Y(y));pen=true;}else g.lineTo(X(x),Y(y));py=y;}
+    g.stroke();g.setLineDash([]);});
+  (o.param||[]).forEach(c=>{const N=c.n||400;g.strokeStyle=c.color;g.lineWidth=c.width||2.4;g.setLineDash(c.dash||[]);g.beginPath();
+    for(let i=0;i<=N;i++){const t=c.t0+(c.t1-c.t0)*i/N;const x=c.x(t),y=c.y(t);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);});
+  (o.segs||[]).forEach(q=>{g.strokeStyle=q.color;g.lineWidth=q.width||2;g.setLineDash(q.dash||[]);g.beginPath();g.moveTo(X(q.x1),Y(q.y1));g.lineTo(X(q.x2),Y(q.y2));g.stroke();g.setLineDash([]);});
+  if(o.extra)o.extra(g,X,Y);
+  g.restore();
+  (o.arrows||[]).forEach(a=>{arrow(g,X(a.x1),Y(a.y1),X(a.x2),Y(a.y2),a.color,a.width||2.2);if(a.label)label(g,a.label,X(a.x2)+6,Y(a.y2)-8,a.color,'left',true);});
+  (o.pts||[]).forEach(p=>{g.beginPath();g.arc(X(p.x),Y(p.y),p.r||5,0,7);
+    if(p.open){g.fillStyle=css('--card');g.fill();g.strokeStyle=p.color;g.lineWidth=2;g.stroke();}else{g.fillStyle=p.color;g.fill();g.strokeStyle=css('--card');g.lineWidth=1.5;g.stroke();}
+    if(p.label)label(g,p.label,X(p.x)+(p.align==='right'?-8:8),Y(p.y)-10,p.color,p.align||'left',true);});
+  return {X,Y,g};
+}
+
+/* ---- 3D surface z=f(x,y) (or parametric o.P), drag to rotate. o: f, x:[a,b], y:[c,d] (box), z:[lo,hi] (clip), n (grid), view {yaw,elev}, psurfs[{P,s,t,color,alpha}],
+   f2 (second surface, e.g. tangent plane), curves3d[{pts:[[x,y,z]...],color,width}], pts3d[{p:[x,y,z],color,label}],
+   arrows3d[{from,to,color,label}], labels {x,y,z}, alpha, mask(x,y)->bool ---- */
+function surface(cv,o){
+  if(!cv._view){cv._view=Object.assign({yaw:-0.65,elev:0.45},o.view||{});attachDrag(cv);}
+  cv._o=o;const s=setup(cv);if(!s)return;const {g,W,H}=s;const v=cv._view;
+  const [xa,xb]=o.x,[ya,yb]=o.y;let [za,zb]=o.z;
+  const nx=x=>2*(x-xa)/(xb-xa)-1, ny=y=>2*(y-ya)/(yb-ya)-1, zs=o.zscale||0.8, nz=z=>zs*(2*(z-za)/(zb-za)-1);
+  const cy=Math.cos(v.yaw),sy=Math.sin(v.yaw),ce=Math.cos(v.elev),se=Math.sin(v.elev);
+  const sc=Math.min(W,H)*0.33, ox=W/2, oy=H/2+H*0.03;
+  function P(x,y,z){const X=nx(x),Y=ny(y),Z=nz(z);const u=X*cy-Y*sy,d=X*sy+Y*cy;return [ox+sc*u, oy-sc*(Z*ce+d*se), d*ce-Z*se];}
+  // axes box floor + axes
+  g.lineWidth=1;g.strokeStyle=css('--grid');
+  const fl=[[xa,ya],[xb,ya],[xb,yb],[xa,yb],[xa,ya]].map(q=>P(q[0],q[1],za));
+  g.beginPath();fl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  const ax=[[P(xa,ya,za),P(xb,ya,za),o.labels?o.labels.x:'x'],[P(xa,ya,za),P(xa,yb,za),o.labels?o.labels.y:'y'],[P(xa,ya,za),P(xa,ya,zb),o.labels?o.labels.z:'z']];
+  ax.forEach(a=>{arrow(g,a[0][0],a[0][1],a[1][0],a[1][1],css('--axis'),1.3,6);label(g,a[2],a[1][0]+(a[1][0]>a[0][0]?6:-6),a[1][1]-6,css('--muted'),a[1][0]>a[0][0]?'left':'right');});
+  const quads=[];
+  function addGrid(pt,N,M,col,alpha,isMain){const G=[];
+    for(let i=0;i<=N;i++){G[i]=[];for(let j=0;j<=M;j++){const q=pt(i/N,j/M);const ok=q&&q.every(isFinite)&&q[2]>=za-1e-9&&q[2]<=zb+1e-9&&(!o.mask||o.mask(q[0],q[1]));G[i][j]={q,ok};}}
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const c=[G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]];if(c.some(q=>!q.ok))continue;
+      const pp=c.map(q=>P(q.q[0],q.q[1],q.q[2]));const zm=(c[0].q[2]+c[1].q[2]+c[2].q[2]+c[3].q[2])/4;
+      quads.push({pp,depth:(pp[0][2]+pp[1][2]+pp[2][2]+pp[3][2])/4,fill:col?col:ramp((zm-za)/(zb-za)),alpha,isMain});}}
+  function addSurf(f,col,alpha,isMain){const N=o.n||28;addGrid((u,w)=>{const x=xa+(xb-xa)*u,y=ya+(yb-ya)*w;return [x,y,f(x,y)];},N,N,col,alpha,isMain);}
+  // parametric piece: {P:(s,t)=>[x,y,z], s:[a,b], t:[c,d], n, m, color (css var; omit for height colours), alpha}
+  function addParam(q,isMain){const [sa,sb]=q.s,[ta,tb]=q.t;addGrid((u,w)=>q.P(sa+(sb-sa)*u,ta+(tb-ta)*w),q.n||24,q.m||48,q.color?css(q.color):null,q.alpha||(isMain?0.92:0.5),isMain);}
+  if(o.f)addSurf(o.f,null,o.alpha||0.92,true);
+  if(o.P)addParam(Object.assign({alpha:o.alpha||0.92},o.P),true);
+  if(o.f2)addSurf(o.f2,css(o.f2color||'--warm'),o.f2alpha||0.55,false);
+  (o.surfs||[]).forEach(q=>addSurf(q.f,css(q.color),q.alpha||0.5,false));
+  (o.psurfs||[]).forEach(q=>addParam(q,false));
+  quads.sort((a,b)=>b.depth-a.depth);
+  const line=css('--card');
+  quads.forEach(q=>{g.globalAlpha=q.alpha;g.fillStyle=q.fill;g.beginPath();q.pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+    g.globalAlpha=q.isMain?0.35:0.2;g.strokeStyle=line;g.lineWidth=0.6;g.stroke();});
+  g.globalAlpha=1;
+  (o.curves3d||[]).forEach(c=>{g.strokeStyle=c.color;g.lineWidth=c.width||2.6;g.setLineDash(c.dash||[]);g.beginPath();c.pts.forEach((q,i)=>{const p=P(q[0],q[1],q[2]);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.stroke();g.setLineDash([]);});
+  (o.arrows3d||[]).forEach(a=>{const p=P(...a.from),q=P(...a.to);arrow(g,p[0],p[1],q[0],q[1],a.color,2.4);if(a.label)label(g,a.label,q[0]+6,q[1]-8,a.color,'left',true);});
+  (o.pts3d||[]).forEach(t=>{const p=P(...t.p);g.beginPath();g.arc(p[0],p[1],t.r||5,0,7);g.fillStyle=t.color;g.fill();g.strokeStyle=css('--card');g.lineWidth=1.5;g.stroke();if(t.label)label(g,t.label,p[0]+8,p[1]-10,t.color,'left',true);});
+  g.fillStyle=css('--muted');g.font='11px Inter, system-ui, sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('drag to rotate',W-8,H-6);
+}
+function attachDrag(cv){cv.classList.add('drag');let d=null;
+  cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,yaw:cv._view.yaw,elev:cv._view.elev};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!d)return;cv._view.yaw=d.yaw-(e.clientX-d.x)*0.01;cv._view.elev=Math.max(-0.2,Math.min(1.45,d.elev+(e.clientY-d.y)*0.01));surface(cv,cv._o);});
+  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{d=null;}));}
+
+/* ---- contour map of f(x,y). o: f, x,y ranges, levels [..], labels (bool), equal, plus any axes2d options (pts, arrows, curves, param) ---- */
+function contour(cv,o){
+  const base=Object.assign({xmin:o.x[0],xmax:o.x[1],ymin:o.y[0],ymax:o.y[1]},o);
+  base.extra=function(g,X,Y){
+    const N=o.n||120,[xa,xb]=[base.xmin,base.xmax],[ya,yb]=[base.ymin,base.ymax];const F=[];
+    for(let i=0;i<=N;i++){F[i]=[];for(let j=0;j<=N;j++)F[i][j]=o.f(xa+(xb-xa)*i/N,ya+(yb-ya)*j/N);}
+    const L=o.levels,lo=Math.min(...L),hi=Math.max(...L);
+    L.forEach(c=>{g.strokeStyle=o.color?css(o.color):ramp(hi>lo?(c-lo)/(hi-lo):0.5);g.lineWidth=1.8;g.beginPath();
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+        const x0=xa+(xb-xa)*i/N,x1=xa+(xb-xa)*(i+1)/N,y0=ya+(yb-ya)*j/N,y1=ya+(yb-ya)*(j+1)/N;
+        const v=[F[i][j],F[i+1][j],F[i+1][j+1],F[i][j+1]],P=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],e=[];
+        if(v.some(q=>!isFinite(q)))continue;
+        for(let k=0;k<4;k++){const a=v[k]-c,b=v[(k+1)%4]-c;if((a<0)!==(b<0)){const t=a/(a-b),A=P[k],B=P[(k+1)%4];e.push([A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1])]);}}
+        for(let k=0;k+1<e.length;k+=2){g.moveTo(X(e[k][0]),Y(e[k][1]));g.lineTo(X(e[k+1][0]),Y(e[k+1][1]));}}
+      g.stroke();});
+    if(o.extra2)o.extra2(g,X,Y);
+  };
+  return axes2d(cv,base);
+}
+
+/* ---- vector field F(x,y) -> [u,v]. o: F, x,y ranges, n (arrows per side), plus axes2d options ---- */
+function field(cv,o){
+  const base=Object.assign({xmin:o.x[0],xmax:o.x[1],ymin:o.y[0],ymax:o.y[1],equal:true},o);
+  base.extra=function(g,X,Y){const n=o.n||13,[xa,xb]=o.x,[ya,yb]=o.y,h=Math.min((xb-xa),(yb-ya))/n;let mx=0;const A=[];
+    for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const x=xa+(xb-xa)*i/n,y=ya+(yb-ya)*j/n,F=o.F(x,y);const m=Math.hypot(F[0],F[1]);if(isFinite(m)){A.push([x,y,F,m]);mx=Math.max(mx,m);}}
+    A.forEach(([x,y,F,m])=>{if(m<1e-12)return;const L=0.42*h*(o.uniform?1:Math.sqrt(m/mx))/m;
+      arrow(g,X(x-F[0]*L),Y(y-F[1]*L),X(x+F[0]*L),Y(y+F[1]*L),ramp(m/mx),1.6,5);});
+    if(o.extra2)o.extra2(g,X,Y);};
+  return axes2d(cv,base);
+}
+
+function mount(id,draw){const el=document.getElementById(id);if(!el)return;const f=()=>draw(el);redraws.push(f);f();return f;}
+function slider(id,cb){const el=document.getElementById(id);if(el)el.addEventListener('input',cb);return el;}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>redraws.forEach(f=>f()),120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraws.forEach(f=>f()));
+document.addEventListener('DOMContentLoaded',()=>{ // highlight current section in rail
+  const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];if(!('IntersectionObserver' in window)||!links.length)return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-20% 0px -70% 0px'});
+  links.forEach(a=>{const s=document.getElementById(a.getAttribute('href').slice(1));if(s)io.observe(s);});});
+return {css,fmt,range,mix,ramp,arrow,label,axes2d,surface,contour,field,mount,slider,redraw:()=>redraws.forEach(f=>f())};
+})();
+</script>
+<script>
+/* ===== B3 phase-diagram figures (canvas, colours only through CSS variables) ===== */
+(function(){
+const {css,fmt,mix,label,arrow}=MV;
+const $=id=>document.getElementById(id);
+const redraws=[];
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>redraws.forEach(f=>f()),120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraws.forEach(f=>f()));
+function mount(id,draw){const el=$(id);if(!el)return null;const f=()=>draw(el);redraws.push(f);f();return f;}
+const f1=v=>fmt(v,1), f0=v=>fmt(v,0);
+const pct=v=>fmt(100*v,1)+'%';
+function cols(){const card=css('--card');return {
+  card, ink:css('--ink'), muted:css('--muted'), line:css('--line'), grid:css('--grid'), axis:css('--axis'),
+  acc:css('--accent'), c2:css('--c2'), c3:css('--c3'), warm:css('--warm'), prev:css('--prev'), c4:css('--c4'),
+  fL:mix(card,css('--accent'),.16), fA:mix(card,css('--c3'),.22), fB:mix(card,css('--warm'),.24), fC:mix(card,css('--c4'),.22),
+  mA:mix(card,css('--c3'),.55), mB:mix(card,css('--warm'),.62), mL:mix(card,css('--accent'),.22), mC:mix(card,css('--c4'),.5)};}
+
+/* ---- canvas frame with data axes ---- */
+function frame(cv,o){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const C=cols();g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='11px Inter, system-ui, sans-serif';
+  const pl=o.pl!==undefined?o.pl:46,pr=o.pr!==undefined?o.pr:12,pt=o.pt!==undefined?o.pt:12,pb=o.pb!==undefined?o.pb:34;
+  const [xa,xb]=o.x,[ya,yb]=o.y;
+  const X=v=>pl+(v-xa)/(xb-xa)*(W-pl-pr), Y=v=>pt+(yb-v)/(yb-ya)*(H-pt-pb);
+  const iX=px=>xa+(px-pl)/(W-pl-pr)*(xb-xa), iY=py=>yb-(py-pt)/(H-pt-pb)*(yb-ya);
+  const F={g,W,H,X,Y,iX,iY,pl,pr,pt,pb,C,o};
+  F.clip=()=>{g.save();g.beginPath();g.rect(pl,pt,W-pl-pr,H-pt-pb);g.clip();};
+  F.axes=()=>{
+    g.strokeStyle=C.axis;g.lineWidth=1.2;g.strokeRect(pl,pt,W-pl-pr,H-pt-pb);
+    g.fillStyle=C.muted;g.font='11px Inter, system-ui, sans-serif';
+    if(o.xt){g.textAlign='center';g.textBaseline='top';for(let v=Math.ceil(xa/o.xt)*o.xt;v<=xb+1e-9;v+=o.xt){g.beginPath();g.moveTo(X(v),H-pb);g.lineTo(X(v),H-pb+4);g.stroke();g.fillText(fmt(v,1),X(v),H-pb+6);}}
+    if(o.yt){g.textAlign='right';g.textBaseline='middle';for(let v=Math.ceil(ya/o.yt)*o.yt;v<=yb+1e-9;v+=o.yt){g.beginPath();g.moveTo(pl-4,Y(v));g.lineTo(pl,Y(v));g.stroke();g.fillText(fmt(v,1),pl-6,Y(v));}}
+    if(o.xlabel){g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xlabel,W-pr,H-2);}
+    if(o.ylabel){g.save();g.translate(11,pt+(H-pt-pb)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';g.fillText(o.ylabel,0,0);g.restore();}
+    if(o.left){g.textAlign='left';g.textBaseline='bottom';g.fillText(o.left,pl,H-2);}
+  };
+  F.poly=(pts,fill)=>{g.fillStyle=fill;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.closePath();g.fill();};
+  F.line=(pts,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w||2;g.setLineDash(dash||[]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);};
+  F.txt=(t,x,y,col,al,b)=>label(g,t,X(x),Y(y),col||C.ink,al||'center',b);
+  F.dot=(x,y,col,r,open)=>{g.beginPath();g.arc(X(x),Y(y),r||5,0,7);if(open){g.fillStyle=C.card;g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();}else{g.fillStyle=col;g.fill();g.strokeStyle=C.card;g.lineWidth=1.5;g.stroke();}};
+  cv._F=F;return F;
+}
+const samp=(f,a,b,n)=>Array.from({length:(n||80)+1},(_,i)=>{const t=a+(b-a)*i/(n||80);return t;}).map(f);
+
+/* ---- draggable data point (pointer + arrow keys) ---- */
+function draggable(cv,get,set,redraw,step){
+  cv.classList.add('drag');cv.tabIndex=0;let on=false;
+  const mv=e=>{const F=cv._F;if(!F)return;const r=cv.getBoundingClientRect();set(F.iX(e.clientX-r.left),F.iY(e.clientY-r.top));redraw();};
+  cv.addEventListener('pointerdown',e=>{on=true;cv.setPointerCapture(e.pointerId);mv(e);});
+  cv.addEventListener('pointermove',e=>{if(on)mv(e);});
+  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{on=false;}));
+  cv.addEventListener('keydown',e=>{const p=get(),s=step||[1,5];let d=null;
+    if(e.key==='ArrowLeft')d=[-s[0],0];else if(e.key==='ArrowRight')d=[s[0],0];else if(e.key==='ArrowUp')d=[0,s[1]];else if(e.key==='ArrowDown')d=[0,-s[1]];
+    if(d){e.preventDefault();set(p[0]+d[0],p[1]+d[1]);redraw();}});
+}
+
+/* ---- tie line + lever arms drawn on a diagram ---- */
+
+/* ======================= shared helpers (B2) ======================= */
+function plain(cv){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const C=cols();g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='11px Inter, system-ui, sans-serif';return {g,W,H,C};}
+function rgbOf(s){s=s.trim();if(s[0]==='#'){let c=s.slice(1);if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.substr(i,2),16));}
+  const m=s.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[0,0,0];}
+function rnd(seed){let s=seed>>>0||1;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function circ(g,x,y,r,fill,stroke,lw){g.beginPath();g.arc(x,y,r,0,7);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke();}}
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r;}
+function seg(attr,cb){const bs=document.querySelectorAll('['+attr+']');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.getAttribute(attr));}));}
+function dline(g,x1,y1,x2,y2,col,w,dash){g.strokeStyle=col;g.lineWidth=w||1.5;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);}
+function dbl(g,x1,y1,x2,y2,col){arrow(g,x1,y1,x2,y2,col,1.4,7);arrow(g,x2,y2,x1,y1,col,1.4,7);}
+
+/* ======================= §1 liquid vs solid ======================= */
+mount('f-liqsol',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;
+  const pw=(W-30)/2,ph=H-34,r=Math.max(4,Math.min(pw,ph)/17);
+  [[10,'Liquid',false],[20+pw,'Solid',true]].forEach(([x0,name,cry])=>{
+    g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(x0,6,pw,ph);
+    g.save();g.beginPath();g.rect(x0,6,pw,ph);g.clip();
+    if(cry){const dx=2*r,dy=Math.sqrt(3)*r;for(let j=0;j*dy<ph+dy;j++)for(let i=-1;i*dx<pw+dx;i++){circ(g,x0+r+i*dx+(j%2?r:0),6+r+j*dy,r*.96,mix(C.card,C.warm,.55),C.warm,1);}}
+    else{const R=rnd(7),pts=[];for(let k=0;k<4000&&pts.length<400;k++){const x=x0+R()*pw,y=6+R()*ph;if(pts.every(p=>(p[0]-x)**2+(p[1]-y)**2>(2.12*r)**2))pts.push([x,y]);}
+      pts.forEach(p=>circ(g,p[0],p[1],r*.96,mix(C.card,C.c2,.35),C.c2,1));}
+    g.restore();label(g,name,x0+pw/2,H-12,C.ink,'center',true);});
+});
+
+/* ======================= §1 nucleation and growth ======================= */
+(function(){const sl=$('grow-t');
+  const R=rnd(11),N=16,S=[];for(let i=0;i<N;i++)S.push({x:.05+.9*R(),y:.05+.9*R(),t0:.45*R()*R(),th:Math.PI*R(),hue:i%4});
+  const v=.9;let tmax=0;
+  // largest arrival time over a coarse grid
+  for(let a=0;a<=40;a++)for(let b=0;b<=25;b++){const x=a/40,y=b/25;let m=1e9;S.forEach(s=>{const d=Math.hypot((x-s.x)*1.6,y-s.y);m=Math.min(m,s.t0+d/v);});tmax=Math.max(tmax,m);}
+  const draw=mount('f-grow',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;const t=(+sl.value)/100*tmax*1.02;
+    const st=2,w=Math.ceil(W/st),h=Math.ceil(H/st);const img=g.createImageData(w,h);const dpr=1;
+    const liq=rgbOf(mix(C.card,css('--accent'),.10)),ink=rgbOf(C.ink);
+    const hues=[css('--accent'),css('--c3'),css('--warm'),css('--c4')];
+    const gc=S.map((s,i)=>rgbOf(mix(C.card,hues[s.hue],.28+.12*(i%3))));const lc=S.map((s,i)=>rgbOf(mix(C.card,hues[s.hue],.7)));
+    const own=new Int16Array(w*h);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i/w,y=j/h;let m=1e9,k=-1;
+      for(let q=0;q<N;q++){const s=S[q];const a=s.t0+Math.hypot((x-s.x)*W/H,y-s.y)/v;if(a<m){m=a;k=q;}}
+      own[j*w+i]=(m<=t)?k:-1;}
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=own[j*w+i];let c=liq;
+      if(k>=0){const s=S[k];const u=((i*st)*Math.cos(s.th)+(j*st)*Math.sin(s.th))/7;c=(u-Math.floor(u))<.22?lc[k]:gc[k];
+        const kr=i+1<w?own[j*w+i+1]:k,kd=j+1<h?own[(j+1)*w+i]:k;if((kr>=0&&kr!==k)||(kd>=0&&kd!==k))c=ink;}
+      const p=4*(j*w+i);img.data[p]=c[0];img.data[p+1]=c[1];img.data[p+2]=c[2];img.data[p+3]=255;}
+    const oc=document.createElement('canvas');oc.width=w;oc.height=h;oc.getContext('2d').putImageData(img,0,0);
+    g.imageSmoothingEnabled=false;g.drawImage(oc,0,0,w*st,h*st);
+    let solid=0,born=0;for(let q=0;q<own.length;q++)if(own[q]>=0)solid++;S.forEach(s=>{if(s.t0<=t)born++;});
+    const fs=solid/own.length;
+    $('grow-out').innerHTML=`Nuclei formed: <b>${born}</b> of ${N} · solid: <b>${fmt(100*fs,0)} %</b> · `+(fs<.02?'liquid with the first nuclei':fs<.97?'crystals growing in random orientations':'grain structure: every crystal has met its neighbours');
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+
+/* ======================= §2 cooling curve ======================= */
+(function(){const sl=$('cool-dT');
+  const draw=mount('f-cool',cv=>{const dT=+sl.value;const F=frame(cv,{x:[0,100],y:[-50,60],xlabel:'time →',ylabel:'temperature',pl:30,pb:22});if(!F)return;const {C,g}=F;
+    const t1=30,t2=t1+4,t3=72;
+    // liquid branch: smooth fall from 55 to -dT at t1
+    const L=t=>{const s=t/t1;return 55-(55+dT)*(1-Math.pow(1-s,1.6));};
+    const pts=[];for(let t=0;t<=t1;t+=.5)pts.push([t,L(t)]);
+    for(let t=t1;t<=t2;t+=.25){const s=(t-t1)/(t2-t1);pts.push([t,-dT*(1-Math.sin(s*Math.PI/2))]);}
+    pts.push([t3,0]);for(let t=t3;t<=100;t+=.5){const s=(t-t3)/(100-t3);pts.push([t,-45*(1-Math.pow(1-s,1.5))]);}
+    F.line([[0,0],[100,0]],C.muted,1.2,[6,4]);F.txt('Tₘ',98,4,C.muted,'right',true);
+    F.line(pts,C.acc,2.6);
+    F.dot(t1,-dT,C.c2,5);
+    const {X,Y}=F;dbl(g,X(t1-6),Y(0),X(t1-6),Y(-dT),C.c2);label(g,'ΔT',X(t1-7.5),Y(-dT/2),C.c2,'right',true);
+    F.txt('liquid cooling',12,48,C.ink,'left');F.txt('freezing at Tₘ',(t2+t3)/2,8,C.ink,'center');F.txt('solid cooling',96,-30,C.ink,'right');
+    F.txt('first nuclei',t1+3,-dT-6,C.c2,'left',true);
+    $('cool-out').innerHTML=`Degree of supercooling <b>ΔT = T<sub>m</sub> − T = ${dT} K</b> before the first nuclei form; latent heat then brings the metal back to T<sub>m</sub>.`;
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+
+/* ======================= §2 homogeneous vs heterogeneous ======================= */
+function homhet(cv,labels){const P=plain(cv);if(!P)return;const {g,W,H,C}=P;
+  const bw=Math.min((W-50)/2,(H-40)*1.15),bh=Math.min(H-40,bw*.85);const y0=8;
+  [[W/4-bw/2+5,'homogeneous nucleation'],[3*W/4-bw/2-5,'heterogeneous nucleation']].forEach(([x0,name],k)=>{
+    g.fillStyle=mix(C.card,css('--accent'),.10);g.fillRect(x0,y0,bw,bh);g.strokeStyle=C.acc;g.lineWidth=5;g.strokeRect(x0,y0,bw,bh);
+    const sol=mix(C.card,C.c3,.6);
+    if(k===0){circ(g,x0+bw*.5,y0+bh*.55,bh*.16,sol,C.c3,1.5);}
+    else{const xr=x0+bw-2.5,cy=y0+bh*.6,R=bh*.2;g.beginPath();g.ellipse(xr,cy,R*.55,R,0,Math.PI/2,3*Math.PI/2);g.closePath();g.fillStyle=sol;g.fill();g.strokeStyle=C.c3;g.lineWidth=1.5;g.stroke();}
+    label(g,'liquid',x0+10,y0+16,C.ink,'left');label(g,'solid',k?x0+bw-bh*.22-6:x0+bw*.5,k?y0+bh*.6:y0+bh*.55+bh*.16+12,C.c3,k?'right':'center',true);
+    label(g,name,x0+bw/2,y0+bh+18,C.ink,'center',true);});
+}
+mount('f-homhet',cv=>homhet(cv));
+
+/* ======================= §3 Gibbs free energy vs T ======================= */
+(function(){const sl=$('gibbs-T');const Tm=60;
+  const GS=T=>70-0.45*T, GL=T=>(70-0.45*Tm)+(-1.05)*(T-Tm);
+  const draw=mount('f-gibbs',cv=>{const T=+sl.value;const F=frame(cv,{x:[0,100],y:[0,90],xlabel:'temperature T →',ylabel:'free energy G',pl:30,pb:22});if(!F)return;const {C,g,X,Y}=F;
+    F.clip();F.line([[0,GS(0)],[100,GS(100)]],C.c3,2.6);F.line([[0,GL(0)],[100,GL(100)]],C.acc,2.6);g.restore();
+    F.line([[Tm,0],[Tm,GS(Tm)]],C.muted,1.2,[5,4]);F.txt('Tₘ',Tm,4,C.muted,'center',true);
+    F.txt('G solid',8,GS(8)-5,C.c3,'left',true);F.txt('G liquid',4,Math.min(86,GL(4))-1,C.acc,'left',true);
+    const a=GS(T),b=GL(T);if(Math.abs(a-b)>1.5){arrow(g,X(T),Y(b),X(T),Y(a),C.c2,2,7);}
+    F.dot(T,Math.min(a,b),C.c2,5);
+    const d=Tm-T;
+    $('gibbs-out').innerHTML=d>0?`T is <b>${d} units below T<sub>m</sub></b>: the solid has the lower G, so freezing lowers G. Gap ΔG = ${fmt(Math.abs(a-b),1)} (∝ ΔT).`:d<0?`T is <b>${-d} units above T<sub>m</sub></b>: the liquid has the lower G, so the solid would melt.`:`<b>T = T<sub>m</sub></b>: equal G, no driving force either way.`;
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+
+/* ======================= §4 sphere ======================= */
+mount('f-sphere',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;
+  g.fillStyle=mix(C.card,css('--warm'),.12);g.fillRect(8,6,W-16,H-12);
+  const R=Math.min(H*.32,W*.16),cx=W*.42,cy=H*.52;circ(g,cx,cy,R,mix(C.card,C.warm,.45),C.warm,2);
+  arrow(g,cx,cy,cx+R*.72,cy-R*.69,C.ink,1.6,7);label(g,'r',cx+R*.3,cy-R*.5,C.ink,'center',true);
+  label(g,'solid',cx-R*.35,cy+R*.35,C.ink,'center',true);label(g,'liquid',W-20,22,C.ink,'right',true);
+  label(g,'volume = (4/3)πr³',16,24,C.ink,'left');arrow(g,70,32,cx-R*.5,cy-R*.3,C.muted,1.2,6);
+  label(g,'solid-liquid interface',W-20,H-44,C.ink,'right');label(g,'area = 4πr²',W-20,H-26,C.ink,'right');arrow(g,W-120,H-50,cx+R*.95,cy+R*.3,C.muted,1.2,6);
+});
+
+/* ======================= §4/§5/§6 ΔG-r curves ======================= */
+const GT=(r,gv,s)=>(4*Math.PI*r*r+4/3*Math.PI*r*r*r*gv)*(s===undefined?1:s);
+function nucAxes(cv,ymax,ymin){return frame(cv,{x:[0,3.2],y:[ymin,ymax],pl:30,pb:22,pt:10,xlabel:'radius r →'});}
+function signs(F){const {g,X,Y,C}=F;g.fillStyle=C.muted;g.font='600 13px Inter, system-ui, sans-serif';g.textAlign='right';g.textBaseline='middle';
+  g.fillText('+',F.pl-8,F.pt+10);g.fillText('0',F.pl-8,Y(0));g.fillText('−',F.pl-8,F.H-F.pb-10);
+  F.line([[0,0],[3.2,0]],C.axis,1.4);
+  g.save();g.translate(11,F.pt+(F.H-F.pt-F.pb)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.font='11px Inter, system-ui, sans-serif';g.fillText('free energy change ΔG',0,0);g.restore();}
+(function(){const st={r:.9};const gv=-1.5,rs=-2/gv,Gs=GT(rs,gv);
+  const draw=mount('f-nuc',cv=>{const F=nucAxes(cv,14,-14);if(!F)return;const {C,g,X,Y}=F;signs(F);
+    const xs=[];for(let r=0;r<=3.2;r+=.02)xs.push(r);
+    F.clip();F.line(xs.map(r=>[r,4*Math.PI*r*r]),C.c2,2,[6,4]);F.line(xs.map(r=>[r,4/3*Math.PI*r*r*r*gv]),C.acc,2,[6,4]);F.line(xs.map(r=>[r,GT(r,gv)]),C.c3,2.8);g.restore();
+    F.line([[rs,-14],[rs,14]],C.muted,1.2,[4,4]);
+    F.txt('4πr²γ (surface)',1.05,13,C.c2,'left',true);F.txt('(4/3)πr³ΔGᵥ (volume)',1.25,-12.6,C.acc,'left',true);F.txt('total ΔG',2.12,2.2,C.c3,'left',true);
+    dbl(g,X(rs+.12),Y(0),X(rs+.12),Y(Gs),C.ink);label(g,'ΔG*',X(rs+.18),Y(Gs/2),C.ink,'left',true);
+    arrow(g,X(0),Y(-1.6),X(rs),Y(-1.6),C.ink,1.2,6);label(g,'r*',X(rs/2),Y(-2.6),C.ink,'center',true);
+    label(g,'← nuclei shrink',X(rs)-6,Y(-6),C.muted,'right',true);label(g,'nuclei grow →',X(rs)+6,Y(-6),C.muted,'left',true);
+    const r=st.r,G=GT(r,gv);F.dot(r,Math.max(-14,G),C.c2,6.5);
+    const sl=8*Math.PI*r+4*Math.PI*r*r*gv;
+    $('nuc-out').innerHTML=`r = <b>${fmt(r/rs,2)} r*</b> · ΔG<sub>T</sub> = ${fmt(G/Gs,2)} ΔG* · `+(Math.abs(r-rs)<.03?'<b>at the crest</b>: critical nucleus, adding or removing atoms both lower ΔG<sub>T</sub>':sl>0?'adding atoms <b>raises</b> ΔG<sub>T</sub>: this embryo tends to <b>shrink</b>':'adding atoms <b>lowers</b> ΔG<sub>T</sub>: this nucleus <b>grows</b>');
+  });
+  const cv=$('f-nuc');if(cv)draggable(cv,()=>[st.r,0],(x)=>{st.r=Math.max(.05,Math.min(3.1,x));},draw,[.05,0]);
+})();
+(function(){const sl=$('temp-k');const g1=-1.2;
+  const draw=mount('f-temp',cv=>{const k=(+sl.value)/100,g2=g1*k;const F=nucAxes(cv,15,-6);if(!F)return;const {C,g,X,Y}=F;signs(F);
+    const xs=[];for(let r=0;r<=3.2;r+=.02)xs.push(r);
+    F.clip();F.line(xs.map(r=>[r,GT(r,g1)]),C.muted,2.4);F.line(xs.map(r=>[r,GT(r,g2)]),C.acc,2.8);g.restore();
+    [[g1,C.muted,'T₁ (small ΔT)'],[g2,C.acc,'T₂ (larger ΔT)']].forEach(([gv,col,nm],i)=>{const rs=-2/gv,Gs=GT(rs,gv);
+      if(Gs<15){F.line([[rs,0],[rs,Gs]],col,1.2,[4,4]);F.dot(rs,Gs,col,4.5);label(g,nm,X(rs)+(i?-8:8),Y(Gs)-12,col,i?'right':'left',true);
+        label(g,i?'r₂*':'r₁*',X(rs),Y(0)+12,col,'center',true);}});
+    const rr=1/k;$('temp-out').innerHTML=`ΔT at T₂ = <b>${fmt(k,2)} ×</b> ΔT at T₁ · r₂*/r₁* = <b>${fmt(rr,2)}</b> · ΔG₂*/ΔG₁* = <b>${fmt(rr*rr,2)}</b>`;
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+const Sth=th=>(2+Math.cos(th))*(1-Math.cos(th))**2/4;
+(function(){const sl=$('het-th');const gv=-1.5,rs=-2/gv,Gs=GT(rs,gv);
+  const draw=mount('f-het',cv=>{const th=(+sl.value)*Math.PI/180,S=Sth(th);const F=nucAxes(cv,9,-6);if(!F)return;const {C,g,X,Y}=F;signs(F);
+    const xs=[];for(let r=0;r<=3.2;r+=.02)xs.push(r);
+    F.clip();F.line(xs.map(r=>[r,GT(r,gv)]),C.c2,2.6);F.line(xs.map(r=>[r,GT(r,gv,S)]),C.acc,2.8);g.restore();
+    F.line([[rs,-6],[rs,9]],C.muted,1.2,[4,4]);label(g,'r*',X(rs),Y(9)+8,C.ink,'center',true);
+    dbl(g,X(rs+.5),Y(0),X(rs+.5),Y(Gs),C.c2);label(g,'ΔG*hom',X(rs+.56),Y(Gs*.7),C.c2,'left',true);
+    if(S*Gs>.6){dbl(g,X(rs-.12),Y(0),X(rs-.12),Y(S*Gs),C.acc);}label(g,'ΔG*het',X(rs-.18),Y(Math.max(S*Gs,.6)/2+.4),C.acc,'right',true);
+    label(g,'homogeneous',X(2.25),Y(-4.6),C.c2,'center',true);label(g,'heterogeneous',X(2.6),Y(Math.max(-5,GT(2.6,gv,S))+1.1),C.acc,'center',true);
+    // inset: cap on a surface
+    const ix=F.W-118,iy=F.pt+8,iw=104,ih=62;g.fillStyle=mix(C.card,css('--accent'),.08);g.fillRect(ix,iy,iw,ih);g.strokeStyle=C.line;g.strokeRect(ix,iy,iw,ih);
+    const by=iy+ih-14;g.fillStyle=C.muted;g.fillRect(ix,by,iw,14);const R=22,cx=ix+iw/2,cyc=by+R*Math.cos(th);
+    g.save();g.beginPath();g.rect(ix,iy,iw,by-iy);g.clip();circ(g,cx,cyc,R,mix(C.card,C.c3,.6),C.c3,1.5);g.restore();
+    label(g,`θ = ${sl.value}°`,ix+4,iy+10,C.ink,'left',true);
+    $('het-out').innerHTML=`Contact angle θ = <b>${sl.value}°</b> · shape factor S(θ) = <b>${fmt(S,3)}</b> · ΔG*<sub>het</sub> = ${fmt(S,3)} × ΔG*<sub>hom</sub>, same r*`;
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+mount('f-tq4',cv=>{const gv=-1.5,rs=-2/gv,Gs=GT(rs,gv);const F=nucAxes(cv,14,-14);if(!F)return;const {C,g,X,Y}=F;signs(F);
+  const xs=[];for(let r=0;r<=3.2;r+=.02)xs.push(r);
+  F.clip();F.line(xs.map(r=>[r,4*Math.PI*r*r]),C.ink,2,[6,4]);F.line(xs.map(r=>[r,4/3*Math.PI*r*r*r*gv]),C.ink,2,[6,4]);F.line(xs.map(r=>[r,GT(r,gv)]),C.ink,2,[6,4]);g.restore();
+  F.line([[rs,-14],[rs,14]],C.muted,1.2,[4,4]);
+  F.txt('4πr²γ',1.2,12.5,C.ink,'left',true);F.txt('(4/3)πr³ΔGᵥ',1.25,-12.6,C.ink,'left',true);F.txt('ΔG(total)',2.12,2.2,C.ink,'left',true);
+  dbl(g,X(rs+.1),Y(0),X(rs+.1),Y(Gs),C.ink);label(g,'ΔG*',X(rs+.16),Y(Gs/2),C.ink,'left',true);
+  arrow(g,X(0),Y(-1.6),X(rs),Y(-1.6),C.ink,1.2,6);label(g,'r*',X(rs/2),Y(-2.6),C.ink,'center',true);
+  label(g,'← nuclei shrink',X(rs)-6,Y(-6),C.ink,'right');label(g,'nuclei grow →',X(rs)+6,Y(-6),C.ink,'left');
+});
+
+/* ======================= §7 cast ingot ======================= */
+(function(){let mode='all';
+  const R=rnd(23);const shell=.075;const SH=[];for(let i=0;i<170;i++){const w=R();let x,y;
+    if(w<.36){x=-1+shell*R();y=1.5*R();}else if(w<.72){x=1-shell*R();y=1.5*R();}else{x=-1+2*R();y=shell*R();}SH.push([x,y,R()]);}
+  const cut=n=>{const a=[0];let u=0;while(u<1){u+=.035+.07*R();a.push(Math.min(1,u));}return a;};
+  const CL=cut(),CR=cut(),CB=cut();const shadeL=CL.map(()=>R()),shadeR=CR.map(()=>R()),shadeB=CB.map(()=>R());
+  const idx=(arr,u)=>{let k=0;while(k<arr.length-1&&u>arr[k+1])k++;return k;};
+  const draw=mount('f-cast',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;
+    const top=26,bot=H-34,hpx=bot-top,wpx=hpx/1.5*2>W-90?W-90:hpx/1.5*2;const x0=(W-wpx)/2;
+    const toX=x=>x0+(x+1)/2*wpx,toY=y=>bot-(y/1.5)*hpx;
+    const st=2,w=Math.ceil(wpx/st),h=Math.ceil(hpx/st);const img=g.createImageData(w,h);const id=new Int32Array(w*h);const sh=new Float32Array(w*h);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=-1+2*(i+.5)/w,y=1.5*(1-(j+.5)/h);const dl=x+1,dr=1-x,db=y;let k,s;
+      if(Math.min(dl,dr,db)<shell){let m=1e9;SH.forEach((p,q)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<m){m=d;k=q;}});s=SH[k][2];k=k+1;}
+      else if(db<=dl&&db<=dr){const u=(x+1)/2+.012*Math.sin(db*10+x*7);const q=idx(CB,u);k=1000+q;s=shadeB[q];}
+      else if(dl<=dr){const u=y/1.5+.012*Math.sin(dl*10+y*5);const q=idx(CL,u);k=2000+q;s=shadeL[q];}
+      else{const u=y/1.5+.012*Math.sin(dr*10+y*6);const q=idx(CR,u);k=3000+q;s=shadeR[q];}
+      id[j*w+i]=k;sh[j*w+i]=s;}
+    const ink=rgbOf(C.ink),card=rgbOf(C.card);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=id[j*w+i];const isShell=k<1000;let t=.12+.72*sh[j*w+i];
+      let c=card.map((v,n)=>Math.round(v+(ink[n]-v)*t));
+      const kr=i+1<w?id[j*w+i+1]:k,kd=j+1<h?id[(j+1)*w+i]:k;if(kr!==k||kd!==k)c=ink;
+      if((mode==='shell'&&!isShell)||(mode==='col'&&isShell))c=c.map((v,n)=>Math.round(v+(card[n]-v)*.8));
+      const p=4*(j*w+i);img.data[p]=c[0];img.data[p+1]=c[1];img.data[p+2]=c[2];img.data[p+3]=255;}
+    const oc=document.createElement('canvas');oc.width=w;oc.height=h;oc.getContext('2d').putImageData(img,0,0);g.imageSmoothingEnabled=false;g.drawImage(oc,x0,top,w*st,h*st);
+    g.strokeStyle=C.ink;g.lineWidth=1.5;g.strokeRect(x0,top,wpx,hpx);
+    const wc=C.warm;arrow(g,x0-4,top+hpx*.45,x0-38,top+hpx*.45,wc,2.5,9);arrow(g,x0+wpx+4,top+hpx*.45,x0+wpx+38,top+hpx*.45,wc,2.5,9);arrow(g,W/2,bot+3,W/2,bot+26,wc,2.5,9);
+    label(g,'heat',x0-21,top+hpx*.45-14,wc,'center',true);label(g,'heat',x0+wpx+21,top+hpx*.45-14,wc,'center',true);
+    dbl(g,x0,12,x0+wpx,12,C.muted);label(g,'≈ 8 cm',W/2,12,C.ink,'center',true);
+  });
+  seg('data-cast',m=>{mode=m;draw&&draw();});
+})();
+
+/* ======================= §8 interdiffusion ======================= */
+(function(){const sl=$('inter-t');const NX=16,NY=6;const R=rnd(5);const RR=[];for(let i=0;i<NX*NY;i++)RR.push(R());
+  const draw=mount('f-inter',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;const t=+sl.value/100;const s=.05+3.2*t;
+    const cu=x=>t===0?(x<0?1:0):.5*erfc(x/s);
+    const half=W/2,top=8,gh=H*.5;const r=Math.min((W-60)/(2*NX),(gh)/(2*NY))*.95;const ox=Math.max(44,W/2-NX*r),oy=top;
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=(i-NX/2+.5);const isCu=RR[j*NX+i]<cu(x);circ(g,ox+r+2*i*r,oy+r+2*j*r,r*.92,isCu?mix(C.card,C.warm,.65):mix(C.card,C.muted,.55),isCu?C.warm:C.muted,1);}
+    const F={};const py0=oy+2*NY*r+16,py1=H-22,px0=ox,px1=ox+2*NX*r;
+    g.strokeStyle=C.axis;g.lineWidth=1.2;g.beginPath();g.moveTo(px0,py0);g.lineTo(px0,py1);g.lineTo(px1,py1);g.stroke();
+    label(g,'100%',px0-4,py0+4,C.muted,'right');label(g,'0',px0-4,py1,C.muted,'right');label(g,'position →',px1,H-8,C.muted,'right');
+    const yv=v=>py1-(py1-py0-6)*v;const xv=x=>ox+(x+NX/2)*2*r;
+    [[v=>v,C.warm,'Cu'],[v=>1-v,C.muted,'Ni']].forEach(([f,col,nm],n)=>{g.strokeStyle=col;g.lineWidth=2.6;g.beginPath();for(let k=0;k<=200;k++){const x=-NX/2+NX*k/200;const v=f(cu(x));k?g.lineTo(xv(x),yv(v)):g.moveTo(xv(x),yv(v));}g.stroke();
+      label(g,nm,n?px1-4:px0+6,yv(1)+(n?12:12),col,n?'right':'left',true);});
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+mount('f-self',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;const NX=9,NY=6;const pw=(W-30)/2;const r=Math.min(pw/(2*NX),(H-30)/(2*NY))*.95;
+  const A=[[{l:'C',i:4,j:1,c:C.acc},{l:'A',i:4,j:2,c:C.ink},{l:'D',i:3,j:3,c:C.c2},{l:'B',i:4,j:4,c:C.c2}],[{l:'C',i:2,j:0,c:C.acc},{l:'A',i:3,j:2,c:C.ink},{l:'D',i:6,j:1,c:C.c2},{l:'B',i:5,j:4,c:C.c2}]];
+  [[10,'Label some atoms'],[20+pw,'After some time']].forEach(([x0,nm],k)=>{const ox=x0+(pw-2*NX*r)/2;
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)circ(g,ox+r+2*i*r,6+r+2*j*r,r*.92,mix(C.card,C.warm,.45),C.warm,1);
+    A[k].forEach(a=>{g.font='700 '+Math.round(r*1.3)+'px Inter, system-ui, sans-serif';g.fillStyle=a.c;g.textAlign='center';g.textBaseline='middle';g.fillText(a.l,ox+r+2*a.i*r,6+r+2*a.j*r);});
+    label(g,nm,x0+pw/2,H-10,C.ink,'center',true);});
+});
+
+/* ======================= §9 vacancy and interstitial ======================= */
+(function(){let step=0;
+  // grid 4 x 4: cols 0-1 orange, 2-3 dark; vacancy at (row2,col2)
+  const jumps=[[[2,1],[2,2]],[[1,1],[2,1]],[[1,2],[1,1]]];
+  const draw=mount('f-vac',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;
+    const S={};for(let r=0;r<4;r++)for(let c=0;c<4;c++)S[r+','+c]=c<2?'o':'d';S['2,2']=null;
+    for(let k=0;k<step;k++){const [a,b]=jumps[k];S[b.join(',')]=S[a.join(',')];S[a.join(',')]=null;}
+    const R=Math.min(W/10,(H-30)/9),ox=W/2-4*R,oy=8;
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=S[r+','+c],x=ox+R+2*c*R,y=oy+R+2*r*R;
+      if(v)circ(g,x,y,R*.85,v==='o'?mix(C.card,C.warm,.7):mix(C.card,C.ink,.7),v==='o'?C.warm:C.ink,1);else{g.setLineDash([3,3]);circ(g,x,y,R*.85,null,C.c2,2);g.setLineDash([]);}}
+    if(step<3){const [a,b]=jumps[step];const xa=ox+R+2*a[1]*R,ya=oy+R+2*a[0]*R,xb=ox+R+2*b[1]*R,yb=oy+R+2*b[0]*R;arrow(g,xa+(xb-xa)*.15,ya+(yb-ya)*.15,xa+(xb-xa)*.78,ya+(yb-ya)*.78,C.c2,2.6,9);}
+    label(g,step===0?'start: one empty site':`after ${step} jump${step>1?'s':''}`,W/2,H-10,C.ink,'center',true);
+  });
+  seg('data-vac',v=>{step=+v;draw&&draw();});
+})();
+mount('f-int',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;const pw=(W-30)/2;const R=Math.min(pw/7.5,(H-40)/6.2);
+  [[10,0,'before the jump'],[20+pw,1,'after the jump']].forEach(([x0,k,nm])=>{const cx=x0+pw/2,cy=8+3*R;
+    const host=[];[-1,0,1].forEach(rw=>{const n=rw===0?4:3;for(let i=0;i<n;i++)host.push([cx+(i-(n-1)/2)*2.15*R,cy+rw*1.95*R]);});
+    host.forEach(p=>circ(g,p[0],p[1],R*.9,mix(C.card,C.acc,.4),C.acc,1));
+    const s1=[cx-1.075*R,cy-.98*R],s2=[cx+1.075*R,cy-.98*R];const p=k?s2:s1;
+    circ(g,p[0],p[1],R*.32,mix(C.card,C.warm,.85),C.warm,1.2);
+    if(!k)arrow(g,s1[0]+R*.35,s1[1]+R*.15,s2[0]-R*.4,s2[1]+R*.1,C.c2,2,7);
+    label(g,nm,cx,H-10,C.ink,'center',true);});
+});
+
+/* ======================= §10 Fick's first law ======================= */
+(function(){const sl=$('fick-L');const D=110e-8,C1=.44,C2=.02;
+  const draw=mount('f-fick',cv=>{const L=+sl.value;const F=frame(cv,{x:[-0.05,0.17],y:[0,0.5],xt:.1,yt:.1,xlabel:'x (cm)',ylabel:'C (g/cm³)',pl:46});if(!F)return;const {C,g,X,Y}=F;
+    F.poly([[-0.05,0],[0,0],[0,.5],[-0.05,.5]],mix(C.card,C.warm,.12));F.poly([[0,0],[L,0],[L,.5],[0,.5]],mix(C.card,css('--accent'),.18));F.poly([[L,0],[.17,0],[.17,.5],[L,.5]],mix(C.card,C.c2,.08));
+    F.axes();
+    F.line([[-0.05,C1],[0,C1],[L,C2],[.17,C2]],C.ink,2.6);F.dot(0,C1,C.ink,4);F.dot(L,C2,C.ink,4);
+    F.txt('C₁ = 0.44',-0.047,C1+.025,C.ink,'left',true);F.txt('C₂ = 0.02',L+.004,C2+.03,C.ink,'left',true);
+    F.txt('paint',-0.025,.3,C.warm,'center',true);F.txt('remover',-0.025,.27,C.warm,'center',true);F.txt('glove',L/2,.485,C.acc,'center',true);F.txt('skin',Math.min(.16,L+.03),.47,C.c2,'center',true);
+        arrow(g,X(L*.2),Y(.33),X(L*.8),Y(.33),C.c3,2.6,9);F.txt('J',L/2,.37,C.c3,'center',true);
+    const grad=(C2-C1)/L,J=-D*grad;
+    $('fick-out').innerHTML=`Thickness ${fmt(L,3)} cm · gradient (C₂ − C₁)/(x₂ − x₁) = <b>${fmt(grad,1)} g/cm⁴</b> · J = −D × gradient = <b>${(J*1e5).toFixed(2)} × 10⁻⁵ g/(cm²·s)</b>`;
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+
+/* ======================= §11 Arrhenius ======================= */
+(function(){const sl=$('arr-T');let mode='DT';const Q=41500,Rg=8.314,D1=7.8e-11,T1=573;const D0=D1/Math.exp(-Q/(Rg*T1));const Df=Tc=>D0*Math.exp(-Q/(Rg*(Tc+273)));
+  const draw=mount('f-arr',cv=>{const Tc=+sl.value;const C0=cols();let F;
+    if(mode==='DT'){F=frame(cv,{x:[200,500],y:[0,8],xt:50,yt:1,xlabel:'T (°C)',ylabel:'D (×10⁻¹⁰ m²/s)',pl:40});if(!F)return;F.axes();
+      const pts=[];for(let t=200;t<=500;t+=2)pts.push([t,Df(t)/1e-10]);F.line(pts,F.C.acc,2.6);
+      [[300,'300 °C'],[350,'350 °C']].forEach(([t,n])=>{F.dot(t,Df(t)/1e-10,F.C.c3,5);F.txt(n,t-6,Df(t)/1e-10+.45,F.C.c3,'right',true);});
+      F.dot(Tc,Df(Tc)/1e-10,F.C.c2,6);}
+    else{const ix=t=>1000/(t+273);F=frame(cv,{x:[1.25,2.15],y:[-26,-20],xt:.1,yt:1,xlabel:'1000/T (1/K)',ylabel:'ln D (D in m²/s)',pl:40});if(!F)return;F.axes();
+      F.line([[1.25,Math.log(D0)-Q/Rg*1.25e-3],[2.15,Math.log(D0)-Q/Rg*2.15e-3]],F.C.acc,2.6);
+      [[300,'300 °C'],[350,'350 °C']].forEach(([t,n])=>{F.dot(ix(t),Math.log(Df(t)),F.C.c3,5);F.txt(n,ix(t)+.02,Math.log(Df(t))+.35,F.C.c3,'left',true);});
+      F.dot(ix(Tc),Math.log(Df(Tc)),F.C.c2,6);F.txt('slope = −Q/R = −4992 K',1.62,-21.4,F.C.ink,'left',true);F.txt('← hotter',1.3,-25.5,F.C.muted,'left');}
+    const D=Df(Tc);const e=Math.floor(Math.log10(D)),m=D/Math.pow(10,e);
+    $('arr-out').innerHTML=`Cu in Si at <b>${Tc} °C</b> (${Tc+273} K): D = <b>${m.toFixed(2)} × 10<sup>${e}</sup> m²/s</b> · ratio to 300 °C: ${fmt(D/D1,2)}`;
+  });
+  if(sl)sl.addEventListener('input',draw);seg('data-arr',m=>{mode=m;draw&&draw();});
+})();
+
+/* ======================= §12 Moore's law ======================= */
+mount('f-moore',cv=>{const F=frame(cv,{x:[1969,2013],y:[3,10],xt:10,yt:1,xlabel:'year',ylabel:'transistors per chip',pl:50,pb:30});if(!F)return;const {C,g,X,Y}=F;
+  F.o.xt=null;F.o.yt=null;F.axes();
+  g.fillStyle=C.muted;g.textAlign='right';g.textBaseline='middle';for(let e=3;e<=10;e++){g.fillText('10'+['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹','¹⁰'][e],F.pl-6,Y(e));F.line([[1969,e],[2013,e]],C.grid,1);}
+  g.textAlign='center';g.textBaseline='top';[1971,1980,1990,2000,2011].forEach(yr=>g.fillText(String(yr),X(yr),F.H-F.pb+6));
+  const N=yr=>Math.log10(2300*Math.pow(2,(yr-1971)/2));F.line([[1971,N(1971)],[2011,N(2011)]],C.acc,2.6);
+  F.dot(1971,N(1971),C.c2,5);F.txt('single-chip processor, 1971 (≈ 2300)',1973,N(1971)+.1,C.c2,'left',true);
+  F.dot(1990,N(1990),C.c2,5);F.txt('CMOS, 1990',1991,N(1990)-.35,C.c2,'left',true);
+  F.dot(2005,N(2005),C.c2,5);F.txt('multi-core, 2000s',2004,N(2005)+.4,C.c2,'right',true);
+  F.dot(2011,Math.log10(2.6e9),C.c2,5);F.txt('≈ 2.6 billion, 2011',2010,Math.log10(2.6e9)+.4,C.c2,'right',true);
+  F.txt('doubling every ≈ 2 years',1990,7.6,C.acc,'center',true);
+});
+
+/* ======================= §12 packaging ======================= */
+(function(){let mode=2;const names=['Traditional (2D): chips side by side on a board, flip-chip bumps + wire bonds; path between circuits ≈ 4 mm',
+  '2.5D: chips side by side on a silicon interposer with through-silicon vias (TSVs); shorter, denser wiring',
+  'Full 3D: memory and logic stacked vertically, joined through the chip thickness; path ≈ 200 µm (95 % shorter than 4 mm)'];
+  const draw=mount('f-pack',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;
+    const base=H-36,bx0=W*.1,bx1=W*.9;g.fillStyle=mix(C.card,C.c3,.35);g.fillRect(bx0,base,bx1-bx0,16);label(g,mode===0?'board':'package substrate',bx0+6,base+8,C.ink,'left');
+    const logic=mix(C.card,C.c2,.6),mem=mix(C.card,css('--accent'),.6),bump=C.muted;
+    const bumps=(x0,x1,y,r)=>{for(let x=x0+r*2;x<x1-r;x+=r*3.2)circ(g,x,y,r,bump,null);};
+    const red=C.c2;g.lineWidth=3;
+    if(mode===0){const cw=(bx1-bx0)*.3,ch=22;const lx=bx0+(bx1-bx0)*.12,mx=bx1-(bx1-bx0)*.12-cw;
+      bumps(lx,lx+cw,base-4,4);bumps(mx,mx+cw,base-4,4);g.fillStyle=logic;g.fillRect(lx,base-8-ch,cw,ch);g.fillStyle=mem;g.fillRect(mx,base-8-ch,cw,ch);
+      label(g,'logic',lx+cw/2,base-8-ch/2,C.ink,'center',true);label(g,'memory',mx+cw/2,base-8-ch/2,C.ink,'center',true);
+      g.strokeStyle=red;g.beginPath();g.moveTo(lx+cw*.8,base-4);g.lineTo(lx+cw*.8,base+6);g.lineTo(mx+cw*.2,base+6);g.lineTo(mx+cw*.2,base-4);g.stroke();
+      g.strokeStyle=C.ink;g.lineWidth=1.2;g.beginPath();g.moveTo(lx+3,base-8-ch);g.quadraticCurveTo(lx-14,base-8-ch-14,lx-18,base);g.stroke();label(g,'wire bond',lx-20,base-8-ch-18,C.ink,'left');
+      dbl(g,lx+cw*.8,base+24,mx+cw*.2,base+24,red);label(g,'≈ 4 mm',(lx+cw*.8+mx+cw*.2)/2,base+24,red,'center',true);}
+    else if(mode===1){const iy=base-16;bumps(bx0+20,bx1-20,base-4,4);g.fillStyle=mix(C.card,C.muted,.35);g.fillRect(bx0+14,iy-6,bx1-bx0-28,10);label(g,'silicon interposer',bx1-18,iy-14,C.muted,'right');
+      for(let x=bx0+40;x<bx1-30;x+=40){g.fillStyle=C.warm;g.fillRect(x,iy-6,3,10);}label(g,'TSVs',bx0+40,iy+12,C.warm,'left');
+      const cw=(bx1-bx0)*.3,ch=22,lx=W/2-cw-6,mx=W/2+6;bumps(lx,lx+cw,iy-9,3);bumps(mx,mx+cw,iy-9,3);g.fillStyle=logic;g.fillRect(lx,iy-12-ch,cw,ch);g.fillStyle=mem;g.fillRect(mx,iy-12-ch,cw,ch);
+      label(g,'logic',lx+cw/2,iy-12-ch/2,C.ink,'center',true);label(g,'memory',mx+cw/2,iy-12-ch/2,C.ink,'center',true);
+      g.strokeStyle=red;g.lineWidth=3;g.beginPath();g.moveTo(lx+cw*.85,iy-9);g.lineTo(lx+cw*.85,iy-2);g.lineTo(mx+cw*.15,iy-2);g.lineTo(mx+cw*.15,iy-9);g.stroke();}
+    else{const cw=(bx1-bx0)*.42,ch=Math.max(18,(base-30)/6),x=W/2-cw/2;bumps(x,x+cw,base-4,4);let y=base-8;
+      ['logic','memory','memory','memory'].forEach((n,k)=>{y-=ch;g.fillStyle=k?mem:logic;g.fillRect(x,y,cw,ch);label(g,n,x+cw/2,y+ch/2,C.ink,'center',true);[.08,.9].forEach(f=>{g.fillStyle=C.warm;g.fillRect(x+cw*f,y,3,ch);});y-=5;if(k<3)bumps(x+6,x+cw-6,y+2.5,2.5);});
+      g.strokeStyle=red;g.lineWidth=3;g.beginPath();g.moveTo(x+cw+8,base-8-ch/2);g.lineTo(x+cw+8,base-8-ch-5-ch/2);g.stroke();label(g,'≈ 200 µm',x+cw+14,base-8-ch-2,red,'left',true);}
+    $('pack-out').innerHTML=names[mode];
+  });
+  seg('data-pack',m=>{mode=+m;draw&&draw();});
+})();
+
+/* ======================= §12 IMC growth ======================= */
+(function(){const sl=$('imc-t');const R=rnd(31);const V=[];for(let i=0;i<40;i++)V.push([R(),R(),R()]);
+  const draw=mount('f-imc',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;const t=+sl.value;
+    const h3=Math.sqrt(1+.9*t)*.025,h6=Math.sqrt(1+.9*t)*.065;const x0=10,x1=W-10,yb=H-12,yt=8,hh=yb-yt;
+    const yCu=yb-hh*.3,y3=yCu-hh*h3,y6=y3-hh*h6;
+    g.fillStyle=mix(C.card,C.warm,.45);g.fillRect(x0,yCu,x1-x0,yb-yCu);
+    g.fillStyle=mix(C.card,C.c4,.45);g.fillRect(x0,y3,x1-x0,yCu-y3);
+    g.fillStyle=mix(C.card,C.muted,.18);g.fillRect(x0,yt,x1-x0,y6-yt+hh*.08);
+    g.fillStyle=mix(C.card,C.c3,.5);g.beginPath();g.moveTo(x0,y3);const n=9,sw=(x1-x0)/n;
+    for(let k=0;k<n;k++){const xa=x0+k*sw;g.lineTo(xa,y6+hh*.05);g.quadraticCurveTo(xa+sw/2,y6-hh*.07*(1+.3*Math.sin(k*2.1)),xa+sw,y6+hh*.05);}g.lineTo(x1,y3);g.closePath();g.fill();
+    const nv=Math.round(Math.max(0,t-4)*2.2);for(let k=0;k<Math.min(nv,V.length);k++){const v=V[k];circ(g,x0+10+v[0]*(x1-x0-20),yCu-(yCu-y3)*(.15+.5*v[1]),1.5+2.5*v[2],C.ink,null);}
+    label(g,'Cu',x0+10,(yCu+yb)/2,C.ink,'left',true);label(g,'Cu₃Sn',x0+10,(y3+yCu)/2,C.ink,'left',true);label(g,'Cu₆Sn₅',x0+10,(y6+y3)/2+4,C.ink,'left',true);label(g,'solder (Sn-based)',x0+10,yt+16,C.ink,'left',true);
+    $('imc-out').innerHTML=`Ageing time ${t} (arbitrary units) · total intermetallic thickness ≈ <b>${fmt(Math.sqrt(1+.9*t),2)} ×</b> its as-soldered value`+(nv>0?` · <b>${Math.min(nv,V.length)} voids</b>`:'');
+  });
+  if(sl)sl.addEventListener('input',draw);
+})();
+
+/* ======================= §12 Cu-Cu bonding ======================= */
+mount('f-bond',cv=>{const P=plain(cv);if(!P)return;const {g,W,H,C}=P;const pw=(W-40)/3,bot=H-30;let top=8;
+  const si=mix(C.card,C.ink,.55),cu=mix(C.card,C.warm,.5),nc=mix(C.card,C.warm,.25);
+  const grainy=(x,y,w,h,col,sz)=>{g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle=C.warm;g.lineWidth=.7;for(let xx=x;xx<x+w;xx+=sz)for(let yy=y;yy<y+h;yy+=sz*.8){g.beginPath();g.arc(xx+sz/2+((yy/sz)%2)*sz/3,yy+sz/2,sz*.42,0,7);g.stroke();}};
+  ['(i) clean','(ii) deposit nc-Cu','(iii) heat + pressure'].forEach((nm,k)=>{top=8;const x=10+k*(pw+10),hh=bot-top;
+    const sih=hh*.2,cuh=hh*.09,nch=hh*.09;
+    if(k<2){g.fillStyle=si;g.fillRect(x,top,pw,sih);grainy(x,top+sih,pw,cuh,cu,7);if(k===1)grainy(x,top+sih+cuh,pw,nch,nc,4);
+      g.fillStyle=si;g.fillRect(x,bot-sih,pw,sih);grainy(x,bot-sih-cuh,pw,cuh,cu,7);if(k===1)grainy(x,bot-sih-cuh-nch,pw,nch,nc,4);
+      g.font='600 12px Inter, system-ui, sans-serif';g.fillStyle=C.card;g.textAlign='center';g.textBaseline='middle';g.fillText('Si wafer',x+pw/2,top+sih/2);g.fillText('Si wafer',x+pw/2,bot-sih/2);}
+    else{const mid=(top+bot)/2,s3=hh*.12,S=2*s3+2*cuh+2*nch,y0=mid-S/2;
+      g.fillStyle=si;g.fillRect(x,y0,pw,s3);grainy(x,y0+s3,pw,S-2*s3,cu,6);g.fillStyle=si;g.fillRect(x,y0+S-s3,pw,s3);
+      dline(g,x,mid,x+pw,mid,C.c2,1.2,[3,3]);label(g,'bonding interface',x+pw/2,mid-9,C.c2,'center',true);
+      for(let k2=0;k2<3;k2++){const ax=x+pw*(.25+.25*k2);arrow(g,ax,top,ax,y0-3,C.c2,1.8,7);arrow(g,ax,bot,ax,y0+S+3,C.c2,1.8,7);}}
+    label(g,nm,x+pw/2,H-12,C.ink,'center',true);});
+});
+window.B2=redraws;
+})();
+
+</script>
+<script>
+/* s15: collapse every .why line behind a "Why?" button (content stays in the page; without JS it shows open) */
+(function(){document.documentElement.classList.add('js');
+document.querySelectorAll('.why').forEach(function(w){w.classList.add('shut');
+ var b=document.createElement('button');b.type='button';b.className='whyb';b.textContent='Why?';b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',function(){var o=w.classList.toggle('shut');b.setAttribute('aria-expanded',o?'false':'true');b.textContent=o?'Why?':'Hide why';});
+ w.parentNode.insertBefore(b,w);});})();
+</script>
+<script src="/ach.js" defer></script><script data-goatcounter="https://danielf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!--recall--><script src="recall-data.js" defer></script><script src="recall.js" defer></script><!--/recall-->
+<!--sym-data--><script>window.SYMS={"secs": {"s0": [["T_m", "melting temperature (in kelvin for ratios)"], ["G", "Gibbs free energy \\(=H-TS\\): the system lowers it"], ["H", "enthalpy (heat content)"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["D_0", "pre-exponential factor (temperature-independent)"], ["Q_d", "activation energy for diffusion"], ["x", "position (distance) through the material"]], "s1": [], "s2": [["T", "absolute temperature (K)"], ["T_m", "melting temperature (in kelvin for ratios)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["\\Delta", "change in (final − initial), or a difference"]], "s3": [["T", "absolute temperature (K)"], ["T_m", "melting temperature (in kelvin for ratios)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["G", "Gibbs free energy \\(=H-TS\\): the system lowers it"], ["H", "enthalpy (heat content)"], ["S", "entropy (disorder)"], ["E", "internal energy"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta H_f", "latent heat of fusion per volume"], ["\\Delta S_f", "entropy of fusion"], ["V", "volume"], ["\\Delta", "change in (final − initial), or a difference"]], "s4": [["T_m", "melting temperature (in kelvin for ratios)"], ["G", "Gibbs free energy \\(=H-TS\\): the system lowers it"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G_S", "surface-energy cost of the nucleus"], ["\\Delta G_T", "total free-energy change for a nucleus of radius \\(r\\)"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["\\Delta", "change in (final − initial), or a difference"]], "s5": [["T", "absolute temperature (K)"], ["T_m", "melting temperature (in kelvin for ratios)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["\\Delta H_f", "latent heat of fusion per volume"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["T_1,\\ T_2", "the two temperatures being compared"], ["a", "lattice parameter"], ["\\Delta", "change in (final − initial), or a difference"]], "s6": [["T", "absolute temperature (K)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["G", "Gibbs free energy \\(=H-TS\\): the system lowers it"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["\\theta,\\ S(\\theta)", "wetting angle and the shape factor that cuts the barrier"], ["\\Delta", "change in (final − initial), or a difference"]], "s7": [], "s8": [], "s9": [], "s10": [["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["C", "concentration"], ["x", "position (distance) through the material"], ["\\ell,\\ t_b", "diffusion distance and the time to cross it \\(\\approx\\ell^2/6D\\)"], ["\\Delta", "change in (final − initial), or a difference"]], "s11": [["T", "absolute temperature (K)"], ["D", "diffusion coefficient (diffusivity)"], ["D_0", "pre-exponential factor (temperature-independent)"], ["Q_d", "activation energy for diffusion"], ["R", "gas constant \\(=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}\\)"], ["k", "Boltzmann's constant \\(=1.38\\times10^{-23}\\ \\mathrm{J/K}\\) (\\(8.62\\times10^{-5}\\) eV/K)"], ["T_1,\\ T_2", "the two temperatures being compared"]], "s12": [["D", "diffusion coefficient (diffusivity)"], ["t", "time"]], "summary": [["T", "absolute temperature (K)"], ["T_m", "melting temperature (in kelvin for ratios)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["G", "Gibbs free energy \\(=H-TS\\): the system lowers it"], ["H", "enthalpy (heat content)"], ["E", "internal energy"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G_T", "total free-energy change for a nucleus of radius \\(r\\)"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["\\Delta H_f", "latent heat of fusion per volume"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["D_0", "pre-exponential factor (temperature-independent)"], ["Q_d", "activation energy for diffusion"], ["R", "gas constant \\(=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}\\)"], ["x", "shorthand for the exponent \\(-\\frac{Q_d}{R}(\\frac1{T_2}-\\frac1{T_1})\\)"], ["x", "position (distance) through the material"], ["T_1,\\ T_2", "the two temperatures being compared"], ["\\Delta", "change in (final − initial), or a difference"]], "mistakes": [["T", "absolute temperature (K)"], ["T_m", "melting temperature (in kelvin for ratios)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["\\Delta H_f", "latent heat of fusion per volume"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["Q_d", "activation energy for diffusion"], ["R", "gas constant \\(=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}\\)"], ["C", "concentration"], ["x", "position (distance) through the material"], ["\\Delta", "change in (final − initial), or a difference"]], "find-mistake": [["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G_T", "total free-energy change for a nucleus of radius \\(r\\)"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["C", "concentration"], ["x", "position (distance) through the material"], ["\\Delta", "change in (final − initial), or a difference"]], "taster": [["T", "absolute temperature (K)"], ["T_m", "melting temperature (in kelvin for ratios)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta G_T", "total free-energy change for a nucleus of radius \\(r\\)"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["\\Delta H_f", "latent heat of fusion per volume"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["\\gamma", "solid-liquid surface energy per unit area"], ["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["D_0", "pre-exponential factor (temperature-independent)"], ["Q_d", "activation energy for diffusion"], ["R", "gas constant \\(=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}\\)"], ["C", "concentration"], ["x", "shorthand for the exponent \\(-\\frac{Q_d}{R}(\\frac1{T_2}-\\frac1{T_1})\\)"], ["x", "position (distance) through the material"], ["T_1,\\ T_2", "the two temperatures being compared"], ["\\Delta", "change in (final − initial), or a difference"]]}, "all": [["T_m", "melting temperature (in kelvin for ratios)"], ["G", "Gibbs free energy \\(=H-TS\\): the system lowers it"], ["H", "enthalpy (heat content)"], ["r,\\ r^*", "radius of the nucleus; \\(r^*\\) = critical radius"], ["J", "diffusion flux: atoms (or kg) crossing unit area per second"], ["D", "diffusion coefficient (diffusivity)"], ["D_0", "pre-exponential factor (temperature-independent)"], ["Q_d", "activation energy for diffusion"], ["x", "position (distance) through the material"], ["T", "absolute temperature (K)"], ["\\Delta T", "supercooling \\(=T_m-T\\)"], ["\\Delta", "change in (final − initial), or a difference"], ["S", "entropy (disorder)"], ["E", "internal energy"], ["\\Delta G_v", "free-energy change per unit volume on solidifying (negative below \\(T_m\\))"], ["\\Delta H_f", "latent heat of fusion per volume"], ["\\Delta S_f", "entropy of fusion"], ["V", "volume"], ["\\Delta G_S", "surface-energy cost of the nucleus"], ["\\Delta G_T", "total free-energy change for a nucleus of radius \\(r\\)"], ["\\Delta G^*", "nucleation barrier: height of \\(\\Delta G_T\\) at \\(r^*\\)"], ["\\gamma", "solid-liquid surface energy per unit area"], ["T_1,\\ T_2", "the two temperatures being compared"], ["a", "lattice parameter"], ["\\theta,\\ S(\\theta)", "wetting angle and the shape factor that cuts the barrier"], ["C", "concentration"], ["\\ell,\\ t_b", "diffusion distance and the time to cross it \\(\\approx\\ell^2/6D\\)"], ["R", "gas constant \\(=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}\\)"], ["k", "Boltzmann's constant \\(=1.38\\times10^{-23}\\ \\mathrm{J/K}\\) (\\(8.62\\times10^{-5}\\) eV/K)"], ["t", "time"], ["x", "shorthand for the exponent \\(-\\frac{Q_d}{R}(\\frac1{T_2}-\\frac1{T_1})\\)"]]};</script><script src="sym.js" defer></script><!--/sym-data-->
+</body>
+</html>

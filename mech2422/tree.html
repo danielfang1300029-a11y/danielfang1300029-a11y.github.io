@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MECH2422 Tech Tree</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+/* pack house style, tech-tree page */
+:root{
+  --paper:#f6f8fa; --card:#ffffff; --ink:#17212b; --muted:#5b6875; --line:#d5dce3; --grid:#e3e8ee;
+  --accent:#0b6e8a; --accent-soft:#e1f0f4; --warm:#c2551b; --warm-soft:#fbeadf;
+  --ok:#1f7a4d; --ok-soft:#e0f2e8; --purple:#6b4fb3; --purple-soft:#eee9f8;
+  --h0:#e3e8ee; --h1:#f6d9c6; --h2:#eca57c; --h3:#c2551b;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:"Space Grotesk", "Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#10171d; --card:#18222b; --ink:#e6ecf1; --muted:#9aa8b5; --line:#2c3944; --grid:#25313b;
+    --accent:#5cc1dc; --accent-soft:#15333d; --warm:#f0935c; --warm-soft:#3a2518;
+    --ok:#5fd39a; --ok-soft:#173628; --purple:#b8a3f0; --purple-soft:#2a2340;
+    --h0:#25313b; --h1:#4a2f1f; --h2:#9a5530; --h3:#f0935c;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:28px max(14px, env(safe-area-inset-left,0px)) 140px max(14px, env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance}
+h1{font-size:2rem;line-height:1.15;margin:0}
+.course{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.home{font-size:.9rem;text-decoration:none}
+.lede{color:var(--muted);font-size:1.02rem;max-width:65ch;margin:10px 0}
+header{display:grid;gap:6px;margin-bottom:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.box .tag{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.box ol{margin:4px 0;padding-left:1.2rem}.box li{margin:3px 0}
+details.box summary{cursor:pointer;font-weight:600}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(var(--tabs,4),1fr);gap:6px;position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0}
+.tab{font:inherit;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;min-width:0}
+.tab b{display:block;overflow-wrap:anywhere;hyphens:auto;font-family:var(--display);font-size:1rem}
+.tab span{display:block;font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .bar{height:4px;border-radius:2px;background:var(--grid);margin-top:6px;overflow:hidden}
+.tab .bar i{display:block;height:100%;background:var(--ok);width:0}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+/* next up + legend */
+.next{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.next button{font:inherit;font-size:.9rem;border:0;background:var(--accent);color:var(--paper);border-radius:6px;padding:6px 12px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted);margin:6px 2px 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:6px;border-radius:3px}
+.st{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line)}
+/* tree */
+.vp{overflow:auto;max-width:100%}
+.vp.pan{height:calc(100vh - 120px);height:calc(100dvh - 120px);overflow:auto;touch-action:none;overscroll-behavior:contain;cursor:grab;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.zoombar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 6px}
+.zoombar #zPct{font-family:var(--mono);font-size:.75rem;color:var(--muted);min-width:3.2em;text-align:center}
+.zoombar .zhint{font-size:.75rem;color:var(--muted);margin-right:auto}
+.zoombar button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}
+.zoombar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.tree{position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;padding:4px 0 10px}
+.tree>svg.trunks{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+.crow{display:flex;justify-content:center;align-items:flex-start;gap:56px;margin-bottom:56px;position:relative;z-index:1}
+.chap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 4px;width:max-content;max-width:500px}
+.chap>.hd{display:flex;gap:8px;align-items:baseline;margin:0 2px 10px;flex-wrap:wrap;max-width:460px}
+.chap>.hd b{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500}
+.chap>.hd span{font-family:var(--display);font-weight:600;font-size:.95rem}
+.chap .body{position:relative}
+.chap .body>svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.tier{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 8px;margin-bottom:22px;position:relative;z-index:1;max-width:470px;margin-inline:auto}
+.trunk{fill:none;stroke:var(--accent);stroke-opacity:.22;stroke-width:7;stroke-linecap:round}
+.xedge{fill:none;stroke:var(--accent);stroke-width:2.5}
+.xedge.kid{stroke:var(--warm);stroke-dasharray:5 4}
+.node{font:inherit;position:relative;width:148px;background:var(--paper)!important;min-height:92px;text-align:left;cursor:pointer;
+  background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 8px 14px;display:flex;flex-direction:column;gap:2px;transition:opacity .15s,border-color .15s}
+
+.node .ch{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.node .t{font-size:.8rem;font-weight:600;line-height:1.25}
+
+.node .heat{position:absolute;left:8px;right:8px;bottom:6px;height:4px;border-radius:2px;background:var(--h0)}
+.node .x{font-size:10px;color:var(--muted);margin-top:auto}
+.node .exc{font-family:var(--mono);font-size:9.5px;color:var(--purple);line-height:1.3}
+.node.excl{opacity:.6}
+.chap .clk{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;font-family:var(--body)}
+.chap .clk a{font-weight:500}
+.chap .exn{flex-basis:100%;font-size:.75rem;color:var(--purple)}
+.node .ext{font-family:var(--mono);font-size:9.5px;color:var(--warm);line-height:1.3}
+.node.learned{background:var(--accent-soft)!important;border-color:var(--accent)}
+.node.practised{background:var(--ok-soft)!important;border-color:var(--ok)}
+.node.optional{border-style:dotted}
+.node.sel{box-shadow:0 0 0 3px var(--accent)}
+.chap.flash{box-shadow:0 0 0 3px var(--accent);transition:box-shadow .6s}
+.tree.focus .node:not(.path):not(.sel):not(.kid){opacity:.25}
+.node.kid{box-shadow:0 0 0 2px var(--warm)}
+.badge{font-family:var(--mono);font-size:10px}
+.edge{fill:none;stroke:var(--axis,#8a96a3);stroke-opacity:.55;stroke-width:1.4}
+.edge.hot,.edge.kid{stroke-opacity:1}
+.edge.hot{stroke:var(--accent);stroke-width:2.5}
+.edge.kid{stroke:var(--warm);stroke-width:2.2;stroke-dasharray:5 4}
+.tree.focus .edge:not(.hot):not(.kid){opacity:.15}
+.tree.focus .chap:not(.lit){opacity:.45}
+.tree.focus .trunk{stroke-opacity:.08}
+/* sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;pointer-events:none}
+.sheet .in{pointer-events:auto;width:100%;max-width:46rem;max-height:58vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;
+  border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .22s ease}
+.sheet.open .in{transform:none}
+.sheet.open.peek .in{transform:translateY(calc(100% - var(--peek, 118px)));overflow:hidden}
+.sheet .in.drag{transition:none}
+.grab{position:sticky;top:-14px;margin:-14px -16px 0;padding:10px 16px 4px;background:var(--card);z-index:2;touch-action:none;cursor:grab}
+.grab .bar{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.sheet .top .btns{display:flex;gap:6px;flex:none}
+.sheet .tog{font:inherit;border:0;background:var(--grid);color:var(--ink);border-radius:99px;width:32px;height:32px;cursor:pointer;font-size:15px;line-height:1}
+.sheet:not(.open) .in{box-shadow:none;visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+@media (prefers-reduced-motion: reduce){.sheet .in{transition:none}}
+.sheet h2{font-size:1.2rem;margin:2px 0 4px}
+.sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.close{font:inherit;border:0;background:var(--grid);color:var(--ink);border-radius:99px;width:32px;height:32px;cursor:pointer;flex:none}
+.sheet h3{font-size:.8rem;font-family:var(--mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sheet li a,.sheet li button.link{display:flex;justify-content:space-between;gap:10px;font:inherit;font-size:.92rem;text-align:left;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px;color:var(--ink);text-decoration:none;cursor:pointer}
+.sheet li a:hover,.sheet li button.link:hover{border-color:var(--accent)}
+.sheet li .r{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap;align-self:center}
+.sheet li .r.done{color:var(--ok)} .sheet li .r.todo{color:var(--warm)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions button{font:inherit;font-size:.92rem;padding:9px 10px;border-radius:8px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
+.actions button.on{background:var(--accent);color:var(--paper)}
+.actions button.ok.on{background:var(--ok);border-color:var(--ok)}
+.actions button.ok{border-color:var(--ok);color:var(--ok)}
+.muted{color:var(--muted)}
+.freq{height:6px;border-radius:3px;background:var(--h0);overflow:hidden;margin:8px 0 2px}.freq i{display:block;height:100%}
+.note{font-size:.85rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:99px;background:var(--purple-soft);color:var(--purple);vertical-align:1px}
+.pill.w{background:var(--warm-soft);color:var(--warm)}
+.foot{margin-top:30px;font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot button{font:inherit;font-size:.85rem;background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--muted);cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="home" href="index.html" id="homeLink">← Start Here</a>
+  <span class="course">MECH2422 · Materials Science and Engineering · HKU</span>
+  <h1>Tech Tree</h1>
+  <p class="lede" id="lede">Tap a concept for its note sections and past-paper questions; tick it off as you go.</p>
+</header>
+
+<details class="box">
+  <summary>How to use it</summary>
+  <ol>
+    <li><b>Tap a concept.</b> The arrows light up the concepts you need first (blue) and the ones it leads to (orange).</li>
+    <li><b>Learned</b> = you have read its note sections. <b>Practised</b> = you have done its exam-guide questions.</li>
+    <li>Every concept is open from the start. The arrows only suggest an order; jump in anywhere.</li>
+    <li>Concepts are grouped by chapter. Lines show what to learn first inside a chapter; an orange <b>+ needs S1</b> tag means it also builds on another chapter (tap to see which concept).</li>
+    <li>The bar under each concept shows how often it comes up: the share of past papers with a question on it. A full bar means every paper.</li>
+    <li>Swipe the panel down (or tap ⌄) to shrink it to its title bar and keep browsing the tree; swipe up or tap ⌃ to open it again.</li>
+    <li>Drag the tree in any direction inside its box, and pinch with two fingers to zoom. <b>Fit</b> shows the whole tree. Scroll outside the box to move the page.</li>
+    <li>Your ticks are saved in this browser only.</li>
+  </ol>
+</details>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<div class="box next" id="next"></div>
+
+<div class="legend" id="legend"></div>
+
+<div class="zoombar"><span class="zhint">Pinch to zoom · drag to move</span><button type="button" id="zOut" aria-label="Zoom out">−</button><span id="zPct">100%</span><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zFit">Fit</button></div><div class="vp pan" id="vp"><div id="sizer" style="position:relative"><div class="tree" id="tree"></div></div></div>
+
+<p class="note" id="branchNote"></p>
+
+<div class="foot">
+  <span id="footNote"></span>
+  <button id="reset" type="button">Clear my ticks</button>
+</div>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true"><div class="in" role="dialog" aria-modal="false" aria-labelledby="sTitle" id="sheetIn"></div></div>
+
+<script>
+const DATA = {"course": {"code": "MECH2422", "name": "Materials Science and Engineering", "key": "mech2422-tree-v1"}, "chapterLinks": {"A1": [["Note", "note-A1.html"], ["Guide", "guide-A1.html"]], "A2": [["Note", "note-A2.html"], ["Guide", "guide-A2.html"]], "A3": [["Note", "note-A3.html"], ["Guide", "guide-A3.html"]], "B1": [["Note", "note-B1.html"], ["Guide", "guide-B1.html"]], "B2": [["Note", "note-B2.html"], ["Guide", "guide-B2.html"]], "B3": [["Note", "note-B3.html"], ["Guide", "guide-B3.html"]], "B4": [["Note", "note-B4.html"], ["Guide", "guide-B4.html"]], "B5": [["Note", "note-B5.html"], ["Guide", "guide-B5.html"]], "B6": [["Note", "note-B6.html"], ["Guide", "guide-B6.html"]], "C1": [["Note", "note-C1.html"], ["Guide", "guide-C1.html"]], "C2": [["Note", "note-C2.html"], ["Guide", "guide-C2.html"]], "C3": [["Note", "note-C3.html"], ["Guide", "guide-C3.html"]], "C4": [["Note", "note-C4.html"], ["Guide", "guide-C4.html"]], "C5": [["Note", "note-C5.html"], ["Guide", "guide-C5.html"]]}, "notes": {"ALL": "Thick lines link chapters; tap any concept to see the exact concepts it needs across the course. Bars count the 14 past papers of the predecessor course MECH2419 (December 2012–2025, May 2019 and May 2022) used in the exam guides.", "A": "Bars count the 14 past papers of the predecessor course MECH2419 (December 2012–2025, May 2019 and May 2022) used in the exam guides. A1 has only 2 past-paper parts; A2 and A3 are asked in most years as the first part of a question.", "B": "Bars count the 14 past papers of the predecessor course MECH2419 (December 2012–2025, May 2019 and May 2022) used in the exam guides. B6 has no course handout this year, so its whole note is \"Going further\", but it was asked in 13 of the 14 papers.", "C": "Bars count the 14 past papers of the predecessor course MECH2419 (December 2012–2025, May 2019 and May 2022) used in the exam guides. C2, C3 and C5 are new topics that were never examined: their bars stay grey and their guides use practice questions.", "FOOT": "How often = papers (out of 14) with at least one question of that concept's most common question type. Purple bars mark concepts out of the 2026 syllabus (taught in purple sections, solved in the Previous-syllabus guide)."}, "noPapers": false, "excluded": {}, "excludedLong": "", "chapters": {"A1": "Atoms and electrons", "A2": "Interatomic bonding", "A3": "Crystal structures and defects", "B1": "Deformation and defects", "B2": "Solidification and diffusion", "B3": "Phase diagrams", "B4": "Strengthening mechanisms", "B5": "Fe-C system and steels", "B6": "Fracture, fatigue and creep", "C1": "Polymers", "C2": "Composites", "C3": "Manufacturing process considerations", "C4": "Durability and material selection", "C5": "Materials for energy and environment"}, "branches": [{"k": "A", "name": "Atoms and crystals", "sub": "A1–A3"}, {"k": "B", "name": "Metals", "sub": "B1–B6"}, {"k": "C", "name": "Polymers and engineering", "sub": "C1–C5"}], "nodes": [{"id": "a1-classes", "b": "A", "t": "Classes of engineering materials", "d": "Metals, ceramics, polymers and composites, and the properties that set each class apart.", "ch": "A1", "pre": [], "secs": [{"t": "Materials and the four classes of engineering materials", "href": "note-A1.html#s1"}], "mins": 10, "tests": [{"what": "Classes of engineering materials", "href": "guide-A1.html#A1-1", "papers": 1, "of": 14, "related": false, "id": "A1.1"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "a1-atom", "b": "A", "t": "Atoms, isotopes and the mole", "d": "Protons, neutrons and electrons; atomic weight, Avogadro's number and molar mass.", "ch": "A1", "pre": [], "secs": [{"t": "Inside the atom: protons, neutrons, electrons and isotopes", "href": "note-A1.html#s2"}, {"t": "Atomic mass, atomic weight and the mole", "href": "note-A1.html#s3"}], "mins": 11, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a1-bohr", "b": "A", "t": "Quantised energy: Bohr and wave models", "d": "Electron energy comes in fixed levels; photons, spectra and the electron cloud.", "ch": "A1", "pre": ["a1-atom"], "secs": [{"t": "Quantised energy and the Bohr model", "href": "note-A1.html#s4"}, {"t": "The wave-mechanical model", "href": "note-A1.html#s5"}], "mins": 16, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a1-config", "b": "A", "t": "Quantum numbers and electron configurations", "d": "Shells, subshells and orbitals; filling order, Pauli, Hund, and configurations of ions.", "ch": "A1", "pre": ["a1-bohr"], "secs": [{"t": "The four quantum numbers", "href": "note-A1.html#s6"}, {"t": "Filling the states: energy order, the Pauli principle and configurations", "href": "note-A1.html#s7"}, {"t": "Hund's rule, unpaired electrons and configurations of ions", "href": "note-A1.html#s8"}], "mins": 27, "tests": [{"what": "Electron configurations of ions", "href": "guide-A1.html#A1-2", "papers": 1, "of": 14, "related": false, "id": "A1.2"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "a1-periodic", "b": "A", "t": "Periodic table and electronegativity", "d": "Valence electrons, groups and periods, and how electronegativity changes across the table.", "ch": "A1", "pre": ["a1-config"], "secs": [{"t": "Valence electrons and the periodic table", "href": "note-A1.html#s9"}, {"t": "Electronegativity and trends across the periodic table", "href": "note-A1.html#s10"}], "mins": 15, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a1-electrode", "b": "A", "t": "Standard electrode potentials", "d": "How readily a metal gives up electrons, measured against hydrogen.", "ch": "A1", "pre": ["a1-periodic"], "secs": [{"t": "Standard electrode potentials", "href": "note-A1.html#s11"}], "mins": 7, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a2-ur", "b": "A", "t": "Force and energy between two atoms", "d": "The U(r) and F(r) curves: equilibrium spacing r0 and bond energy E0.", "ch": "A2", "pre": [], "secs": [{"t": "Forces and energy between two atoms", "href": "note-A2.html#s1"}], "mins": 7, "tests": [{"what": "Sketch and interpret the U(r) and F(r) curves", "href": "guide-A2.html#A2-1", "papers": 5, "of": 14, "related": false, "id": "A2.1"}], "also": [], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "a2-urcalc", "b": "A", "t": "Working with a given U(r)", "d": "Find r0, the bond energy, the constants and the breaking force from a formula.", "ch": "A2", "pre": ["a2-ur"], "secs": [{"t": "Working with a given U(r)", "href": "note-A2.html#s2"}], "mins": 6, "tests": [{"what": "Equilibrium spacing, bond energy and breaking force from U(r)", "href": "guide-A2.html#A2-2", "papers": 3, "of": 14, "related": false, "id": "A2.2"}], "also": [{"what": "Young modulus from a given U(r)", "href": "guide-A2.html#A2-4", "papers": 4, "of": 14, "related": false, "id": "A2.4"}], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "a2-props", "b": "A", "t": "What the U(r) curve predicts", "d": "Melting point, stiffness (E from dF/dr, E ≈ S/r0) and thermal expansion from the curve's shape.", "ch": "A2", "pre": ["a2-urcalc"], "secs": [{"t": "What the curve predicts: melting, stiffness, expansion", "href": "note-A2.html#s3"}], "mins": 8, "tests": [{"what": "Prove E ≈ S/r0 (bond-stiffness model)", "href": "guide-A2.html#A2-3", "papers": 5, "of": 14, "related": false, "id": "A2.3"}, {"what": "Young modulus from a given U(r)", "href": "guide-A2.html#A2-4", "papers": 4, "of": 14, "related": false, "id": "A2.4"}], "also": [{"what": "Sketch and interpret the U(r) and F(r) curves", "href": "guide-A2.html#A2-1", "papers": 5, "of": 14, "related": false, "id": "A2.1"}], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "a2-primary", "b": "A", "t": "Primary bonds: ionic, covalent, metallic", "d": "How each primary bond forms and what it gives the material.", "ch": "A2", "pre": ["a2-ur", "a1-periodic"], "secs": [{"t": "Electronegativity, primary bonds and the ionic bond", "href": "note-A2.html#s4"}, {"t": "The covalent bond", "href": "note-A2.html#s5"}, {"t": "The metallic bond", "href": "note-A2.html#s6"}], "mins": 13, "tests": [{"what": "Describe the bond types", "href": "guide-A2.html#A2-5", "papers": 2, "of": 14, "related": false, "id": "A2.5"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "a2-lewis", "b": "A", "t": "Lewis structures and valence bond theory", "d": "Dot structures, the octet rule, σ and π bonds, bond order and bond length.", "ch": "A2", "pre": ["a2-primary", "a1-config"], "secs": [{"t": "Lewis theory: dots, octets, acids and bases", "href": "note-A2.html#s7"}, {"t": "Valence bond theory: σ, π and δ bonds", "href": "note-A2.html#s8"}, {"t": "Bond order, bond length and bond energy", "href": "note-A2.html#s9"}], "mins": 19, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a2-shape", "b": "A", "t": "Hybridisation and VSEPR shapes", "d": "sp, sp2, sp3 and beyond; predicting molecular shapes and bond angles.", "ch": "A2", "pre": ["a2-lewis"], "secs": [{"t": "Hybridisation", "href": "note-A2.html#s10"}, {"t": "VSEPR: shapes and bond angles", "href": "note-A2.html#s11"}], "mins": 15, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a2-mo", "b": "A", "t": "Molecular orbital theory", "d": "MO diagrams, filling rules and MO bond order for H2, N2, O2 and their ions.", "ch": "A2", "pre": ["a2-lewis"], "secs": [{"t": "Molecular orbital theory", "href": "note-A2.html#s12"}], "mins": 9, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a2-secondary", "b": "A", "t": "Secondary and mixed bonding", "d": "Van der Waals and hydrogen bonds, the bonding tetrahedron and percent ionic character.", "ch": "A2", "pre": ["a2-primary"], "secs": [{"t": "Secondary bonds: van der Waals and hydrogen bonds", "href": "note-A2.html#s13"}, {"t": "Mixed bonding: the bonding tetrahedron and % ionic character", "href": "note-A2.html#s14"}, {"t": "Molecular materials, polymers and the four bond types", "href": "note-A2.html#s15"}], "mins": 16, "tests": [{"what": "Predominant bonding in given materials", "href": "guide-A2.html#A2-6", "papers": 1, "of": 14, "related": false, "id": "A2.6"}], "also": [{"what": "Describe the bond types", "href": "guide-A2.html#A2-5", "papers": 2, "of": 14, "related": false, "id": "A2.5"}], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "a3-lattice", "b": "A", "t": "Crystals, lattices and unit cells", "d": "Crystalline vs noncrystalline solids; the hard-sphere model and the unit cell.", "ch": "A3", "pre": [], "secs": [{"t": "Crystalline and noncrystalline solids; lattice and unit cell", "href": "note-A3.html#s1"}], "mins": 5, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a3-cubic", "b": "A", "t": "Cubic cells: SC, BCC, FCC", "d": "Atoms per cell, coordination number, and the a-R relation along the close-packed direction.", "ch": "A3", "pre": ["a3-lattice"], "secs": [{"t": "Cubic unit cells: simple cubic, BCC and FCC", "href": "note-A3.html#s2"}], "mins": 6, "tests": [{"what": "Lattice constant ↔ atomic radius", "href": "guide-A3.html#A3-2", "papers": 5, "of": 14, "related": false, "id": "A3.2"}, {"what": "Draw unit cells (BCC, FCC, HCP)", "href": "guide-A3.html#A3-1", "papers": 3, "of": 14, "related": false, "id": "A3.1"}], "also": [], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "a3-apf", "b": "A", "t": "Atomic packing factor", "d": "Fraction of the cell volume filled by atoms.", "ch": "A3", "pre": ["a3-cubic"], "secs": [{"t": "Atomic packing factor", "href": "note-A3.html#s3"}], "mins": 3, "tests": [{"what": "Atomic packing factor", "href": "guide-A3.html#A3-3", "papers": 2, "of": 14, "related": false, "id": "A3.3"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "a3-hcp", "b": "A", "t": "Close packing: HCP and CCP", "d": "ABAB and ABCABC stacking; the ideal c/a ratio.", "ch": "A3", "pre": ["a3-cubic"], "secs": [{"t": "Close packing: HCP and CCP", "href": "note-A3.html#s4"}], "mins": 7, "tests": [{"what": "HCP geometry: ideal c/a and deviations", "href": "guide-A3.html#A3-4", "papers": 2, "of": 14, "related": false, "id": "A3.4"}], "also": [{"what": "Draw unit cells (BCC, FCC, HCP)", "href": "guide-A3.html#A3-1", "papers": 3, "of": 14, "related": false, "id": "A3.1"}, {"what": "Atomic packing factor", "href": "guide-A3.html#A3-3", "papers": 2, "of": 14, "related": false, "id": "A3.3"}], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "a3-density", "b": "A", "t": "Theoretical density", "d": "ρ = nA/(Vc NA), forwards for density or backwards for the lattice constant.", "ch": "A3", "pre": ["a3-cubic", "a1-atom"], "secs": [{"t": "Theoretical density", "href": "note-A3.html#s5"}], "mins": 5, "tests": [{"what": "Theoretical density ↔ lattice constant", "href": "guide-A3.html#A3-5", "papers": 5, "of": 14, "related": false, "id": "A3.5"}], "also": [], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "a3-poly", "b": "A", "t": "Polycrystals, anisotropy and allotropy", "d": "Grains, isotropy vs anisotropy, and one element with several crystal structures.", "ch": "A3", "pre": ["a3-lattice"], "secs": [{"t": "Single crystals, polycrystals, isotropy and anisotropy", "href": "note-A3.html#s6"}, {"t": "Polymorphism and allotropy", "href": "note-A3.html#s7"}], "mins": 9, "tests": [], "also": [{"what": "Theoretical density ↔ lattice constant", "href": "guide-A3.html#A3-5", "papers": 5, "of": 14, "related": false, "id": "A3.5"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a3-systems", "b": "A", "t": "Crystal systems and Bravais lattices", "d": "The seven crystal systems and 14 lattices.", "ch": "A3", "pre": ["a3-lattice"], "secs": [{"t": "Crystal systems and the 14 Bravais lattices", "href": "note-A3.html#s8"}], "mins": 6, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a3-miller", "b": "A", "t": "Directions and planes: Miller indices", "d": "[uvw], (hkl), their families, and hexagonal four-index notation.", "ch": "A3", "pre": ["a3-systems", "a3-cubic"], "secs": [{"t": "Point coordinates and crystallographic directions", "href": "note-A3.html#s9"}, {"t": "Hexagonal directions: Miller–Bravais indices [uvtw]", "href": "note-A3.html#s10"}, {"t": "Miller indices of planes (hkl)", "href": "note-A3.html#s11"}], "mins": 20, "tests": [{"what": "Miller indices of planes and directions; atoms on them", "href": "guide-A3.html#A3-6", "papers": 4, "of": 14, "related": false, "id": "A3.6"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "a3-xrd", "b": "A", "t": "X-ray diffraction and Bragg's law", "d": "Measuring plane spacings with X-rays.", "ch": "A3", "pre": ["a3-miller"], "secs": [{"t": "X-ray diffraction and Bragg's law", "href": "note-A3.html#s12"}], "mins": 6, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "a3-defects", "b": "A", "t": "Crystal defects and dislocations", "d": "Point, line and planar defects; Burgers vector, edge and screw.", "ch": "A3", "pre": ["a3-cubic"], "secs": [{"t": "Crystal defects at a glance", "href": "note-A3.html#s13"}, {"t": "Dislocations: Burgers vector, edge and screw", "href": "note-A3.html#s14"}], "mins": 11, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b1-stress", "b": "B", "t": "Stress, strain and the tensile test", "d": "Engineering stress and strain; E, yield, UTS, necking and ductility on the curve.", "ch": "B1", "pre": [], "secs": [{"t": "Engineering stress and strain", "href": "note-B1.html#s1"}, {"t": "The tensile test and the stress-strain curve", "href": "note-B1.html#s2"}], "mins": 13, "tests": [{"what": "Stress-strain curve and tensile properties", "href": "guide-B1.html#B1-1", "papers": 2, "of": 14, "related": false, "id": "B1.1"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b1-elastic", "b": "B", "t": "Elastic deformation and bond stiffness", "d": "Stretching bonds: E = S/r0.", "ch": "B1", "pre": ["b1-stress", "a2-props"], "secs": [{"t": "Elastic deformation and atomic bonding", "href": "note-B1.html#s3"}], "mins": 6, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b1-ideal", "b": "B", "t": "Ideal versus real strength", "d": "A perfect crystal would be far stronger than real metals; dislocations explain the gap.", "ch": "B1", "pre": ["b1-elastic"], "secs": [{"t": "Ideal versus real strength", "href": "note-B1.html#s4"}], "mins": 5, "tests": [{"what": "Ideal versus real strength", "href": "guide-B1.html#B1-2", "papers": 2, "of": 14, "related": false, "id": "B1.2"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b1-slip", "b": "B", "t": "Slip and slip systems", "d": "Slip plane plus slip direction; the 12 FCC systems.", "ch": "B1", "pre": ["b1-stress", "a3-miller"], "secs": [{"t": "Plastic deformation by slip and slip systems", "href": "note-B1.html#s5"}], "mins": 6, "tests": [{"what": "Slip systems", "href": "guide-B1.html#B1-3", "papers": 1, "of": 14, "related": false, "id": "B1.3"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "b1-schmid", "b": "B", "t": "Schmid's law", "d": "Resolved shear stress τR = σ cos φ cos λ and the Schmid factor.", "ch": "B1", "pre": ["b1-slip"], "secs": [{"t": "Resolved shear stress and Schmid's law", "href": "note-B1.html#s6"}], "mins": 7, "tests": [{"what": "Schmid's law and Schmid factor", "href": "guide-B1.html#B1-4", "papers": 9, "of": 14, "related": false, "id": "B1.4"}], "also": [], "freq": 9, "of": 14, "related": false, "optional": false}, {"id": "b1-crss", "b": "B", "t": "Critical resolved shear stress and yield", "d": "Single-crystal yield when τR reaches the CRSS; Schmid factor from Miller indices.", "ch": "B1", "pre": ["b1-schmid"], "secs": [{"t": "Critical resolved shear stress and single-crystal yield", "href": "note-B1.html#s7"}], "mins": 5, "tests": [{"what": "Schmid factor from Miller indices", "href": "guide-B1.html#B1-5", "papers": 1, "of": 14, "related": false, "id": "B1.5"}], "also": [{"what": "Schmid's law and Schmid factor", "href": "guide-B1.html#B1-4", "papers": 9, "of": 14, "related": false, "id": "B1.4"}], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "b1-poly", "b": "B", "t": "Slip in polycrystals", "d": "Why a polycrystal yields at about three times the CRSS.", "ch": "B1", "pre": ["b1-crss", "a3-poly"], "secs": [{"t": "Slip in polycrystals", "href": "note-B1.html#s8"}], "mins": 4, "tests": [{"what": "Polycrystal versus single-crystal yield", "href": "guide-B1.html#B1-6", "papers": 3, "of": 14, "related": false, "id": "B1.6"}], "also": [], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b1-disl", "b": "B", "t": "Dislocations: edge, screw and mixed", "d": "How dislocations move and produce slip; reading their character from a figure.", "ch": "B1", "pre": ["b1-ideal", "a3-defects"], "secs": [{"t": "Dislocations and how they move", "href": "note-B1.html#s9"}, {"t": "Edge, screw and mixed dislocations", "href": "note-B1.html#s10"}], "mins": 10, "tests": [{"what": "Edge and screw dislocations and slip", "href": "guide-B1.html#B1-7", "papers": 3, "of": 14, "related": false, "id": "B1.7"}, {"what": "Dislocation character from a figure", "href": "guide-B1.html#B1-8", "papers": 2, "of": 14, "related": false, "id": "B1.8"}], "also": [{"what": "Ideal versus real strength", "href": "guide-B1.html#B1-2", "papers": 2, "of": 14, "related": false, "id": "B1.2"}], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b1-point", "b": "B", "t": "Point defects, solid solutions and composition", "d": "Vacancies, interstitials, solid solutions; weight and atom percent.", "ch": "B1", "pre": ["a3-defects"], "secs": [{"t": "Classes of defects and point defects in metals", "href": "note-B1.html#s11"}, {"t": "Point defects in alloys: solid solutions and second phases", "href": "note-B1.html#s12"}, {"t": "Composition: weight percent and atom percent", "href": "note-B1.html#s13"}], "mins": 9, "tests": [{"what": "Classify crystal defects and grain boundaries", "href": "guide-B1.html#B1-9", "papers": 2, "of": 14, "related": false, "id": "B1.9"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b1-gb", "b": "B", "t": "Grain boundaries and microscopy", "d": "What grain boundaries are and how etching shows them.", "ch": "B1", "pre": ["a3-poly"], "secs": [{"t": "Grain boundaries and optical microscopy", "href": "note-B1.html#s14"}], "mins": 4, "tests": [], "also": [{"what": "Classify crystal defects and grain boundaries", "href": "guide-B1.html#B1-9", "papers": 2, "of": 14, "related": false, "id": "B1.9"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b2-solid", "b": "B", "t": "Solidification: nucleation and growth", "d": "Nuclei form in a supercooled liquid and grow into grains.", "ch": "B2", "pre": [], "secs": [{"t": "Solidification: nucleation and growth into a polycrystal", "href": "note-B2.html#s1"}, {"t": "Supercooling, and where nuclei form", "href": "note-B2.html#s2"}], "mins": 9, "tests": [{"what": "Polycrystalline structure from casting", "href": "guide-B2.html#B2-1", "papers": 2, "of": 14, "related": false, "id": "B2.1"}, {"what": "Homogeneous nucleation: supercooling and critical radius", "href": "guide-B2.html#B2-2", "papers": 1, "of": 14, "related": false, "id": "B2.2"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b2-gibbs", "b": "B", "t": "Gibbs free energy: the driving force", "d": "Why a liquid below its melting point wants to solidify.", "ch": "B2", "pre": ["b2-solid"], "secs": [{"t": "Gibbs free energy: the driving force", "href": "note-B2.html#s3"}], "mins": 5, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b2-homo", "b": "B", "t": "Homogeneous nucleation", "d": "Volume vs surface energy; critical radius r* and barrier ΔG*, and their dependence on ΔT.", "ch": "B2", "pre": ["b2-gibbs"], "secs": [{"t": "Homogeneous nucleation and the critical radius", "href": "note-B2.html#s4"}, {"t": "Effect of temperature: more supercooling, smaller nuclei", "href": "note-B2.html#s5"}], "mins": 9, "tests": [], "also": [{"what": "Homogeneous nucleation: supercooling and critical radius", "href": "guide-B2.html#B2-2", "papers": 1, "of": 14, "related": false, "id": "B2.2"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b2-hetero", "b": "B", "t": "Heterogeneous nucleation", "d": "Same r*, lower barrier on a wall or particle.", "ch": "B2", "pre": ["b2-homo"], "secs": [{"t": "Heterogeneous nucleation: same critical radius, lower barrier", "href": "note-B2.html#s6"}], "mins": 4, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b2-cast", "b": "B", "t": "Grain structures in castings", "d": "Equiaxed and columnar grains.", "ch": "B2", "pre": ["b2-solid", "b1-gb"], "secs": [{"t": "Grain structures in castings: equiaxed and columnar", "href": "note-B2.html#s7"}], "mins": 3, "tests": [], "also": [{"what": "Polycrystalline structure from casting", "href": "guide-B2.html#B2-1", "papers": 2, "of": 14, "related": false, "id": "B2.1"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b2-diff", "b": "B", "t": "Diffusion and its mechanisms", "d": "Interdiffusion and self-diffusion; vacancy and interstitial mechanisms.", "ch": "B2", "pre": ["b1-point"], "secs": [{"t": "Diffusion: interdiffusion and self-diffusion", "href": "note-B2.html#s8"}, {"t": "Diffusion mechanisms: vacancy and interstitial", "href": "note-B2.html#s9"}], "mins": 6, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b2-fick", "b": "B", "t": "Fick's first law", "d": "Steady-state flux J = −D dC/dx.", "ch": "B2", "pre": ["b2-diff"], "secs": [{"t": "Steady-state diffusion and Fick's first law", "href": "note-B2.html#s10"}], "mins": 7, "tests": [{"what": "Fick's first law: statement and application", "href": "guide-B2.html#B2-3", "papers": 1, "of": 14, "related": false, "id": "B2.3"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "b2-arr", "b": "B", "t": "Arrhenius: diffusion and temperature", "d": "D = D0 exp(−Qd/RT) and D at a new temperature.", "ch": "B2", "pre": ["b2-diff"], "secs": [{"t": "Diffusion and temperature: the Arrhenius equation", "href": "note-B2.html#s11"}], "mins": 5, "tests": [{"what": "Arrhenius: diffusion coefficient at a new temperature", "href": "guide-B2.html#B2-4", "papers": 1, "of": 14, "related": false, "id": "B2.4"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "b2-chip", "b": "B", "t": "Application: chip packaging and bonding", "d": "Solder interconnects and Cu-Cu bonding.", "ch": "B2", "pre": ["b2-fick", "b2-arr"], "secs": [{"t": "Application: chip packaging, solder and Cu-Cu bonding", "href": "note-B2.html#s12"}], "mins": 8, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b3-phases", "b": "B", "t": "Components, phases and solubility limit", "d": "What a phase is and how much solute dissolves.", "ch": "B3", "pre": ["b1-point"], "secs": [{"t": "Components, phases and the solubility limit", "href": "note-B3.html#s1"}], "mins": 5, "tests": [{"what": "Solubility limit and phase identity", "href": "guide-B3.html#B3-1", "papers": 3, "of": 14, "related": false, "id": "B3.1"}], "also": [], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b3-read", "b": "B", "t": "Reading an isomorphous phase diagram", "d": "Which phases are present at a given composition and temperature.", "ch": "B3", "pre": ["b3-phases"], "secs": [{"t": "Reading a phase diagram: which phases are present (isomorphous Cu-Ni)", "href": "note-B3.html#s2"}], "mins": 5, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b3-tie", "b": "B", "t": "Tie line: phase compositions", "d": "Read each phase's composition at the ends of the tie line.", "ch": "B3", "pre": ["b3-read"], "secs": [{"t": "Phase compositions: the tie line", "href": "note-B3.html#s3"}], "mins": 4, "tests": [{"what": "Tie line and lever rule at a point", "href": "guide-B3.html#B3-2", "papers": 8, "of": 14, "related": false, "id": "B3.2"}], "also": [], "freq": 8, "of": 14, "related": false, "optional": false}, {"id": "b3-lever", "b": "B", "t": "Lever rule: phase amounts", "d": "Phase fractions from the tie line, and why mass balance gives the rule.", "ch": "B3", "pre": ["b3-tie"], "secs": [{"t": "Phase amounts: the lever rule", "href": "note-B3.html#s4"}], "mins": 5, "tests": [{"what": "Lever-rule logic and mass balance", "href": "guide-B3.html#B3-3", "papers": 2, "of": 14, "related": false, "id": "B3.3"}], "also": [{"what": "Tie line and lever rule at a point", "href": "guide-B3.html#B3-2", "papers": 8, "of": 14, "related": false, "id": "B3.2"}], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b3-cored", "b": "B", "t": "Solidifying an isomorphous alloy", "d": "Equilibrium vs cored structures.", "ch": "B3", "pre": ["b3-lever", "b2-diff"], "secs": [{"t": "Solidifying an isomorphous alloy: equilibrium vs cored structures", "href": "note-B3.html#s5"}], "mins": 5, "tests": [], "also": [{"what": "Microstructure evolution on slow cooling", "href": "guide-B3.html#B3-5", "papers": 5, "of": 14, "related": false, "id": "B3.5"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b3-eut", "b": "B", "t": "Eutectic systems", "d": "The eutectic reaction L → α + β in Pb-Sn.", "ch": "B3", "pre": ["b3-read"], "secs": [{"t": "Binary eutectic systems and the eutectic reaction (Pb-Sn)", "href": "note-B3.html#s6"}], "mins": 7, "tests": [{"what": "Eutectic reaction: identify, sketch, describe", "href": "guide-B3.html#B3-4", "papers": 6, "of": 14, "related": false, "id": "B3.4"}], "also": [], "freq": 6, "of": 14, "related": false, "optional": false}, {"id": "b3-micro", "b": "B", "t": "Microstructures in eutectic alloys", "d": "The four composition cases; primary vs eutectic fractions.", "ch": "B3", "pre": ["b3-eut", "b3-lever"], "secs": [{"t": "Microstructures in eutectic alloys: the four composition cases", "href": "note-B3.html#s7"}], "mins": 10, "tests": [{"what": "Microstructure evolution on slow cooling", "href": "guide-B3.html#B3-5", "papers": 5, "of": 14, "related": false, "id": "B3.5"}, {"what": "Microconstituent fractions (primary vs eutectic)", "href": "guide-B3.html#B3-6", "papers": 1, "of": 14, "related": false, "id": "B3.6"}], "also": [], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "b3-inv", "b": "B", "t": "Eutectoid and peritectic reactions", "d": "The other invariant reactions, in Cu-Zn.", "ch": "B3", "pre": ["b3-eut"], "secs": [{"t": "Other invariant reactions: eutectoid and peritectic (Cu-Zn)", "href": "note-B3.html#s8"}], "mins": 4, "tests": [], "also": [{"what": "Eutectic reaction: identify, sketch, describe", "href": "guide-B3.html#B3-4", "papers": 6, "of": 14, "related": false, "id": "B3.4"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b3-gcurve", "b": "B", "t": "Free-energy-composition curves", "d": "The common tangent and why phases coexist. Out of the 2026 syllabus.", "ch": "B3", "pre": ["b3-eut", "b2-gibbs"], "secs": [{"t": "Previous syllabus: free-energy-composition curves and the common tangent", "href": "note-B3.html#s9"}], "mins": 9, "tests": [{"what": "Free-energy–composition curves and the common tangent (previous syllabus)", "href": "guide-prev.html#B3-7", "papers": 1, "of": 14, "related": false, "id": "B3.7"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": true}, {"id": "b4-recap", "b": "B", "t": "Slip and the Burgers vector (recap)", "d": "Resolved shear stress and dislocation geometry, as used in this chapter.", "ch": "B4", "pre": ["b1-schmid", "b1-disl"], "secs": [{"t": "Slip and the resolved shear stress", "href": "note-B4.html#s1"}, {"t": "Dislocations and the Burgers vector", "href": "note-B4.html#s2"}], "mins": 12, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b4-pk", "b": "B", "t": "Peach-Koehler force", "d": "Force per length on a dislocation: f = τb.", "ch": "B4", "pre": ["b4-recap"], "secs": [{"t": "Force on a dislocation: the Peach-Koehler force f=τ b", "href": "note-B4.html#s3"}], "mins": 5, "tests": [{"what": "Peach-Koehler force: prove f = τb", "href": "guide-B4.html#B4-1", "papers": 8, "of": 14, "related": false, "id": "B4.1"}], "also": [], "freq": 8, "of": 14, "related": false, "optional": false}, {"id": "b4-map", "b": "B", "t": "Strengthening means hindering dislocations", "d": "Intrinsic resistance plus obstacles: the map of mechanisms.", "ch": "B4", "pre": ["b4-pk"], "secs": [{"t": "Strength means hindering dislocation motion", "href": "note-B4.html#s4"}], "mins": 4, "tests": [{"what": "Survey of strengthening mechanisms (essay)", "href": "guide-B4.html#B4-2", "papers": 5, "of": 14, "related": false, "id": "B4.2"}], "also": [], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "b4-pn", "b": "B", "t": "Peierls-Nabarro stress", "d": "The lattice's own resistance to dislocation motion.", "ch": "B4", "pre": ["b4-map"], "secs": [{"t": "Intrinsic resistance: the Peierls-Nabarro stress", "href": "note-B4.html#s5"}], "mins": 5, "tests": [{"what": "Intrinsic resistance: the Peierls-Nabarro stress", "href": "guide-B4.html#B4-3", "papers": 1, "of": 14, "related": false, "id": "B4.3"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "b4-ss", "b": "B", "t": "Solid-solution strengthening", "d": "Solute atoms pin dislocations: τ ∝ C^1/2.", "ch": "B4", "pre": ["b4-map", "b1-point"], "secs": [{"t": "Solid-solution strengthening", "href": "note-B4.html#s6"}], "mins": 6, "tests": [{"what": "Solid-solution strengthening", "href": "guide-B4.html#B4-4", "papers": 3, "of": 14, "related": false, "id": "B4.4"}], "also": [], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b4-line", "b": "B", "t": "Line tension and bowed dislocations", "d": "τ = T/(Rb) and the maximum stress 2T/(bL).", "ch": "B4", "pre": ["b4-pk"], "secs": [{"t": "Line tension and the bowed dislocation: τ=T/(Rb)", "href": "note-B4.html#s7"}], "mins": 7, "tests": [{"what": "Line tension: the stress to hold a bowed dislocation", "href": "guide-B4.html#B4-7", "papers": 4, "of": 14, "related": false, "id": "B4.7"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "b4-ppt", "b": "B", "t": "Precipitation strengthening", "d": "Orowan bypass τ ∝ 1/L, ageing and the ageing curve.", "ch": "B4", "pre": ["b4-line", "b4-map", "b3-phases"], "secs": [{"t": "Precipitation strengthening: bowing between particles", "href": "note-B4.html#s8"}], "mins": 10, "tests": [{"what": "Precipitation hardening: bypass and τ ∼ 1/L", "href": "guide-B4.html#B4-5", "papers": 9, "of": 14, "related": false, "id": "B4.5"}, {"what": "Precipitation heat treatment and the ageing curve", "href": "guide-B4.html#B4-6", "papers": 4, "of": 14, "related": false, "id": "B4.6"}], "also": [], "freq": 9, "of": 14, "related": false, "optional": false}, {"id": "b4-cw", "b": "B", "t": "Cold work and work hardening", "d": "%CW, the Frank-Read source and τ ∝ ρ^1/2.", "ch": "B4", "pre": ["b4-line"], "secs": [{"t": "Cold work: shaping a metal adds dislocations", "href": "note-B4.html#s9"}, {"t": "Dislocation multiplication: the Frank-Read source", "href": "note-B4.html#s10"}, {"t": "Dislocation density and work hardening", "href": "note-B4.html#s11"}], "mins": 13, "tests": [{"what": "Frank-Read source and work hardening", "href": "guide-B4.html#B4-8", "papers": 7, "of": 14, "related": false, "id": "B4.8"}], "also": [], "freq": 7, "of": 14, "related": false, "optional": false}, {"id": "b4-hp", "b": "B", "t": "Hall-Petch grain-size strengthening", "d": "σy = σ0 + ky d^−1/2.", "ch": "B4", "pre": ["b4-map", "b1-gb"], "secs": [{"t": "Grain-size strengthening: the Hall-Petch relation", "href": "note-B4.html#s12"}], "mins": 8, "tests": [{"what": "Grain-boundary strengthening and Hall-Petch", "href": "guide-B4.html#B4-9", "papers": 10, "of": 14, "related": false, "id": "B4.9"}], "also": [], "freq": 10, "of": 14, "related": false, "optional": false}, {"id": "b4-anneal", "b": "B", "t": "Annealing", "d": "Recovery, recrystallisation and grain growth.", "ch": "B4", "pre": ["b4-cw", "b2-diff"], "secs": [{"t": "Annealing: recovery, recrystallisation and grain growth", "href": "note-B4.html#s13"}], "mins": 6, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b5-fec", "b": "B", "t": "The Fe-Fe3C phase diagram", "d": "Phases, key points, eutectic and eutectoid reactions, pearlite.", "ch": "B5", "pre": ["b3-inv", "a3-poly"], "secs": [{"t": "The Fe-Fe₃C phase diagram", "href": "note-B5.html#s1"}], "mins": 8, "tests": [{"what": "Fe-C diagram: phases, reactions, slow-cooled microstructures", "href": "guide-B5.html#B5-1", "papers": 9, "of": 14, "related": false, "id": "B5.1"}], "also": [], "freq": 9, "of": 14, "related": false, "optional": false}, {"id": "b5-slow", "b": "B", "t": "Slow cooling of steels", "d": "Eutectoid, hypoeutectoid and hypereutectoid microstructures.", "ch": "B5", "pre": ["b5-fec", "b3-micro"], "secs": [{"t": "Slow cooling: eutectoid, hypoeutectoid and hypereutectoid steels", "href": "note-B5.html#s2"}], "mins": 7, "tests": [], "also": [{"what": "Fe-C diagram: phases, reactions, slow-cooled microstructures", "href": "guide-B5.html#B5-1", "papers": 9, "of": 14, "related": false, "id": "B5.1"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b5-lever", "b": "B", "t": "Lever rule in steels", "d": "Phase and microconstituent fractions, forward and inverse (find C0).", "ch": "B5", "pre": ["b5-slow", "b3-lever"], "secs": [{"t": "Phase and microconstituent fractions: the lever rule in steels", "href": "note-B5.html#s3"}], "mins": 7, "tests": [{"what": "Lever rule forward: compositions, fractions, masses", "href": "guide-B5.html#B5-2", "papers": 8, "of": 14, "related": false, "id": "B5.2"}, {"what": "Inverse lever rule: find C0 from a fraction", "href": "guide-B5.html#B5-3", "papers": 5, "of": 14, "related": false, "id": "B5.3"}], "also": [], "freq": 8, "of": 14, "related": false, "optional": false}, {"id": "b5-nuc", "b": "B", "t": "Nucleation, growth and undercooling", "d": "Fine vs coarse pearlite.", "ch": "B5", "pre": ["b5-fec", "b2-homo"], "secs": [{"t": "Nucleation, growth and undercooling", "href": "note-B5.html#s4"}], "mins": 6, "tests": [{"what": "Undercooling: nucleation against growth; fine against coarse pearlite", "href": "guide-B5.html#B5-5", "papers": 3, "of": 14, "related": false, "id": "B5.5"}], "also": [], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b5-avrami", "b": "B", "t": "Avrami kinetics", "d": "Fraction transformed against time.", "ch": "B5", "pre": ["b5-nuc"], "secs": [{"t": "Transformation rate: the Avrami equation", "href": "note-B5.html#s5"}], "mins": 6, "tests": [{"what": "Avrami kinetics: fraction against time", "href": "guide-B5.html#B5-4", "papers": 3, "of": 14, "related": false, "id": "B5.4"}], "also": [], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b5-ttt", "b": "B", "t": "TTT diagrams", "d": "Reading a cooling path on an isothermal transformation diagram.", "ch": "B5", "pre": ["b5-avrami"], "secs": [{"t": "Isothermal transformation (TTT) diagrams and cooling history", "href": "note-B5.html#s6"}], "mins": 8, "tests": [{"what": "Read a TTT diagram: microstructure after a given path", "href": "guide-B5.html#B5-6", "papers": 7, "of": 14, "related": false, "id": "B5.6"}], "also": [], "freq": 7, "of": 14, "related": false, "optional": false}, {"id": "b5-bm", "b": "B", "t": "Bainite and martensite", "d": "The non-equilibrium products of faster cooling.", "ch": "B5", "pre": ["b5-ttt"], "secs": [{"t": "Bainite", "href": "note-B5.html#s7"}, {"t": "Martensite", "href": "note-B5.html#s8"}], "mins": 8, "tests": [{"what": "Martensite and tempering: explaining the mechanisms", "href": "guide-B5.html#B5-9", "papers": 3, "of": 14, "related": false, "id": "B5.9"}], "also": [{"what": "Read a TTT diagram: microstructure after a given path", "href": "guide-B5.html#B5-6", "papers": 7, "of": 14, "related": false, "id": "B5.6"}], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b5-cct", "b": "B", "t": "Continuous cooling and alloying", "d": "CCT curves and how alloying shifts them.", "ch": "B5", "pre": ["b5-ttt"], "secs": [{"t": "Continuous cooling curves and the effect of alloying", "href": "note-B5.html#s9"}], "mins": 4, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b5-design", "b": "B", "t": "Designing heat-treatment paths", "d": "Time-temperature paths that give a required microstructure.", "ch": "B5", "pre": ["b5-bm"], "secs": [{"t": "Designing heat-treatment paths: the 0.45 wt% C example", "href": "note-B5.html#s10"}], "mins": 7, "tests": [{"what": "Designing a heat-treatment path on a TTT diagram", "href": "guide-B5.html#B5-7", "papers": 3, "of": 14, "related": false, "id": "B5.7"}], "also": [{"what": "Read a TTT diagram: microstructure after a given path", "href": "guide-B5.html#B5-6", "papers": 7, "of": 14, "related": false, "id": "B5.6"}], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b5-props", "b": "B", "t": "Properties against microstructure", "d": "Carbon content, pearlite and martensite; ranking processing options.", "ch": "B5", "pre": ["b5-bm", "b5-slow"], "secs": [{"t": "Mechanical properties: carbon content and microstructure", "href": "note-B5.html#s11"}, {"t": "Processing options at a glance", "href": "note-B5.html#s13"}], "mins": 7, "tests": [{"what": "Ranking microstructures by strength, hardness and ductility", "href": "guide-B5.html#B5-8", "papers": 4, "of": 14, "related": false, "id": "B5.8"}], "also": [{"what": "Martensite and tempering: explaining the mechanisms", "href": "guide-B5.html#B5-9", "papers": 3, "of": 14, "related": false, "id": "B5.9"}], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "b5-temper", "b": "B", "t": "Tempering martensite", "d": "Trading hardness for toughness.", "ch": "B5", "pre": ["b5-bm"], "secs": [{"t": "Tempering martensite", "href": "note-B5.html#s12"}], "mins": 4, "tests": [], "also": [{"what": "Designing a heat-treatment path on a TTT diagram", "href": "guide-B5.html#B5-7", "papers": 3, "of": 14, "related": false, "id": "B5.7"}, {"what": "Martensite and tempering: explaining the mechanisms", "href": "guide-B5.html#B5-9", "papers": 3, "of": 14, "related": false, "id": "B5.9"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b5-eng", "b": "B", "t": "Engineering steels", "d": "Rebars, high-carbon wire and advanced high-strength car steels.", "ch": "B5", "pre": ["b5-props", "b4-cw"], "secs": [{"t": "Construction steels: rebars and high-carbon steel wire", "href": "note-B5.html#s14"}, {"t": "Advanced high-strength steels for cars", "href": "note-B5.html#s15"}], "mins": 14, "tests": [{"what": "Engineering steels: rebars, bridge cables and car-body steels", "href": "guide-B5.html#B5-10", "papers": 4, "of": 14, "related": false, "id": "B5.10"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "b5-harden", "b": "B", "t": "Hardenability", "d": "Jominy test and radial hardness profiles.", "ch": "B5", "pre": ["b5-cct"], "secs": [{"t": "Hardenability and heat treatment of steels", "href": "note-B5.html#s16"}], "mins": 6, "tests": [{"what": "Hardenability and radial hardness profiles", "href": "guide-B5.html#B5-11", "papers": 1, "of": 14, "related": false, "id": "B5.11"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "b5-sphero", "b": "B", "t": "Spheroidite", "d": "Long heating below the eutectoid. Out of the 2026 syllabus.", "ch": "B5", "pre": ["b5-temper"], "secs": [{"t": "Previous syllabus: spheroidite", "href": "note-B5.html#s17"}], "mins": 4, "tests": [{"what": "Comparing and ranking microstructures, with spheroidite (previous syllabus)", "href": "guide-prev.html#B5-8", "papers": 4, "of": 14, "related": false, "id": "B5.8"}, {"what": "Driving force for spheroidite (previous syllabus)", "href": "guide-prev.html#B5-9", "papers": 2, "of": 14, "related": false, "id": "B5.9"}, {"what": "Reheating pearlite just below the eutectoid (previous syllabus)", "href": "guide-prev.html#B5-6", "papers": 1, "of": 14, "related": false, "id": "B5.6"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": true}, {"id": "b6-frac", "b": "B", "t": "Ductile and brittle fracture", "d": "Stages of ductile fracture and fracture surfaces.", "ch": "B6", "pre": ["b1-stress"], "secs": [{"t": "Ductile and brittle fracture", "href": "note-B6.html#s1"}], "mins": 10, "tests": [{"what": "Ductile vs brittle fracture", "href": "guide-B6.html#B6-1", "papers": 4, "of": 14, "related": false, "id": "B6.1"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "b6-conc", "b": "B", "t": "Stress concentration at a crack tip", "d": "Why a sharp crack raises the local stress.", "ch": "B6", "pre": ["b6-frac"], "secs": [{"t": "Stress concentration at a crack tip", "href": "note-B6.html#s2"}], "mins": 4, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b6-griffith", "b": "B", "t": "Griffith energy balance", "d": "Critical stress from strain energy against surface energy.", "ch": "B6", "pre": ["b6-conc"], "secs": [{"t": "The Griffith energy-balance criterion", "href": "note-B6.html#s3"}], "mins": 4, "tests": [{"what": "Griffith energy-balance criterion", "href": "guide-B6.html#B6-2", "papers": 2, "of": 14, "related": false, "id": "B6.2"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b6-k", "b": "B", "t": "Fracture toughness KIc", "d": "KIc = Yσ√(πa): critical stress, critical crack, design.", "ch": "B6", "pre": ["b6-griffith"], "secs": [{"t": "Fracture toughness KIc", "href": "note-B6.html#s4"}], "mins": 8, "tests": [{"what": "Fracture toughness KIc", "href": "guide-B6.html#B6-3", "papers": 10, "of": 14, "related": false, "id": "B6.3"}], "also": [], "freq": 10, "of": 14, "related": false, "optional": false}, {"id": "b6-dbtt", "b": "B", "t": "Impact testing and the DBTT", "d": "Charpy data, the ductile-brittle transition, and why BCC metals show it.", "ch": "B6", "pre": ["b6-frac", "a3-cubic", "b4-hp"], "secs": [{"t": "Impact testing and reading the DBTT", "href": "note-B6.html#s5"}, {"t": "Why the transition happens: structure and grain size", "href": "note-B6.html#s6"}], "mins": 13, "tests": [{"what": "DBTT concepts: crystal structure, grain size, liquid N₂", "href": "guide-B6.html#B6-5", "papers": 7, "of": 14, "related": false, "id": "B6.5"}, {"what": "DBTT from Charpy impact data", "href": "guide-B6.html#B6-4", "papers": 3, "of": 14, "related": false, "id": "B6.4"}], "also": [], "freq": 7, "of": 14, "related": false, "optional": false}, {"id": "b6-cycle", "b": "B", "t": "Fatigue stress cycles", "d": "σmax, σmin, mean, amplitude, range and R.", "ch": "B6", "pre": ["b6-frac"], "secs": [{"t": "Fatigue and the stress cycle", "href": "note-B6.html#s7"}], "mins": 6, "tests": [{"what": "Stress cycles, mean stress and fatigue resistance", "href": "guide-B6.html#B6-6", "papers": 3, "of": 14, "related": false, "id": "B6.6"}], "also": [], "freq": 3, "of": 14, "related": false, "optional": false}, {"id": "b6-sn", "b": "B", "t": "S-N curves and mean stress", "d": "Fatigue limit and the mean-stress effect.", "ch": "B6", "pre": ["b6-cycle"], "secs": [{"t": "S-N curves, fatigue limit and mean stress", "href": "note-B6.html#s8"}], "mins": 9, "tests": [{"what": "Reading S-N curves (data or figure)", "href": "guide-B6.html#B6-7", "papers": 5, "of": 14, "related": false, "id": "B6.7"}], "also": [{"what": "Stress cycles, mean stress and fatigue resistance", "href": "guide-B6.html#B6-6", "papers": 3, "of": 14, "related": false, "id": "B6.6"}], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "b6-basquin", "b": "B", "t": "Basquin and Coffin-Manson laws", "d": "High-cycle and low-cycle fatigue laws.", "ch": "B6", "pre": ["b6-sn"], "secs": [{"t": "Basquin and Coffin-Manson laws", "href": "note-B6.html#s9"}], "mins": 4, "tests": [{"what": "Basquin and Coffin-Manson laws", "href": "guide-B6.html#B6-8", "papers": 4, "of": 14, "related": false, "id": "B6.8"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "b6-paris", "b": "B", "t": "Paris-law crack growth", "d": "Integrate da/dN = C(ΔK)^m for the fatigue life.", "ch": "B6", "pre": ["b6-k", "b6-cycle"], "secs": [{"t": "Fatigue crack growth and the Paris law", "href": "note-B6.html#s10"}], "mins": 6, "tests": [{"what": "Paris-law fatigue crack growth life", "href": "guide-B6.html#B6-9", "papers": 2, "of": 14, "related": false, "id": "B6.9"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "b6-improve", "b": "B", "t": "Improving fatigue life", "d": "Surface finish, residual stress and design.", "ch": "B6", "pre": ["b6-sn"], "secs": [{"t": "Improving fatigue life", "href": "note-B6.html#s11"}], "mins": 3, "tests": [], "also": [{"what": "Stress cycles, mean stress and fatigue resistance", "href": "guide-B6.html#B6-6", "papers": 3, "of": 14, "related": false, "id": "B6.6"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b6-creep", "b": "B", "t": "Creep and the creep curve", "d": "Three stages and their mechanisms.", "ch": "B6", "pre": ["b1-stress", "b2-diff"], "secs": [{"t": "Creep and the creep curve", "href": "note-B6.html#s12"}], "mins": 4, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "b6-sscreep", "b": "B", "t": "Steady-state creep power law", "d": "Creep rate against stress and temperature.", "ch": "B6", "pre": ["b6-creep", "b2-arr"], "secs": [{"t": "Steady-state creep: the power law", "href": "note-B6.html#s13"}], "mins": 4, "tests": [{"what": "Steady-state creep power law", "href": "guide-B6.html#B6-10", "papers": 2, "of": 14, "related": false, "id": "B6.10"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "c1-what", "b": "C", "t": "What polymers are", "d": "Polymer, monomer and repeat unit; natural and synthetic examples.", "ch": "C1", "pre": [], "secs": [{"t": "What polymers are", "href": "note-C1.html#s1"}], "mins": 8, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c1-hc", "b": "C", "t": "Hydrocarbons and bonding", "d": "Saturated and unsaturated chains, isomers, primary vs secondary bonds.", "ch": "C1", "pre": ["c1-what", "a2-secondary"], "secs": [{"t": "Hydrocarbons and bonding", "href": "note-C1.html#s2"}], "mins": 7, "tests": [{"what": "Bonding and hydrocarbon isomers", "href": "guide-C1.html#C1-1", "papers": 2, "of": 14, "related": false, "id": "C1.1"}], "also": [{"what": "Thermoplastic vs thermoset vs elastomer", "href": "guide-C1.html#C1-7", "papers": 6, "of": 14, "related": false, "id": "C1.7"}], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "c1-polym", "b": "C", "t": "Polymerisation", "d": "Addition (initiation, propagation, termination) and condensation.", "ch": "C1", "pre": ["c1-hc"], "secs": [{"t": "Polymerisation: addition and condensation", "href": "note-C1.html#s3"}], "mins": 5, "tests": [{"what": "Free-radical (addition) polymerisation", "href": "guide-C1.html#C1-2", "papers": 5, "of": 14, "related": false, "id": "C1.2"}], "also": [], "freq": 5, "of": 14, "related": false, "optional": false}, {"id": "c1-mw", "b": "C", "t": "Molecular weight", "d": "Mn, Mw and degree of polymerisation.", "ch": "C1", "pre": ["c1-polym"], "secs": [{"t": "Molecular weight and degree of polymerisation", "href": "note-C1.html#s4"}], "mins": 7, "tests": [{"what": "Molecular weight averages and degree of polymerisation", "href": "guide-C1.html#C1-3", "papers": 10, "of": 14, "related": false, "id": "C1.3"}], "also": [], "freq": 10, "of": 14, "related": false, "optional": false}, {"id": "c1-chain", "b": "C", "t": "Chain structure, configuration, copolymers", "d": "Linear to network chains, tacticity, cis/trans, copolymer types.", "ch": "C1", "pre": ["c1-polym"], "secs": [{"t": "Chain structures: linear, branched, crosslinked, network", "href": "note-C1.html#s5"}, {"t": "Molecular configurations: stereoisomerism and geometric isomerism", "href": "note-C1.html#s7"}, {"t": "Copolymers", "href": "note-C1.html#s9"}], "mins": 12, "tests": [{"what": "Chain structure, tacticity and copolymers", "href": "guide-C1.html#C1-4", "papers": 7, "of": 14, "related": false, "id": "C1.4"}], "also": [], "freq": 7, "of": 14, "related": false, "optional": false}, {"id": "c1-cryst", "b": "C", "t": "Crystallinity", "d": "Semicrystalline structure and percent crystallinity from density.", "ch": "C1", "pre": ["c1-chain"], "secs": [{"t": "Crystallinity", "href": "note-C1.html#s6"}], "mins": 7, "tests": [{"what": "Crystallinity and molecular weight against properties", "href": "guide-C1.html#C1-5", "papers": 4, "of": 14, "related": false, "id": "C1.5"}, {"what": "Percent crystallinity from density; repeat units per cell", "href": "guide-C1.html#C1-6", "papers": 3, "of": 14, "related": false, "id": "C1.6"}], "also": [], "freq": 4, "of": 14, "related": false, "optional": false}, {"id": "c1-tpts", "b": "C", "t": "Thermoplastics, thermosets and elastomers", "d": "How chain structure decides what heat does.", "ch": "C1", "pre": ["c1-chain"], "secs": [{"t": "Thermoplastics and thermosets", "href": "note-C1.html#s8"}], "mins": 5, "tests": [{"what": "Thermoplastic vs thermoset vs elastomer", "href": "guide-C1.html#C1-7", "papers": 6, "of": 14, "related": false, "id": "C1.7"}], "also": [], "freq": 6, "of": 14, "related": false, "optional": false}, {"id": "c1-ss", "b": "C", "t": "Polymer stress-strain behaviour", "d": "Cold drawing, crosslinked and elastomeric curves; temperature and rate effects.", "ch": "C1", "pre": ["c1-tpts", "b1-stress"], "secs": [{"t": "Tensile testing: stress, strain and the stress-strain curve", "href": "note-C1.html#s10"}, {"t": "Stress-strain behaviour of the polymer classes", "href": "note-C1.html#s11"}], "mins": 13, "tests": [{"what": "Tensile stress-strain curves and deformation mechanisms", "href": "guide-C1.html#C1-8", "papers": 7, "of": 14, "related": false, "id": "C1.8"}, {"what": "Effect of temperature and strain rate", "href": "guide-C1.html#C1-9", "papers": 3, "of": 14, "related": false, "id": "C1.9"}], "also": [], "freq": 7, "of": 14, "related": false, "optional": false}, {"id": "c1-tg", "b": "C", "t": "Glass transition and melting", "d": "Specific volume against T; Tg and Tm; measuring Tg by DSC.", "ch": "C1", "pre": ["c1-cryst", "c1-mw"], "secs": [{"t": "Glass transition and melting", "href": "note-C1.html#s12"}, {"t": "Measuring the glass transition: DSC and other methods", "href": "note-C1.html#s14"}], "mins": 11, "tests": [{"what": "Glass transition and the modulus–temperature curve", "href": "guide-C1.html#C1-10", "papers": 2, "of": 14, "related": false, "id": "C1.10"}], "also": [{"what": "Crystallinity and molecular weight against properties", "href": "guide-C1.html#C1-5", "papers": 4, "of": 14, "related": false, "id": "C1.5"}], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "c1-visco", "b": "C", "t": "Viscoelasticity", "d": "Relaxation modulus Er(t) and exponential stress relaxation.", "ch": "C1", "pre": ["c1-tg"], "secs": [{"t": "Viscoelasticity: the relaxation modulus", "href": "note-C1.html#s13"}], "mins": 8, "tests": [{"what": "Exponential stress relaxation and Er(10)", "href": "guide-C1.html#C1-11", "papers": 2, "of": 14, "related": false, "id": "C1.11"}, {"what": "Creep, recovery and Boltzmann superposition", "href": "guide-C1.html#C1-13", "papers": 1, "of": 14, "related": false, "id": "C1.13"}], "also": [{"what": "Effect of temperature and strain rate", "href": "guide-C1.html#C1-9", "papers": 3, "of": 14, "related": false, "id": "C1.9"}, {"what": "Glass transition and the modulus–temperature curve", "href": "guide-C1.html#C1-10", "papers": 2, "of": 14, "related": false, "id": "C1.10"}], "freq": 2, "of": 14, "related": false, "optional": false}, {"id": "c1-proc", "b": "C", "t": "Processing; polymers vs metals", "d": "Moulding, extrusion, fibres, films and 3D printing.", "ch": "C1", "pre": ["c1-tpts"], "secs": [{"t": "Processing polymers", "href": "note-C1.html#s15"}, {"t": "Polymers versus metals", "href": "note-C1.html#s16"}], "mins": 7, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c1-sd", "b": "C", "t": "Spring-dashpot models", "d": "Maxwell, Voigt and three-parameter models. Out of the 2026 syllabus.", "ch": "C1", "pre": ["c1-visco"], "secs": [{"t": "Previous syllabus: spring-dashpot models of viscoelasticity", "href": "note-C1.html#s17"}], "mins": 7, "tests": [{"what": "Spring-dashpot models: Maxwell, Voigt and 3-parameter (previous syllabus)", "href": "guide-prev.html#C1-12", "papers": 8, "of": 14, "related": false, "id": "C1.12"}, {"what": "Exponential stress relaxation and Er(10) (previous syllabus)", "href": "guide-prev.html#C1-11", "papers": 1, "of": 14, "related": false, "id": "C1.11"}], "also": [], "freq": 8, "of": 14, "related": false, "optional": true}, {"id": "c1-boltz", "b": "C", "t": "Creep, recovery and Boltzmann superposition", "d": "Adding the responses to stepped loads. Out of the 2026 syllabus.", "ch": "C1", "pre": ["c1-sd"], "secs": [{"t": "Previous syllabus: creep, recovery and Boltzmann superposition", "href": "note-C1.html#s18"}], "mins": 5, "tests": [{"what": "Boltzmann superposition (previous syllabus)", "href": "guide-prev.html#C1-13", "papers": 3, "of": 14, "related": false, "id": "C1.13"}], "also": [{"what": "Creep, recovery and Boltzmann superposition", "href": "guide-C1.html#C1-13", "papers": 1, "of": 14, "related": false, "id": "C1.13"}], "freq": 3, "of": 14, "related": false, "optional": true}, {"id": "c1-eyring", "b": "C", "t": "Eyring, melt flow index, polydispersity", "d": "Yield against rate and temperature; molecular-weight measurement. Out of the 2026 syllabus.", "ch": "C1", "pre": ["c1-mw", "c1-ss"], "secs": [{"t": "Previous syllabus: Eyring equation, melt flow index, polydispersity and measuring molecular weight", "href": "note-C1.html#s19"}], "mins": 5, "tests": [{"what": "Melt flow index, polydispersity and measuring molecular weight (previous syllabus)", "href": "guide-prev.html#C1-3", "papers": 2, "of": 14, "related": false, "id": "C1.3"}, {"what": "Properties against melt flow index (previous syllabus)", "href": "guide-prev.html#C1-5", "papers": 1, "of": 14, "related": false, "id": "C1.5"}, {"what": "Eyring: yield stress, temperature and strain rate (previous syllabus)", "href": "guide-prev.html#C1-9", "papers": 1, "of": 14, "related": false, "id": "C1.9"}], "also": [], "freq": 2, "of": 14, "related": false, "optional": true}, {"id": "c2-what", "b": "C", "t": "What a composite is", "d": "Matrix plus reinforcement, and the five design choices.", "ch": "C2", "pre": ["a1-classes"], "secs": [{"t": "Classes of materials and what a composite is", "href": "note-C2.html#s1"}, {"t": "Design strategy: five things we can choose", "href": "note-C2.html#s2"}], "mins": 6, "tests": [{"what": "Define a composite and classify it", "href": "guide-C2.html#C2-1", "papers": 0, "of": 14, "related": true, "id": "C2.1"}, {"what": "Design parameters and pultrusion", "href": "guide-C2.html#C2-2", "papers": 0, "of": 14, "related": true, "id": "C2.2"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c2-uses", "b": "C", "t": "Uses, advantages and disadvantages", "d": "Specific strength, durability; anisotropy, inspection, debonding.", "ch": "C2", "pre": ["c2-what"], "secs": [{"t": "Where composites are used and their advantages", "href": "note-C2.html#s3"}, {"t": "Disadvantages", "href": "note-C2.html#s4"}], "mins": 10, "tests": [{"what": "Advantages and disadvantages, with examples", "href": "guide-C2.html#C2-3", "papers": 0, "of": 14, "related": true, "id": "C2.3"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c2-types", "b": "C", "t": "Types of composite and fibre arrangement", "d": "Particle, fibre and structural; continuous, aligned or random fibres.", "ch": "C2", "pre": ["c2-what"], "secs": [{"t": "Types of composite: particle, fibre and structural", "href": "note-C2.html#s5"}, {"t": "Fibre arrangement and anisotropy", "href": "note-C2.html#s6"}], "mins": 4, "tests": [{"what": "Fibre orientation and anisotropy", "href": "guide-C2.html#C2-4", "papers": 0, "of": 14, "related": true, "id": "C2.4"}], "also": [{"what": "Define a composite and classify it", "href": "guide-C2.html#C2-1", "papers": 0, "of": 14, "related": true, "id": "C2.1"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c2-fibre", "b": "C", "t": "Fibre properties and stress-strain response", "d": "How fibre and matrix share the load; rule of mixtures (Going further).", "ch": "C2", "pre": ["c2-types", "b1-stress"], "secs": [{"t": "Fibre properties and the stress-strain response", "href": "note-C2.html#s7"}], "mins": 8, "tests": [{"what": "Rule of mixtures (Going further)", "href": "guide-C2.html#C2-5", "papers": 0, "of": 14, "related": true, "id": "C2.5"}], "also": [{"what": "Fibre orientation and anisotropy", "href": "guide-C2.html#C2-4", "papers": 0, "of": 14, "related": true, "id": "C2.4"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c2-pult", "b": "C", "t": "Pultrusion", "d": "Making continuous fibre profiles.", "ch": "C2", "pre": ["c2-types", "c1-tpts"], "secs": [{"t": "Processing fibre composites: pultrusion", "href": "note-C2.html#s8"}], "mins": 3, "tests": [], "also": [{"what": "Design parameters and pultrusion", "href": "guide-C2.html#C2-2", "papers": 0, "of": 14, "related": true, "id": "C2.2"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c2-4d", "b": "C", "t": "4D printing with hydrogels", "d": "Anisotropic swelling turns a printed sheet into a shape.", "ch": "C2", "pre": ["c2-types"], "secs": [{"t": "4D printing: hydrogels and anisotropic swelling", "href": "note-C2.html#s9"}], "mins": 8, "tests": [], "also": [{"what": "Fibre orientation and anisotropy", "href": "guide-C2.html#C2-4", "papers": 0, "of": 14, "related": true, "id": "C2.4"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c2-lam", "b": "C", "t": "Laminates and sandwich panels", "d": "Stiffness against fibre angle, lay-ups and sandwich cores.", "ch": "C2", "pre": ["c2-fibre"], "secs": [{"t": "Laminates and in-plane stiffness against angle", "href": "note-C2.html#s10"}, {"t": "Sandwich panels", "href": "note-C2.html#s11"}], "mins": 10, "tests": [{"what": "Laminates and sandwich panels", "href": "guide-C2.html#C2-6", "papers": 0, "of": 14, "related": true, "id": "C2.6"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-prim", "b": "C", "t": "Primary and secondary processes", "d": "Making the shape vs finishing it.", "ch": "C3", "pre": [], "secs": [{"t": "Manufacturing processes: primary vs secondary", "href": "note-C3.html#s1"}], "mins": 4, "tests": [{"what": "Classify a process as primary or secondary", "href": "guide-C3.html#C3-1", "papers": 0, "of": 14, "related": true, "id": "C3.1"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-mould", "b": "C", "t": "Moulding, casting and powder processing", "d": "Injection moulding, die casting, compaction and sintering.", "ch": "C3", "pre": ["c3-prim", "b2-cast", "c1-tpts"], "secs": [{"t": "Moulding and casting: injection moulding and die casting", "href": "note-C3.html#s2"}, {"t": "Powder compaction and sintering", "href": "note-C3.html#s3"}], "mins": 17, "tests": [{"what": "Choose a process for a given part", "href": "guide-C3.html#C3-2", "papers": 0, "of": 14, "related": true, "id": "C3.2"}, {"what": "Moulding, casting and pressing: parts and steps", "href": "guide-C3.html#C3-3", "papers": 0, "of": 14, "related": true, "id": "C3.3"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-form", "b": "C", "t": "Forming and material removal", "d": "Mechanical deformation; drilling, milling, grinding, lathing, lapping.", "ch": "C3", "pre": ["c3-prim", "b4-cw"], "secs": [{"t": "Mechanical deformation (forming)", "href": "note-C3.html#s4"}, {"t": "Material removal: drilling, milling, grinding, lathing and lapping", "href": "note-C3.html#s5"}], "mins": 13, "tests": [], "also": [{"what": "Choose a process for a given part", "href": "guide-C3.html#C3-2", "papers": 0, "of": 14, "related": true, "id": "C3.2"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-treat", "b": "C", "t": "Heat treatment, surfaces and joining", "d": "Annealing and sintering, peening, plating, anodising, joining.", "ch": "C3", "pre": ["c3-prim", "b4-anneal"], "secs": [{"t": "Heat treatment: sintering and annealing", "href": "note-C3.html#s6"}, {"t": "Surface processing: peening, blasting, electroplating, anodising", "href": "note-C3.html#s7"}, {"t": "Joining and fastening", "href": "note-C3.html#s8"}], "mins": 17, "tests": [{"what": "Surface and heat treatments compared", "href": "guide-C3.html#C3-4", "papers": 0, "of": 14, "related": true, "id": "C3.4"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-3d", "b": "C", "t": "3D printing and FFF", "d": "Additive vs subtractive; the four main types; fused filament fabrication.", "ch": "C3", "pre": ["c3-prim", "c1-tpts"], "secs": [{"t": "3D printing vs traditional manufacturing", "href": "note-C3.html#s9"}, {"t": "The four main types of 3D printing, and fused filament fabrication", "href": "note-C3.html#s10"}], "mins": 14, "tests": [{"what": "3D printing: types compared and chosen", "href": "guide-C3.html#C3-5", "papers": 0, "of": 14, "related": true, "id": "C3.5"}], "also": [{"what": "Choose a process for a given part", "href": "guide-C3.html#C3-2", "papers": 0, "of": 14, "related": true, "id": "C3.2"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-photo", "b": "C", "t": "Photopolymerisation, SLA, DLP and CLIP", "d": "Photoinitiators, vat printing and oxygen inhibition.", "ch": "C3", "pre": ["c3-3d", "c1-polym"], "secs": [{"t": "Photopolymerisation: free radicals and photoinitiators", "href": "note-C3.html#s11"}, {"t": "Vat photopolymerisation: SLA and digital micromirror arrays", "href": "note-C3.html#s12"}, {"t": "CLIP: continuous printing by oxygen inhibition", "href": "note-C3.html#s13"}], "mins": 21, "tests": [{"what": "Photopolymerisation, oxygen inhibition and CLIP", "href": "guide-C3.html#C3-6", "papers": 0, "of": 14, "related": true, "id": "C3.6"}], "also": [{"what": "3D printing: types compared and chosen", "href": "guide-C3.html#C3-5", "papers": 0, "of": 14, "related": true, "id": "C3.5"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c3-slice", "b": "C", "t": "Slicing and surface finish", "d": "Layer thickness against finish and build time.", "ch": "C3", "pre": ["c3-3d"], "secs": [{"t": "Slicing a 3D model: layer thickness and surface finish", "href": "note-C3.html#s14"}], "mins": 5, "tests": [], "also": [{"what": "Photopolymerisation, oxygen inhibition and CLIP", "href": "guide-C3.html#C3-6", "papers": 0, "of": 14, "related": true, "id": "C3.6"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c4-degr", "b": "C", "t": "Degradation and durability tests", "d": "Fracture failures, and testing durability to ISO standards.", "ch": "C4", "pre": ["b6-frac"], "secs": [{"t": "Degradation and fracture failure", "href": "note-C4.html#s1"}, {"t": "Durability tests and ISO standards", "href": "note-C4.html#s2"}], "mins": 12, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c4-redox", "b": "C", "t": "Corrosion as oxidation and reduction", "d": "Half-reactions; zinc in acid and the rusting of iron.", "ch": "C4", "pre": ["a1-electrode"], "secs": [{"t": "Corrosion: oxidation and reduction", "href": "note-C4.html#s3"}, {"t": "Two corrosion examples: zinc in acid, rusting of iron", "href": "note-C4.html#s4"}], "mins": 11, "tests": [{"what": "Corrosion half-reactions", "href": "guide-C4.html#C4-1", "papers": 1, "of": 14, "related": false, "id": "C4.1"}], "also": [], "freq": 1, "of": 14, "related": false, "optional": false}, {"id": "c4-galv", "b": "C", "t": "Electrode potentials and the galvanic cell", "d": "Which metal is the anode, and why.", "ch": "C4", "pre": ["c4-redox"], "secs": [{"t": "Electrode potentials and the galvanic cell", "href": "note-C4.html#s5"}], "mins": 6, "tests": [], "also": [{"what": "Galvanic series: which metal corrodes", "href": "guide-C4.html#C4-2", "papers": 1, "of": 14, "related": false, "id": "C4.2"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c4-prot", "b": "C", "t": "Galvanic series and protection", "d": "Zinc coating, sacrificial anodes, impressed current.", "ch": "C4", "pre": ["c4-galv"], "secs": [{"t": "Galvanic series and galvanic protection", "href": "note-C4.html#s6"}], "mins": 10, "tests": [{"what": "Zinc coating and galvanic protection", "href": "guide-C4.html#C4-3", "papers": 6, "of": 14, "related": false, "id": "C4.3"}, {"what": "Galvanic series: which metal corrodes", "href": "guide-C4.html#C4-2", "papers": 1, "of": 14, "related": false, "id": "C4.2"}], "also": [], "freq": 6, "of": 14, "related": false, "optional": false}, {"id": "c4-pass", "b": "C", "t": "Passivation and stainless steel", "d": "A thin chromium oxide film stops further corrosion.", "ch": "C4", "pre": ["c4-redox"], "secs": [{"t": "Passivation: why stainless steel resists corrosion", "href": "note-C4.html#s7"}], "mins": 5, "tests": [{"what": "Passivity: why stainless steel resists corrosion", "href": "guide-C4.html#C4-4", "papers": 6, "of": 14, "related": false, "id": "C4.4"}], "also": [], "freq": 6, "of": 14, "related": false, "optional": false}, {"id": "c4-local", "b": "C", "t": "Weld decay, pitting, crevice and stress corrosion", "d": "Local forms of corrosion, and why cold work corrodes faster (Going further).", "ch": "C4", "pre": ["c4-pass", "c4-prot", "b4-cw"], "secs": [{"t": "Going further: weld decay, pitting, crevice and stress corrosion, cold work", "href": "note-C4.html#s8"}], "mins": 13, "tests": [{"what": "Weld decay (sensitisation) of stainless steel", "href": "guide-C4.html#C4-5", "papers": 6, "of": 14, "related": false, "id": "C4.5"}, {"what": "Pitting, crevice and stress corrosion", "href": "guide-C4.html#C4-6", "papers": 5, "of": 14, "related": false, "id": "C4.6"}, {"what": "Why cold-worked metal corrodes more", "href": "guide-C4.html#C4-7", "papers": 2, "of": 14, "related": false, "id": "C4.7"}], "also": [], "freq": 6, "of": 14, "related": false, "optional": false}, {"id": "c4-tests", "b": "C", "t": "Salt spray, UV and cut tests", "d": "Standard durability tests.", "ch": "C4", "pre": ["c4-degr"], "secs": [{"t": "Salt spray, UV degradation and cut resistance tests", "href": "note-C4.html#s9"}], "mins": 5, "tests": [], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c4-select", "b": "C", "t": "Material selection and Ashby charts", "d": "Translation, material indices, index lines, screening and ranking.", "ch": "C4", "pre": ["a1-classes", "b1-stress"], "secs": [{"t": "What to consider when selecting a material", "href": "note-C4.html#s10"}, {"t": "The Ashby method: translation and the material index", "href": "note-C4.html#s11"}, {"t": "Ashby charts: index lines, screening and ranking", "href": "note-C4.html#s12"}, {"t": "Other material indices: heat sink, warm or cold, soft or hard, CO2 footprint", "href": "note-C4.html#s13"}], "mins": 23, "tests": [{"what": "Material selection (not yet examined)", "href": "guide-C4.html#C4-8", "papers": 0, "of": 14, "related": true, "id": "C4.8"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-climate", "b": "C", "t": "Climate change and the carbon cycle", "d": "Greenhouse gases, how CO2 absorbs heat, ocean pumps.", "ch": "C5", "pre": [], "secs": [{"t": "Signs of climate change and the greenhouse gases", "href": "note-C5.html#s1"}, {"t": "The carbon cycle, ocean pumps and atmospheric CO₂", "href": "note-C5.html#s2"}], "mins": 11, "tests": [{"what": "Greenhouse effect, climate signs and the carbon cycle", "href": "guide-C5.html#C5-1", "papers": 0, "of": 14, "related": true, "id": "C5.1"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-capture", "b": "C", "t": "CO2 capture and storage", "d": "Sorbents, solvents, membranes, cryogenics; storing CO2 underground.", "ch": "C5", "pre": ["c5-climate"], "secs": [{"t": "Why capture CO₂: coal, and the three separation routes", "href": "note-C5.html#s3"}, {"t": "Capture with sorbents and solvents", "href": "note-C5.html#s4"}, {"t": "Capture with membranes and cryogenic distillation", "href": "note-C5.html#s5"}, {"t": "Storing captured CO₂ underground", "href": "note-C5.html#s6"}], "mins": 17, "tests": [{"what": "CO₂ capture technologies and storage", "href": "guide-C5.html#C5-2", "papers": 0, "of": 14, "related": true, "id": "C5.2"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-light", "b": "C", "t": "Light and the solar spectrum", "d": "E = hν, c = λν, sunlight reaching Earth, renewables.", "ch": "C5", "pre": ["a1-bohr"], "secs": [{"t": "Renewable energy", "href": "note-C5.html#s7"}, {"t": "Light: thermal radiation, EM waves and the spectrum", "href": "note-C5.html#s8"}, {"t": "Sunlight reaching Earth, and why solar", "href": "note-C5.html#s9"}], "mins": 13, "tests": [{"what": "Photon energy, band gap and which wavelengths are absorbed", "href": "guide-C5.html#C5-3", "papers": 0, "of": 14, "related": true, "id": "C5.3"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-bands", "b": "C", "t": "Doping and energy bands", "d": "Solar cell types; intrinsic and extrinsic silicon; band gaps.", "ch": "C5", "pre": ["c5-light", "a2-primary"], "secs": [{"t": "Types of solar cells", "href": "note-C5.html#s10"}, {"t": "Doping silicon: intrinsic and extrinsic semiconductors", "href": "note-C5.html#s11"}, {"t": "Energy bands: metals, semiconductors, insulators", "href": "note-C5.html#s12"}], "mins": 11, "tests": [{"what": "Doping, the p-n junction and the solar-cell I-V curve", "href": "guide-C5.html#C5-4", "papers": 0, "of": 14, "related": true, "id": "C5.4"}], "also": [{"what": "Photon energy, band gap and which wavelengths are absorbed", "href": "guide-C5.html#C5-3", "papers": 0, "of": 14, "related": true, "id": "C5.3"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-pn", "b": "C", "t": "p-n junction and the solar cell", "d": "Bias, the I-V curve under light (Isc, Voc, MPP), making silicon cells.", "ch": "C5", "pre": ["c5-bands"], "secs": [{"t": "The p-n junction and bias", "href": "note-C5.html#s13"}, {"t": "How a solar cell works: the I-V curve under light", "href": "note-C5.html#s14"}, {"t": "Making silicon solar cells", "href": "note-C5.html#s15"}], "mins": 14, "tests": [], "also": [{"what": "Doping, the p-n junction and the solar-cell I-V curve", "href": "guide-C5.html#C5-4", "papers": 0, "of": 14, "related": true, "id": "C5.4"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-store", "b": "C", "t": "Energy storage and the galvanic cell", "d": "Primary vs secondary cells; anode, cathode, electrolyte.", "ch": "C5", "pre": ["c4-galv"], "secs": [{"t": "Why store energy, and kinds of storage", "href": "note-C5.html#s16"}, {"t": "The galvanic cell: anode, cathode, electrolyte", "href": "note-C5.html#s17"}], "mins": 10, "tests": [{"what": "Battery components and Li-ion operation", "href": "guide-C5.html#C5-5", "papers": 0, "of": 14, "related": true, "id": "C5.5"}, {"what": "Cell voltage, capacity and energy calculations", "href": "guide-C5.html#C5-6", "papers": 0, "of": 14, "related": true, "id": "C5.6"}], "also": [], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-li", "b": "C", "t": "Lithium batteries", "d": "Li metal, dendrites and SEI; graphite intercalation; cathodes and cell energy.", "ch": "C5", "pre": ["c5-store", "a3-lattice"], "secs": [{"t": "Lithium metal batteries: dendrites and the SEI", "href": "note-C5.html#s18"}, {"t": "Li-ion batteries and the graphite anode", "href": "note-C5.html#s19"}, {"t": "Cathode materials and cell energy", "href": "note-C5.html#s20"}], "mins": 17, "tests": [], "also": [{"what": "Battery components and Li-ion operation", "href": "guide-C5.html#C5-5", "papers": 0, "of": 14, "related": true, "id": "C5.5"}, {"what": "Cell voltage, capacity and energy calculations", "href": "guide-C5.html#C5-6", "papers": 0, "of": 14, "related": true, "id": "C5.6"}], "freq": 0, "of": 0, "related": false, "optional": false}, {"id": "c5-elec", "b": "C", "t": "Electrolytes, separators, next generation", "d": "What sits between the electrodes, and what comes next.", "ch": "C5", "pre": ["c5-li"], "secs": [{"t": "Electrolytes and separators", "href": "note-C5.html#s21"}, {"t": "Next-generation batteries", "href": "note-C5.html#s22"}], "mins": 11, "tests": [], "also": [{"what": "Battery components and Li-ion operation", "href": "guide-C5.html#C5-5", "papers": 0, "of": 14, "related": true, "id": "C5.5"}], "freq": 0, "of": 0, "related": false, "optional": false}], "base": ""};
+const KEY = DATA.course.key;
+const byId = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const kids = {}; DATA.nodes.forEach(n => n.pre.forEach(p => (kids[p] = kids[p] || []).push(n.id)));
+if (DATA.branches.length > 1) DATA.branches.unshift({k: "ALL", name: "Whole course", sub: ""});
+const brName = Object.fromEntries(DATA.branches.map(b => [b.k, b.name]));
+const inView = n => branch === "ALL" || n.b === branch;
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+let branch = DATA.branches[0].k, sel = null;
+try { const b = localStorage.getItem(KEY + "-tab"); if (b && brName[b]) branch = b; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+const lvl = id => state[id] || 0;               // 0 none, 1 learned, 2 practised
+const unlocked = id => byId[id].pre.every(p => lvl(p) >= 1);
+const status = id => lvl(id) === 2 ? "practised" : lvl(id) === 1 ? "learned" : "todo";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const share = n => n.of ? n.freq / n.of : 0;
+function heat(n) {
+  if (n.optional) return "var(--purple)";
+  const f = share(n);
+  return f >= .5 ? "var(--h3)" : f >= .25 ? "var(--h2)" : f > 0 ? "var(--h1)" : "var(--h0)";
+}
+function heatWidth(n) {
+  if (DATA.noPapers) return 0; return n.freq ? Math.max(8, Math.round(100 * share(n))) : 100; }
+const freqText = n => n.freq ? `in ${n.freq} of ${n.of} ${n.related ? "related-course " : ""}papers` : "";
+
+const drawPre = {};
+function ancestorsIn(id, ch, acc = new Set()) { byId[id].pre.filter(p => byId[p].ch === ch).forEach(p => { if (!acc.has(p)) { acc.add(p); ancestorsIn(p, ch, acc); } }); return acc; }
+DATA.nodes.forEach(n => {
+  const same = n.pre.filter(p => byId[p].ch === n.ch);
+  drawPre[n.id] = same.filter(p => !same.some(q => q !== p && ancestorsIn(q, n.ch).has(p)));
+});
+function ancestors(id, acc = new Set()) { byId[id].pre.forEach(p => { if (!acc.has(p)) { acc.add(p); ancestors(p, acc); } }); return acc; }
+
+/* ---------- layout: one block per chapter; tiers by longest path inside the chapter ---------- */
+function layout(ids) {
+  const inC = new Set(ids), depth = {};
+  const d = id => depth[id] ?? (depth[id] = Math.max(0, ...byId[id].pre.filter(p => inC.has(p)).map(p => d(p) + 1)));
+  ids.forEach(d);
+  const tiers = [];
+  ids.forEach(id => (tiers[depth[id]] = tiers[depth[id]] || []).push(id));
+  const pos = {};
+  tiers.forEach(t => t.forEach((id, i) => pos[id] = (i + .5) / t.length));
+  const bary = id => { const ps = byId[id].pre.filter(p => inC.has(p)); return ps.length ? ps.reduce((s, p) => s + pos[p], 0) / ps.length : pos[id]; };
+  for (let k = 1; k < tiers.length; k++) { tiers[k].sort((a, c) => bary(a) - bary(c)); tiers[k].forEach((id, i) => pos[id] = (i + .5) / tiers[k].length); }
+  return tiers;
+}
+
+/* ---------- render ---------- */
+function renderTabs() {
+  if (DATA.noPapers) document.getElementById("lede").textContent = "Tap a concept for its note sections; tick it off as you go.";
+  document.getElementById("tabs").style.setProperty("--tabs", Math.min(4, DATA.branches.length));
+  document.getElementById("tabs").style.display = DATA.branches.length > 1 ? "" : "none";
+  document.getElementById("footNote").textContent = DATA.notes.FOOT || "";
+  document.getElementById("tabs").innerHTML = DATA.branches.map(b => {
+    const ns = DATA.nodes.filter(n => (b.k === "ALL" || n.b === b.k) && !n.optional && !n.excluded);
+    const tested = ns.filter(n => n.freq > 0), tot = tested.length, got = tested.filter(n => lvl(n.id) === 2).length;
+    const done = ns.filter(n => lvl(n.id) >= 1).length;
+    return `<button class="tab" role="tab" aria-selected="${b.k === branch}" data-b="${b.k}"><b>${b.name}</b><span>${done}/${ns.length} learned</span><div class="bar"><i style="width:${tot ? 100 * got / tot : 0}%"></i></div></button>`;
+  }).join("");
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { branch = t.dataset.b; try { localStorage.setItem(KEY + "-tab", branch); } catch (e) {} closeSheet(); render(); });
+}
+
+function renderNext() {
+  const ns = DATA.nodes.filter(n => inView(n) && !n.optional && !n.excluded);
+  const cand = ns.filter(n => lvl(n.id) === 0 && unlocked(n.id));
+  const toPractise = ns.filter(n => lvl(n.id) === 1 && n.freq > 0);
+  const best = cand.sort((a, c) => (share(c) * 10 + (kids[c.id] || []).length) - (share(a) * 10 + (kids[a.id] || []).length))[0];
+  const prac = toPractise.sort((a, c) => share(c) - share(a))[0];
+  const el = document.getElementById("next");
+  if (!best && !prac) { el.innerHTML = `<span><b>${brName[branch]} complete.</b> Every concept here is learned and practised.</span>`; return; }
+  const pick = best || prac;
+  const verb = best ? "Learn next" : "Practise next";
+  const why = best ? (pick.freq ? `${freqText(pick)}${(kids[pick.id] || []).length ? ` · leads to ${(kids[pick.id] || []).length}` : ""}` : `leads to ${(kids[pick.id] || []).length} concept${(kids[pick.id] || []).length === 1 ? "" : "s"}`) : freqText(pick);
+  el.innerHTML = `<span><span class="muted" style="font-size:.8rem;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase">${verb}</span><br><b>${esc(pick.t)}</b> <span class="muted">· ${why}</span></span><button type="button" id="nextGo">Open</button>`;
+  document.getElementById("nextGo").onclick = () => { select(pick.id); };
+}
+
+function renderLegend() {
+  const c = branch === "C", all = branch === "ALL";
+  document.getElementById("legend").innerHTML =
+    `<span><i class="sw" style="background:var(--h3)"></i>half the papers or more</span>` +
+    `<span><i class="sw" style="background:var(--h2)"></i>a quarter to half</span>` +
+    `<span><i class="sw" style="background:var(--h1)"></i>under a quarter</span>` +
+    `<span><i class="sw" style="background:var(--h0)"></i>not tested alone</span>` +
+    `<span><i class="st" style="background:var(--accent-soft);border-color:var(--accent)"></i>learned</span>` +
+    `<span><i class="st" style="background:var(--ok-soft);border-color:var(--ok)"></i>practised</span>`;
+  document.getElementById("branchNote").innerHTML = DATA.notes[branch] || DATA.notes.ALL || "";
+  document.getElementById("legend").style.display = DATA.noPapers ? "none" : "";
+}
+
+const chPre = {};
+DATA.nodes.forEach(n => { chPre[n.ch] = chPre[n.ch] || new Set(); n.pre.forEach(p => { if (byId[p].ch !== n.ch) chPre[n.ch].add(byId[p].ch); }); });
+function chAnc(ch, acc = new Set()) { chPre[ch].forEach(c => { if (!acc.has(c)) { acc.add(c); chAnc(c, acc); } }); return acc; }
+
+function renderTree() {
+  const chs = [];
+  DATA.nodes.filter(inView).forEach(n => { if (!chs.includes(n.ch)) chs.push(n.ch); });
+  const inV = new Set(chs), cd = {};
+  const d = ch => cd[ch] ?? (cd[ch] = Math.max(0, ...[...chPre[ch]].filter(c => inV.has(c)).map(c => d(c) + 1)));
+  chs.forEach(d);
+  const rows = [];
+  chs.forEach(ch => (rows[cd[ch]] = rows[cd[ch]] || []).push(ch));
+  // order each row by the average position of its parent chapters
+  const pos = {}; rows.forEach(r => r.forEach((c, i) => pos[c] = (i + .5) / r.length));
+  for (let k = 1; k < rows.length; k++) {
+    const by = c => { const ps = [...chPre[c]].filter(x => inV.has(x)); return ps.length ? ps.reduce((s, p) => s + pos[p], 0) / ps.length : pos[c]; };
+    rows[k].sort((a, b) => by(a) - by(b)); rows[k].forEach((c, i) => pos[c] = (i + .5) / rows[k].length);
+  }
+  document.getElementById("tree").innerHTML = `<svg class="trunks" aria-hidden="true"></svg>` + rows.map(r => `<div class="crow">${r.map(ch => {
+    const ids = DATA.nodes.filter(n => n.ch === ch).map(n => n.id);
+    const ext = [...chPre[ch]].filter(c => !inV.has(c));
+    return `<div class="chap" data-ch="${ch}" id="c-${ch}"><div class="hd"><b>${ch}</b><span>${esc(DATA.chapters[ch] || "")}</span>${(DATA.chapterLinks[ch] || []).length ? `<span class="clk">${DATA.chapterLinks[ch].map(l => `<a href="${l[1]}">${esc(l[0])}</a>`).join("")}</span>` : ""}${DATA.excluded[ch] ? `<small class="exn">${DATA.excluded[ch]}</small>` : ""}${ext.length ? `<small style="flex-basis:100%;font-size:.75rem;color:var(--warm)">Also builds on ${ext.join(", ")}</small>` : ""}</div>
+      <div class="body"><svg aria-hidden="true"></svg>${layout(ids).map(t => `<div class="tier">${t.map(card).join("")}</div>`).join("")}</div></div>`;
+  }).join("")}</div>`).join("");
+  document.querySelectorAll(".node").forEach(b => b.onclick = () => select(b.dataset.id === sel ? null : b.dataset.id));
+  applyZoom();
+}
+function card(id) {
+  const n = byId[id], s = status(id);
+  const ext = [...new Set(n.pre.filter(p => byId[p].ch !== n.ch).map(p => byId[p].ch))];
+  const icon = s === "practised" ? "✓✓" : s === "learned" ? "✓" : "";
+  return `<button type="button" class="node ${s}${n.optional ? " optional" : ""}${n.excluded ? " excl" : ""}" id="n-${id}" data-id="${id}" aria-label="${esc(n.t)}, ${s}${n.freq ? ", " + freqText(n) : ""}">
+    <span class="ch"><span>${n.ch}</span><span class="badge">${icon}</span></span>
+    <span class="t">${esc(n.t)}</span>
+    ${ext.length ? `<span class="ext">+ needs ${ext.join(", ")}</span>` : ""}
+    ${n.excluded ? `<span class="exc">${n.excluded}</span>` : ""}
+    ${DATA.noPapers ? "" : `<i class="heat" style="background:linear-gradient(90deg, ${heat(n)} ${heatWidth(n)}%, var(--h0) ${heatWidth(n)}%)"></i>`}
+  </button>`;
+}
+// layout coordinates (unaffected by the zoom transform)
+function off(el, root) { let x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return {x, y}; }
+function box(el, root) { const o = off(el, root); return {l: o.x, t: o.y, w: el.offsetWidth, h: el.offsetHeight}; }
+const curve = (x1, y1, x2, y2) => { const m = (y2 - y1) * .5; return `M${x1},${y1} C${x1},${y1 + m} ${x2},${y2 - m} ${x2},${y2}`; };
+
+function drawEdges() {
+  const tree = document.getElementById("tree");
+  const path = sel ? ancestors(sel) : new Set();
+  // inside each chapter
+  document.querySelectorAll(".chap").forEach(chap => {
+    const body = chap.querySelector(".body"), svg = body.querySelector("svg");
+    let out = "";
+    DATA.nodes.filter(n => n.ch === chap.dataset.ch).forEach(n => drawPre[n.id].forEach(p => {
+      const a = box(document.getElementById("n-" + p), body), c = box(document.getElementById("n-" + n.id), body);
+      const cls = sel && path.has(p) && (path.has(n.id) || n.id === sel) ? "hot" : sel && p === sel ? "kid" : "";
+      out += `<path class="edge ${cls}" d="${curve(a.l + a.w / 2, a.t + a.h, c.l + c.w / 2, c.t)}"/>`;
+    }));
+    svg.setAttribute("width", body.offsetWidth); svg.setAttribute("height", body.offsetHeight);
+    svg.innerHTML = out;
+    svg.querySelectorAll(".edge.hot,.edge.kid").forEach(e => svg.appendChild(e));
+  });
+  // trunks between chapters (only direct links), plus exact cross-chapter links for the selection
+  const svg = tree.querySelector("svg.trunks");
+  svg.setAttribute("width", tree.offsetWidth); svg.setAttribute("height", tree.offsetHeight);
+  let out = "";
+  const shown = new Set([...document.querySelectorAll(".chap")].map(c => c.dataset.ch));
+  shown.forEach(ch => {
+    const ps = [...chPre[ch]].filter(c => shown.has(c));
+    ps.filter(p => !ps.some(q => q !== p && chAnc(q).has(p))).forEach(p => {
+      const a = box(document.getElementById("c-" + p), tree), c = box(document.getElementById("c-" + ch), tree);
+      out += `<path class="trunk" d="${curve(a.l + a.w / 2, a.t + a.h, c.l + c.w / 2, c.t)}"/>`;
+    });
+  });
+  if (sel) {
+    const add = (p, n, cls) => {
+      const pe = document.getElementById("n-" + p), ne = document.getElementById("n-" + n);
+      if (!pe || !ne) return;
+      const a = box(pe, tree), c = box(ne, tree);
+      const up = c.t < a.t + a.h;   // child sits beside or above: leave from the side
+      out += `<path class="xedge ${cls}" d="${up ? `M${a.l + a.w / 2},${a.t + a.h} C${a.l + a.w / 2},${a.t + a.h + 60} ${c.l + c.w / 2},${c.t - 60} ${c.l + c.w / 2},${c.t}` : curve(a.l + a.w / 2, a.t + a.h, c.l + c.w / 2, c.t)}"/>`;
+    };
+    [sel, ...path].forEach(id => byId[id].pre.forEach(p => { if (byId[p].ch !== byId[id].ch && path.has(p)) add(p, id, ""); }));
+    (kids[sel] || []).forEach(k => { if (byId[k].ch !== byId[sel].ch) add(sel, k, "kid"); });
+  }
+  svg.innerHTML = out;
+}
+
+/* The tree sits in one box. One finger pans it in any direction (phones lock ordinary touch scrolling
+   to one axis, so panning is done by hand); two fingers pinch to zoom; ctrl/⌘ + wheel or a trackpad
+   pinch zooms on a computer. Past the box's top or bottom edge, dragging scrolls the page. */
+let scale = 1, minScale = .2;
+const MAX_SCALE = 1.6;
+function treeSize() {
+  const t0 = document.getElementById("tree"); t0.style.minWidth = Math.max(0, document.getElementById("vp").clientWidth - 2) + "px"; const t = document.getElementById("tree"); return {w: t.offsetWidth, h: t.offsetHeight}; }
+function setScale(ns, cx, cy, save = true) {
+  const vp = document.getElementById("vp"), tree = document.getElementById("tree"), sizer = document.getElementById("sizer");
+  ns = Math.min(MAX_SCALE, Math.max(minScale, ns));
+  if (cx === undefined) { cx = vp.clientWidth / 2; cy = vp.clientHeight / 2; }
+  const px = (vp.scrollLeft + cx) / scale, py = (vp.scrollTop + cy) / scale;   // tree point under the fingers
+  scale = ns;
+  const {w, h} = treeSize();
+  tree.style.transform = `scale(${scale})`;
+  sizer.style.width = Math.ceil(w * scale) + "px"; sizer.style.height = Math.ceil(h * scale) + "px";
+  vp.scrollLeft = px * scale - cx; vp.scrollTop = py * scale - cy;
+  document.getElementById("zPct").textContent = Math.round(scale * 100) + "%";
+  if (save) { try { localStorage.setItem(KEY + "-scale", String(scale)); } catch (e) {} }
+}
+function fitScale() { const vp = document.getElementById("vp"), avail = vp.clientWidth - 8; return avail > 100 ? Math.min(1, avail / treeSize().w) : 1; }
+(function () {
+  const vp = document.getElementById("vp");
+  const pts = new Map();
+  let x0, y0, lastX, lastY, lastT, vx = 0, vy = 0, moved = false, raf = 0, pinch = null;
+  const pan = (dx, dy) => {
+    vp.scrollLeft -= dx;
+    const before = vp.scrollTop; vp.scrollTop -= dy;
+    const rest = -dy - (vp.scrollTop - before);            // what the box could not absorb
+    if (Math.abs(rest) > .5 && !pinch) window.scrollBy(0, rest);
+  };
+  const mid = () => { const [a, b] = [...pts.values()], r = vp.getBoundingClientRect(); return {x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, d: Math.hypot(a.x - b.x, a.y - b.y)}; };
+  vp.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    cancelAnimationFrame(raf);
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 1) { x0 = lastX = e.clientX; y0 = lastY = e.clientY; lastT = performance.now(); vx = vy = 0; moved = false; }
+    if (pts.size === 2) { moved = true; const m = mid(); pinch = {d: m.d, s: scale, x: m.x, y: m.y}; [...pts.keys()].forEach(k => { try { vp.setPointerCapture(k); } catch (err) {} }); }
+  });
+  vp.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && pts.size >= 2) {
+      const m = mid();
+      vp.scrollLeft -= m.x - pinch.x; vp.scrollTop -= m.y - pinch.y;       // two-finger drag pans too
+      setScale(pinch.s * m.d / pinch.d, m.x, m.y, false);
+      pinch.x = m.x; pinch.y = m.y;
+      return;
+    }
+    if (pts.size !== 1 || pinch) return;
+    if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
+    if (!moved) { moved = true; try { vp.setPointerCapture(e.pointerId); } catch (err) {} }
+    const now = performance.now(), dt = Math.max(1, now - lastT), dx = e.clientX - lastX, dy = e.clientY - lastY;
+    pan(dx, dy); vx = .8 * dx / dt + .2 * vx; vy = .8 * dy / dt + .2 * vy; lastX = e.clientX; lastY = e.clientY; lastT = now;
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pinch) { if (pts.size < 2) { setScale(scale); if (pts.size === 0) pinch = null; } return; }
+    if (pts.size || !moved) return;
+    let t = performance.now();
+    const step = now => { const dt = now - t; t = now; vx *= Math.pow(.95, dt / 16); vy *= Math.pow(.95, dt / 16);
+      if (Math.hypot(vx, vy) < .02) return; pan(vx * dt, vy * dt); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  vp.addEventListener("pointerup", up); vp.addEventListener("pointercancel", up);
+  // a lifted second finger leaves one finger down: don't let it turn into a pan jump
+  vp.addEventListener("pointerup", () => { if (pts.size === 1) { const p = [...pts.values()][0]; lastX = p.x; lastY = p.y; } });
+  // a drag or pinch must not count as a tap on a concept
+  vp.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  // ctrl/⌘ + wheel, and trackpad pinch (sent as ctrl + wheel)
+  vp.addEventListener("wheel", e => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault(); const r = vp.getBoundingClientRect();
+    setScale(scale * Math.exp(-e.deltaY / 300), e.clientX - r.left, e.clientY - r.top);
+  }, {passive: false});
+  // Safari sends its own pinch gesture events; stop them zooming the whole page
+  ["gesturestart", "gesturechange"].forEach(t => vp.addEventListener(t, e => e.preventDefault()));
+})();
+let firstZoom = true;
+function applyZoom() {
+  minScale = Math.min(fitScale(), 1);
+  if (firstZoom && document.getElementById("vp").clientWidth > 100) {
+    firstZoom = false;
+    let s0 = null; try { s0 = parseFloat(localStorage.getItem(KEY + "-scale")); } catch (e) {}
+    // phones start at full size, bigger screens start fitted
+    scale = s0 && s0 > 0 ? s0 : (Math.max(document.documentElement.clientWidth, window.innerWidth || 0) >= 700 ? minScale : 1);
+    const vp = document.getElementById("vp");
+    setScale(scale, 0, 0, false);
+    vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2); vp.scrollTop = 0;
+  } else setScale(scale, undefined, undefined, false);
+  drawEdges();
+}
+
+function markFocus() {
+  const tree = document.getElementById("tree");
+  tree.classList.toggle("focus", !!sel);
+  const path = sel ? ancestors(sel) : new Set();
+  document.querySelectorAll(".node").forEach(b => {
+    b.classList.toggle("sel", b.dataset.id === sel);
+    b.classList.toggle("path", path.has(b.dataset.id));
+    b.classList.toggle("kid", !!sel && (kids[sel] || []).includes(b.dataset.id));
+  });
+  document.querySelectorAll(".chap").forEach(c => c.classList.toggle("lit", !!c.querySelector(".node.sel,.node.path,.node.kid")));
+  drawEdges();
+}
+
+function select(id) {
+  sel = id;
+  if (id && !inView(byId[id])) { branch = byId[id].b; render(); }
+  markFocus();
+  if (id) { openSheet(id); reveal(id); } else closeSheet(true);
+}
+
+function reveal(id) {
+  const el = document.getElementById("n-" + id); if (!el) return;
+  const vp = document.getElementById("vp");
+  {
+    const vr = vp.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const sheetTop = peek ? window.innerHeight - 140 : window.innerHeight * .42;
+    if (vr.top < 0 || vr.top > 140) window.scrollBy({top: vr.top - 100});
+    const vr2 = vp.getBoundingClientRect(), r2 = el.getBoundingClientRect();
+    const visBottom = Math.min(vr2.bottom, sheetTop);
+    const tabsBottom = (document.getElementById("tabs").getBoundingClientRect().bottom || 0) + 8;
+    const top = Math.max(vr2.top, tabsBottom);
+    if (r2.top < top || r2.bottom > visBottom || r2.left < vr2.left || r2.right > vr2.right) {
+      // centre the concept in the part of the box that is not covered by the tabs or the panel
+      const want = top + Math.max(0, (visBottom - top - r2.height) / 2);
+      const t0 = vp.scrollTop;
+      vp.scrollBy({top: r2.top - want, left: r2.left - vr2.left - (vr2.width - r2.width) / 2});
+      const rest = (r2.top - want) - (vp.scrollTop - t0);     // the box could not scroll that far
+      if (Math.abs(rest) > 4) window.scrollBy({top: rest});
+    }
+    return;
+  }
+  const r = el.getBoundingClientRect(), sheetTop = peek ? window.innerHeight - 140 : window.innerHeight * .42, tabsH = 90;
+  if (r.top < tabsH || r.bottom > sheetTop) window.scrollBy({top: r.top - tabsH - 10, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+function stLabel(id) { const s = status(id); return s === "practised" ? ["practised", "done"] : s === "learned" ? ["learned", "done"] : ["not yet", "todo"]; }
+
+function openSheet(id) {
+  const n = byId[id], s = status(id);
+  const pre = n.pre.map(p => { const [l, c] = stLabel(p); return `<li><button class="link" data-go="${p}"><span>${esc(byId[p].t)}${byId[p].b !== n.b ? ` <span class="pill w">${byId[p].ch}</span>` : ""}</span><span class="r ${c}">${l}</span></button></li>`; }).join("");
+  const nx = (kids[id] || []).map(k => `<li><button class="link" data-go="${k}"><span>${esc(byId[k].t)}${byId[k].b !== n.b ? ` <span class="pill w">${byId[k].ch}</span>` : ""}</span><span class="r">${byId[k].ch}</span></button></li>`).join("");
+  const secs = n.secs.map(x => `<li><a href="${x.href}"><span>${esc(x.t)}</span><span class="r">${n.ch} ›</span></a></li>`).join("");
+  const tline = t => t.papers ? `${t.papers} of ${t.of} papers` : t.related ? "practice only" : "older papers only";
+  const tests = n.tests.map(t => `<li><a href="${t.href}"><span><b>${t.id}</b> ${esc(t.what)}</span><span class="r">${tline(t)}</span></a></li>`).join("")
+    + (n.also || []).map(t => `<li><a href="${t.href}"><span><b>${t.id}</b> ${esc(t.what)} <span class="muted">(counted under the next concept)</span></span><span class="r">guide ›</span></a></li>`).join("");
+  const lockMsg = "";
+  document.getElementById("sheetIn").innerHTML = `
+    <div class="grab" id="grab"><span class="bar"></span><div class="top"><div><span class="course">${n.ch} · ${brName[n.b]}${n.mins ? ` · ~${n.mins} min read` : ""}${n.optional ? ' · <span class="pill">optional</span>' : ""}</span>
+    <h2 id="sTitle">${esc(n.t)}</h2></div><div class="btns"><button class="tog" type="button" id="sTog" aria-label="Collapse or expand">${peek ? "⌃" : "⌄"}</button><button class="close" type="button" aria-label="Close" id="sClose">✕</button></div></div></div>
+    <p style="margin:4px 0">${esc(n.d)}</p>
+    ${n.freq ? `<div class="freq"><i style="width:${heatWidth(n)}%;background:${heat(n)}"></i></div><p class="note" style="margin:2px 0 6px">Comes up ${freqText(n)}.</p>` : ""}${n.excluded ? `<p class="note" style="color:var(--purple)">${esc(DATA.excludedLong)}</p>` : ""}${lockMsg}
+    <div class="actions"><button type="button" id="aL" class="${lvl(id) >= 1 ? "on" : ""}">${lvl(id) >= 1 ? "✓ Learned" : "Mark learned"}</button>
+    <button type="button" id="aP" class="ok ${lvl(id) === 2 ? "on" : ""}">${lvl(id) === 2 ? "✓✓ Practised" : "Mark practised"}</button></div>
+    ${secs ? `<h3>Learn it · note ${n.ch}</h3><ul>${secs}</ul>` : `<h3>Learn it</h3><p class="note">Not in the notes. Its exam guide teaches each topic alongside its questions.</p>`}
+    ${tests ? `<h3>Practise it · exam guide</h3><ul>${tests}</ul>` : (DATA.noPapers ? `<h3>Practise it</h3><p class="note">This course has no past papers. Use the practice questions at the end of the note.</p>` : `<h3>Practise it</h3><p class="note">No past-paper question tests this on its own. It is a building block for the concepts below.</p>`)}
+    ${pre ? `<h3>Needs first</h3><ul>${pre}</ul>` : `<h3>Needs first</h3><p class="note">Nothing. This is a starting point.</p>`}
+    ${nx ? `<h3>Leads to</h3><ul>${nx}</ul>` : ""}`;
+  document.getElementById("sClose").onclick = () => select(null);
+  document.getElementById("sTog").onclick = e => { e.stopPropagation(); setPeek(!peek); };
+  bindDrag();
+  document.getElementById("aL").onclick = () => { state[id] = lvl(id) >= 1 ? 0 : 1; if (!state[id]) delete state[id]; save(); refresh(); };
+  document.getElementById("aP").onclick = () => { state[id] = lvl(id) === 2 ? 1 : 2; save(); refresh(); };
+  document.querySelectorAll("#sheetIn [data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go; select(g); });
+  const sh = document.getElementById("sheet"); sh.classList.add("open"); sh.classList.toggle("peek", peek); sh.setAttribute("aria-hidden", "false");
+  document.getElementById("sheetIn").scrollTop = 0;
+  sizePeek();
+}
+let peek = false;
+function sizePeek() { const g = document.getElementById("grab"); if (g) document.getElementById("sheet").style.setProperty("--peek", (g.offsetHeight + 8) + "px"); }
+function setPeek(v) {
+  peek = v; const sh = document.getElementById("sheet"), inn = document.getElementById("sheetIn");
+  inn.scrollTop = 0; sh.classList.toggle("peek", v);
+  const t = document.getElementById("sTog"); if (t) t.textContent = v ? "⌃" : "⌄";
+  if (sel) setTimeout(() => reveal(sel), 230);
+}
+function bindDrag() {
+  const g = document.getElementById("grab"), inn = document.getElementById("sheetIn");
+  let y0 = null, dy = 0, base = 0;
+  g.onpointerdown = e => {
+    if (e.target.closest("button")) return;
+    y0 = e.clientY; dy = 0; base = peek ? inn.offsetHeight - parseFloat(getComputedStyle(document.getElementById("sheet")).getPropertyValue("--peek") || 118) : 0;
+    inn.classList.add("drag"); g.setPointerCapture(e.pointerId);
+  };
+  g.onpointermove = e => { if (y0 === null) return; dy = e.clientY - y0; inn.style.transform = `translateY(${Math.max(0, base + dy)}px)`; };
+  const end = () => {
+    if (y0 === null) return; y0 = null; inn.classList.remove("drag"); inn.style.transform = "";
+    if (Math.abs(dy) < 6) setPeek(!peek);              // a tap on the handle toggles
+    else if (dy > 40) { if (peek && dy > 90) select(null); else setPeek(true); }
+    else if (dy < -40) setPeek(false);
+  };
+  g.onpointerup = end; g.onpointercancel = end;
+}
+function closeSheet(keep) {
+  const sh = document.getElementById("sheet"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true");
+  if (!keep) { sel = null; }
+}
+function refresh() { renderTabs(); renderNext(); renderTree(); markFocus(); if (sel) openSheet(sel); }
+function render() { renderTabs(); renderNext(); renderLegend(); renderTree(); markFocus(); }
+
+document.getElementById("reset").onclick = () => { if (confirm("Clear every tick on this page?")) { state = {}; save(); sel = null; closeSheet(); render(); } };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) select(null); });
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(applyZoom, 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyZoom);
+document.getElementById("zFit").onclick = () => { const vp = document.getElementById("vp"); setScale(minScale); vp.scrollLeft = 0; };
+document.getElementById("zIn").onclick = () => setScale(scale * 1.25);
+document.getElementById("zOut").onclick = () => setScale(scale / 1.25);
+let lastW = 0;
+if ("ResizeObserver" in window) new ResizeObserver(() => requestAnimationFrame(() => { const w = document.getElementById("vp").clientWidth; if (w && Math.abs(w - lastW) > 20) { lastW = w; applyZoom(); } })).observe(document.getElementById("vp"));
+window.addEventListener("load", applyZoom); setTimeout(applyZoom, 400);
+if (DATA.base) document.getElementById("homeLink").href = DATA.base + "index.html";
+const h = location.hash.slice(1);
+render();
+if (h && byId[h]) select(h);
+else if (h && Object.keys(DATA.chapters).some(k => k.toLowerCase() === h.toLowerCase())) {
+  const chKey = Object.keys(DATA.chapters).find(k => k.toLowerCase() === h.toLowerCase());
+  const go = () => { const c = document.getElementById("c-" + chKey); if (!c) return;
+    if (scale < .8) setScale(1);
+    const vp = document.getElementById("vp"); window.scrollBy(0, vp.getBoundingClientRect().top - 100);
+    const vr = vp.getBoundingClientRect(), r = c.getBoundingClientRect();
+    vp.scrollBy({top: r.top - vr.top - 10, left: r.left - vr.left - Math.max(10, (vr.width - r.width) / 2)});
+    c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1800); };
+  setTimeout(go, 250);
+}
+</script>
+<script src="/ach.js" defer></script><script data-goatcounter="https://danielf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
