@@ -632,3 +632,105 @@ D = {'A1': A1, 'A2': A2, 'A3': A3, 'B1': B1, 'B2': B2, 'B3': B3, 'B4': B4, 'B5':
 for _k in list(D):
     D[_k + 'g'] = [x for x in D[_k] if len(x) < 5 or isinstance(x[4], Not)] + GX.get(_k, [])
 D['PREV'] = D['PREVg']
+
+# ===== 17 Dec 2026: every symbol on screen defined (audit.py) =====
+_orb = S('s,\\ p,\\ d,\\ f', 'subshell (orbital type) labels: \\(2p\\) = the p subshell of shell 2', 's | p | d | f')
+_pxyz = S('p_x,\\ p_y,\\ p_z', 'the three p orbitals, pointing along the \\(x\\), \\(y\\), \\(z\\) axes', 'p_x | p_y | p_z')
+_hkl = S('(hkl),\\ [uvw]', 'Miller indices of a plane / of a direction (whole numbers)', 'h | k | l | u | v | w')
+D['A1'] += [_orb, _pxyz,
+ S('\\Psi,\\ \\mathbf r,\\ t', 'wave function of the electron, position, time', '\\mathbf r | t'),
+ S('P', 'probability'), S('x,\\ y,\\ z', 'axes', 'x | y | z'),
+ S('E_{cell},\\ E^\\circ_{reduced},\\ E^\\circ_{oxidised}', 'cell voltage; standard potential of the half-reaction being reduced / oxidised', 'E_{cell} | E_{reduced} | E_{oxidised}'),
+ S('f_i,\\ m_i,\\ i', 'fraction and mass of isotope \\(i\\)', 'i'),
+ S('\\mathcal R', 'Rydberg constant', 'R'), S('w', 'atomic weight (amu)')]
+D['A1g'] += [_orb, S('n', 'shell number / number of moles'), S('E_{cell},\\ E^\\circ', 'cell voltage; standard electrode potentials', 'E_{cell} | E_{reduced} | E_{oxidised}'), S('f_i,\\ m_i', 'fraction and mass of isotope \\(i\\)', 'i')]
+D['A2'] += [_orb, _pxyz,
+ S('\\sigma,\\ \\sigma^*,\\ \\pi,\\ \\pi^*', 'bonding and antibonding molecular orbitals', '\\sigma'),
+ S('KK', 'shorthand for the two filled inner (K-shell) orbitals', 'K'),
+ S('U(r),\\ U_0', 'bond energy at separation \\(r\\); depth of the energy well', 'U_0'),
+ S('F', 'force between the two atoms \\(=\\mathrm dU/\\mathrm dr\\)', 'f'),
+ S('k', 'any power (in the differentiation rule)'), S('L', 'length of a line of atoms'),
+ S('r_{F\\max}', 'separation where the attractive force is largest', 'r_{Fmax}'),
+ S('n', 'highest occupied shell'), S('i,\\ t,\\ y', 'integration limits / dummy letters', 'i | t | y')]
+D['A2g'] += [S('\\sigma', 'stress \\(=F/r_0^2\\)'), S('L', 'length of a line of atoms'), S('r_{F\\max}', 'separation where the attractive force is largest', 'r_{Fmax}')]
+D['A3'] += [_hkl,
+ S('a_{FCC},\\ a_{BCC}', 'lattice parameter (cube edge) of the FCC / BCC cell', 'a_{FCC} | a_{BCC}'),
+ S('R_{Fe}', 'atomic radius of iron'), S('E,\\ E_{poly\\ iron}', 'Young\'s modulus (of polycrystalline iron)', 'E | E_{poly iron}'),
+ S('n', 'order of the reflection (whole number) / atoms per cell'),
+ S('N_{atoms},\\ V_{atom},\\ V_{unit\\ cell}', 'atoms per cell, volume of one atom, cell volume', 'N_{atoms} | V_{atom} | V_{unit cell} | V_{cell}'),
+ S('P,\\ P_x,\\ P_y,\\ P_z', 'a point in the cell and its coordinates', 'P | P_x | P_y | P_z'),
+ S('q,\\ r,\\ s', 'point indices: fractions of \\(a\\), \\(b\\), \\(c\\)', 'r'),
+ S("u',\\ v',\\ w'", 'three-index direction (converted to four-index \\([uvtw]\\))', "v'"),
+ S('b', 'lattice parameter along the second axis'), S('S,\\ Q,\\ T', 'points on the two X-ray paths', 'S | Q | T')]
+D['A3g'] += [_hkl, S('a_{FCC},\\ a_{BCC},\\ a_{HCP},\\ c_{HCP}', 'lattice parameters of the FCC, BCC, HCP cells', 'a_{FCC} | a_{BCC} | a_{HCP} | c_{HCP} | a_{austenite}'),
+ S('n', 'atoms per unit cell'), S('r', 'atomic radius'), S('b', 'lattice parameter along the second axis')]
+D['A1'] += [S('r', 'distance from the nucleus')]
+D['B1'] += [_hkl,
+ S('\\mathbf d_0,\\ \\mathbf e', 'unit vectors in the slip plane: the steepest line, and the horizontal', '\\mathbf d_0 | \\mathbf e'),
+ S('\\mathbf n_s', 'unit normal to the slip plane'),
+ S('\\varepsilon_1,\\ \\varepsilon_2', 'two strains on the straight (elastic) part of the curve', '\\varepsilon_1 | \\varepsilon_2'),
+ S('A,\\ n', 'constant and power of the repulsive term \\(A/r^n\\)', 'A', n=['s3'], g=None), S('A', 'cross-sectional area of the rod', n=['s6'], g=None),
+ S('A_1', 'atomic weight of component 1 (g/mol)'),
+ S('F_t', 'tensile (normal) force on the surface'), S('F_{max}', 'largest bond force'),
+ S('m', 'Schmid factor \\(\\cos\\phi\\cos\\lambda\\)'), S('N', 'bonds crossing a unit area of the plane'),
+ S('r', 'distance between two atoms'), S('U', 'bond energy'), S('y', 'height of the block'), S('z', 'load axis')]
+D['B1g'] += [S('\\phi_{old}', 'angle in the older notation'), S('A', 'cross-sectional area of the rod'), S('(hkl)[uvw]', 'a slip plane and slip direction', 'r'),
+             S('\\mu m', 'micrometre', '\\mu')]
+D['B2'] += [S('G_{solid},\\ G_{liquid}', 'free energy per volume of the solid / liquid', 'G_{solid} | G_{liquid}'),
+ S('\\Delta G^*_{hom},\\ \\Delta G^*_{het}', 'barrier height for nucleating in the bulk liquid / on a surface', '\\Delta G_{hom} | \\Delta G_{het}'),
+ S('H,\\ E,\\ P,\\ V', 'enthalpy = internal energy + pressure × volume', 'P'),
+ S('x', 'distance (in the direction of diffusion)'), S('r', 'radius of the nucleus')]
+D['B2g'] += [S('x', 'distance (in the direction of diffusion)')]
+D['B3'] += [S('A,\\ B', 'points (temperature, composition) on the phase diagram', 'A | B', n=['s2'], g=None),
+ S('C_B,\\ m_A,\\ m_B', 'composition of B (wt%); masses of A and B', 'C_B'),
+ S('M', 'mass of the alloy'), S('W', 'weight fraction of a phase'),
+ S('X,\\ X_\\alpha,\\ X_\\beta', 'a property of the alloy, of the α phase, of the β phase', 'X'),
+ S('r', 'atomic radius'), S('T_1,\\ T_2', 'two temperatures on the diagram', 'T_1 | T_2')]
+D['B3g'] += [S('C_i,\\ W_i', 'composition and weight fraction of phase \\(i\\)', 'C_i | W_i'), S('m', 'mass of alloy')]
+D['B4'] += [S('\\mathbf n', 'slip-plane normal'), S('F_S', 'force along the slip direction \\(F\\cos\\lambda\\)'),
+ S('L_0', 'reference particle spacing'), S('s', 'length along the bowed line'), S('\\mu m', 'micrometre', '\\mu')]
+D['B4g'] += [S('\\alpha,\\ \\alpha\'', 'constant (≈ 0.5–1) in the line tension \\(T=\\alpha Gb^2\\)', '\\alpha'),
+ S('d', 'grain size (diameter)'), S('n', 'number of dislocations in the pile-up'), S('s', 'length along the bowed line')]
+D['B2'] += [S('r^*_{hom},\\ r^*_{het}', 'critical radius in the bulk / on a surface', 'r_{hom} | r_{het}'), S('d', 'differential (rate of change)', 'd')]
+D['B2g'] += [S('d', 'differential (rate of change)', 'd')]
+D['B5'] += [S('E_{alloy},\\ E_\\alpha,\\ V_\\alpha', 'modulus of the alloy; modulus and volume fraction of each phase', 'E_{alloy}'), S('T', 'temperature')]
+D['B5g'] += [S('HB', 'Brinell hardness', 'HB | B')]
+D['B6'] += [S('\\sigma_1,\\ \\sigma_2,\\ \\sigma_3', 'stress in case 1, 2, 3', '\\sigma_1 | \\sigma_2 | \\sigma_3'),
+ S('F_{max},\\ F_{min}', 'largest and smallest load in the cycle', 'F_{max} | F_{min}'), S('m,\\ g', 'pendulum mass; gravitational acceleration', 'm | g')]
+D['B6g'] += [S('\\sigma_1,\\ \\sigma_2,\\ \\sigma_3', 'stress in case 1, 2, 3', '\\sigma_1 | \\sigma_2 | \\sigma_3'),
+ S('F,\\ F_{max},\\ F_{min},\\ A', 'load (largest, smallest) and cross-sectional area', 'F | F_{max} | F_{min} | A'),
+ S('K,\\ K_2', 'stress-intensity factor \\(Y\\sigma\\sqrt{\\pi a}\\) (in case 2)', 'K | K_2'), S('m', 'Paris-law exponent'),
+ S('R', 'stress ratio \\(\\sigma_{min}/\\sigma_{max}\\)'), S('d', 'differential (rate of change)', 'd')]
+D['C1'] += [S('\\sigma_1,\\ \\sigma_2', 'the two stress steps', '\\sigma_1 | \\sigma_2'),
+ S('\\varepsilon_1,\\ \\varepsilon_2,\\ \\varepsilon_\\infty', 'strains of the two elements; final (steady) strain', '\\varepsilon_1 | \\varepsilon_2 | \\varepsilon_{infty}'),
+ S('K,\\ a', 'Mark–Houwink constants: \\([\\eta]=KM^a\\)', 'K | a'), S('c(t)', 'the plotted creep curve', 'c'),
+ S('DP', 'degree of polymerisation'), S('d', 'differential (rate of change)', 'd'),
+ S('e', 'nominal (engineering) strain'), S('i', 'size class number'), S('M', 'molecular weight of a chain')]
+D['C1g'] += [S('a,\\ b,\\ c,\\ \\alpha,\\ \\beta,\\ \\gamma', 'edges and angles of the unit cell', 'a | b | c | \\alpha | \\beta | \\gamma'),
+ S('A,\\ A_0', 'molar mass of the repeat unit; original area', 'A | A_0'), S('DP', 'degree of polymerisation'),
+ S('e', 'nominal (engineering) strain'), S('i', 'size class number'), S('n', 'repeat units per unit cell')]
+D['C2'] += [S('E_\\parallel,\\ E_\\perp', 'stiffness along / across the fibres (fibrils)', 'E_{parallel} | E_{perp}'),
+ S('E_{quasi}', 'stiffness of a quasi-isotropic laminate'), S('\\sigma^*_{cl}', 'longitudinal tensile strength of the composite', '\\sigma_{cl}'),
+ S('y', 'distance from the middle (neutral axis)')]
+D['C2g'] += [S('E_\\parallel,\\ E_\\perp', 'stiffness along / across the fibres (fibrils)', 'E_{parallel} | E_{perp}'),
+ S('E_{quasi}', 'stiffness of a quasi-isotropic laminate'), S('\\sigma^*_{cl}', 'longitudinal tensile strength of the composite', '\\sigma_{cl}'),
+ S('t,\\ d', 'face thickness and distance between the faces of a sandwich panel', 't | d')]
+_hnu = S('h\\nu', 'energy of one photon of light (Planck\'s constant × frequency)', 'h | \\nu')
+D['C3'] += [_hnu, S('n,\\ p', 'n-type and p-type (labels)', 'n | p'), S('t', 'time per slice'), S('x_0,\\ y_0', 'coordinates of a point', 'x_0 | y_0')]
+D['C3g'] += [_hnu, S('m,\\ I,\\ t,\\ M,\\ n,\\ F', 'plated mass = current × time × molar mass ÷ (electrons per ion × Faraday constant)', 't | n'),
+ S('\\rho,\\ A', 'density of the coating; plated area', '\\rho | A'),
+ S('C_{mould},\\ C_{print}', 'total cost by moulding / by printing', 'C_{mould} | C_{print}'),
+ S('v,\\ d', 'laser scan speed; spot diameter', 'v | d'), S('x,\\ y', 'the two scan axes', 'x | y'), S('p', 'p-type (label)')]
+D['C4'] += [S('E,\\ H', 'Young\'s modulus; hardness', 'E | H'), S('V^\\circ,\\ V^\\circ_{Cu},\\dots', 'standard electrode potential (of Cu, Fe, Zn)', 'V | V_{Cu} | V_{Fe} | V_{Zn}'),
+ S('V^\\circ_{cathode},\\ V^\\circ_{anode}', 'standard potential of the cathode / anode', 'V_{cathode} | V_{anode}'),
+ S('\\mu\\Omega\\,\\mathrm{cm}', 'micro-ohm centimetre (unit of resistivity)', '\\mu | \\Omega'), S('n', 'power in the material index')]
+D['C4g'] += [S('A,\\ E', 'cross-sectional area; Young\'s modulus', 'A | E'), S('E,\\ H', 'Young\'s modulus; hardness', 'H'),
+ S('M', 'material index (to be maximised)'), S('n', 'power in the material index'),
+ S('V^\\circ_{cathode},\\ V^\\circ_{anode}', 'standard potential of the cathode / anode', 'V_{cathode} | V_{anode}')]
+_ecell = S('E^0_{cell},\\ E^0_{cathode},\\ E^0_{anode}', 'standard cell voltage; standard potential of the cathode / anode', 'E_{cell} | E_{cathode} | E_{anode}')
+D['C5'] += [_ecell, S('k_B,\\ T,\\ e', 'Boltzmann\'s constant, temperature, electron charge (\\(V_T=k_BT/e\\))', 'k_B | T | e')]
+D['C5g'] += [_ecell, S('A,\\ G', 'cell area; light intensity (irradiance)', 'A | G'), S('i', 'gas number')]
+D['PREV'] += [S('K,\\ M,\\ a', 'Mark–Houwink: \\([\\eta]=KM^a\\)', 'K | M | a'), S('T,\\ S', 'temperature; entropy', 'T | S'),
+ S('V^*', 'activation volume', 'V'), S('\\alpha,\\ \\beta', 'the two solid phases', '\\alpha | \\beta'),
+ S('\\varepsilon_\\infty', 'final (steady) strain', '\\varepsilon_{infty}'), S('c(t),\\ k_i,\\ t_i', 'unit creep curve; size and time of load step \\(i\\)', 'c | i | t_1'),
+ S('d', 'dashpot (subscript)'), S('e', 'Euler\'s number'), S('k', 'Boltzmann\'s constant')]

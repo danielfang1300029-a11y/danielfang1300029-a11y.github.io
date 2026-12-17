@@ -77,7 +77,7 @@ _s=_u.spec_from_file_location('p',os.path.join(os.path.dirname(os.path.abspath(_
 _m.__dict__.update({k:v for k,v in globals().items() if not k.startswith('_')}); _s.loader.exec_module(_m); D=_m.D; LEC=_m.LEC
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symtok, html as _html
-symtok.ACRO[0] = COURSE in ('fina1310',)
+symtok.ACRO[0] = {'fina1310': 'fin', 'mech2422': True}.get(COURSE, False)
 MATH = re.compile(r'\\\((.*?)\\\)|\\\[(.*?)\\\]', re.S)
 MATHTOK = MATH
 
@@ -89,6 +89,11 @@ def section_lists(html, lec, is_note):
         maths = re.sub(r'\\(?:u|mathrm|textrm)\s*\{[^{}]*\}', ' ', maths)
         text = re.sub(r'<[^>]+>', ' ', MATH.sub(' ', body))
         toks = [' ' + t + ' ' for t in set(x for a, b in MATHTOK.findall(body) for x in symtok.tokens(_html.unescape(a or b)))]
+        ents_here = [e for e in D[lec] if not (is_note and len(e) > 4 and e[4] is not None and sid not in e[4]) and not (not is_note and len(e) > 5 and e[5] is not None and sid not in e[5])]
+        for t in list(toks):
+            w = t.strip()
+            if len(w) > 1 and w.isalpha() and w.isupper() and not any(re.search(e[2], t) for e in ents_here):
+                toks += [' ' + c + ' ' for c in w]
         items, seen = [], set()
         for ent in D[lec]:
             tex, meaning, rx, scope = ent[:4]

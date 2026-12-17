@@ -27,8 +27,10 @@ if hasattr(_m, '_patch'): _m._patch()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symtok
 from symtok import tokens
-symtok.ACRO[0] = COURSE in ('fina1310',)
+symtok.ACRO[0] = {'fina1310': 'fin', 'mech2422': True}.get(COURSE, False)
 def covered(tok, ents):
+    if symtok.ACRO[0] and len(tok) > 1 and tok.isalpha() and tok.isupper() and not any(re.search(e[2], ' ' + tok + ' ') for e in ents):
+        return all(covered(c, ents) for c in tok)
     hay = ' ' + tok + ' '
     for ent in ents:
         if re.search(ent[2], hay):

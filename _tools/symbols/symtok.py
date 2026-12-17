@@ -15,6 +15,7 @@ TOK = re.compile(r'(' + MOD + r'*)(' + BASE + r')(\s*\})?((?:\s*\'|\^\{?\\prime\
 
 def tokens(tex):
     tex = tex.replace('\\\\', ' ')
+    tex = re.sub(r'\\(int|iint|oint|sum|prod)\s*_\s*\\text\s*\{[^{}]*\}', r'\\\1', tex)
     t = re.sub(r'\\mathrm\s*\{\s*d\s*\}|\\mathrm\s*d(?![A-Za-z]{2})|\\(?:,|;|!)\s*d(?=\s*\\?[A-Za-z])', ' ', tex)
     t = re.sub(r'_\s*\\(perp|parallel|max|min|infty|circ|ast|star|text\s*\{[^{}]*\})', lambda m: '_{' + re.sub(r'^text\s*\{|\}$', '', m.group(1)) + '}', t)
     t = re.sub(r'_\s*\{\s*\\(?:rm|mathrm|text|textrm)\s*\{?([^{}]*)\}?\s*\}', r'_{\1}', t)
@@ -25,7 +26,9 @@ def tokens(tex):
     t = re.sub(r'_\{([^{}]*)\}', lambda m: '_{' + re.sub(r'\\([A-Za-z]+)', lambda k: '\\' + k.group(1) if k.group(1) in GREEK else (k.group(1) if k.group(1) in ('parallel', 'perp', 'infty') else ' '), m.group(1)).strip() + '}' if '\\' in m.group(1) else m.group(0), t)
     t = re.sub(r'\\(?:vb|mathbf|boldsymbol|bm)\s*\{?\s*0\s*\}?', ' ', t)
     t = re.sub(r'\\%\s*[A-Za-z]+', ' ', t)
+    t = re.sub(r'\^\s*(?:\{[^{}]*\}|\\circ|[A-Za-z0-9*])(?=\s*_)', '', t)
     t = re.sub(r'\^\s*\{?\s*\\circ\s*\}?', '', t)
+    t = re.sub(r'\\mu\s*\\text\s*\{\s*m\s*\}', ' ', t)
     t = re.sub(r'\\pi(?![A-Za-z])', ' ', t)
     t = re.sub(r'\|([^|]{1,24})\|_', r'\1_', t)
     t = re.sub(r'(?<=[)\]}])_\s*(?:\{[^{}]*\}|[A-Za-z0-9])', ' ', t)
@@ -62,7 +65,7 @@ def tokens(tex):
                 and len(base) <= 3 and not mod and (base[1:].islower() or len(base) == 2):
             base = core = base[1:]
         if not base.startswith('\\') and base.isalpha() and len(base) > 1:
-            if ACRO[0] and (base.isupper() or (base[:-1].isupper() and len(base) > 2)):
+            if ACRO[0] and ((base.isupper() and (not sub or ACRO[0] == 'fin')) or (base[:-1].isupper() and base[-1] == 's' and len(base) > 2)):
                 pieces = [base]           # acronym like NPV, EBIT
             else:
                 pieces = list(base)       # implicit product like ab, xy
