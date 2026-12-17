@@ -10,6 +10,28 @@ E = r'(?![A-Za-z])'
 def sym(letter, extra=''):
     return W + letter + r'(?![A-Za-z_' + extra + '])'
 
+# ---------- symbol-entry helper (all packs) ----------
+def trx(tok):
+    """regex matching one symbol exactly as written in TeX (base, optional modifier, optional subscript)"""
+    import re as _re
+    if '_' in tok:
+        b, sub = tok.split('_', 1)
+        sub = sub[1:-1] if sub.startswith('{') and sub.endswith('}') else sub
+        sb = _re.escape(sub).replace('\\ ', r'\s*')
+        tail = r'\s*_\s*(?:\{\s*' + sb + r'\s*\}' + ('|' + sb + r'(?![A-Za-z0-9])' if len(sub) == 1 or sub.startswith('\\') else '') + ')'
+    else:
+        b, tail = tok, r"(?![A-Za-z_])"
+    bb = _re.escape(b).replace('\\ ', r'\s*\{?\s*')
+    if b[0].isalpha(): bb = r'(?<![A-Za-z\\_^])' + bb
+    elif b.startswith('\\') and ' ' not in b: bb = bb + r'(?![A-Za-z])'
+    return bb + (r'\}?' if ' ' in b else '') + tail
+def S(tex, meaning, toks=None, n=None, g=None):
+    """entry from a list of symbols (space-separated tokens joined by ' | '); n = note sections, g = guide sections"""
+    toks = toks or tex
+    rx = '|'.join(trx(t.strip()) for t in toks.split(' | '))
+    return (tex, meaning, rx, 'm', n, g)
+
+
 # ---------- shared entries ----------
 PV   = (r'PV', 'present value: what a later amount is worth today', r'\bPV', 't')
 FV   = (r'FV_t', 'future value: what an amount grows to after \\(t\\) periods', r'\bFV', 't')
@@ -17,7 +39,7 @@ r_   = (r'r', 'interest (discount) rate per period, as a decimal', sym('r'), 'm'
 t_   = (r't', 'number of periods (or a point in time: \\(t=0\\) is today)', sym('t'), 'm')
 CFt  = (r'CF_t', 'cash flow at time \\(t\\) (\\(+\\) in, \\(-\\) out)', r'CF_', 't')
 g_   = (r'g', 'growth rate per period', sym('g'), 'm')
-AF   = (r'AF(r,t)', 'annuity factor: PV of \\$1 a period for \\(t\\) periods at rate \\(r\\) \\(=\\frac{1-(1+r)^{-t}}{r}\\)', r'AF\s*\(|AF\\!', 't')
+AF   = (r'AF(r,t)', 'annuity factor: PV of \\$1 a period for \\(t\\) periods at rate \\(r\\) \\(=\\frac{1-(1+r)^{-t}}{r}\\)', r'AF\s*\(|AF\\!|\bAF\b', 't')
 C_   = (r'C', 'the level cash flow paid every period', sym('C', '('), 'm')
 NPV  = (r'NPV', 'net present value = PV of all cash flows − cost today', r'\bNPV\b', 't')
 IRR  = (r'IRR', 'internal rate of return: the rate that makes NPV = 0', r'\bIRR\b', 't')

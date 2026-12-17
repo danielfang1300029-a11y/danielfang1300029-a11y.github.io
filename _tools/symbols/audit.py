@@ -16,7 +16,7 @@ MATHRAW = MATH
 
 # load build.py shared names (finance entries etc.) without running it
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')).read()
-shared = src[src.index('# ---------- shared entries'):src.index('import importlib.util')]
+shared = src[src.index('# ---------- symbol-entry helper'):src.index('import importlib.util')]
 exec(shared)
 _s = _u.spec_from_file_location('p', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'packs', COURSE + '.py'))
 _m = _u.module_from_spec(_s)

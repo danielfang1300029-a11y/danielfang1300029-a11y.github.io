@@ -14,6 +14,7 @@ BASE = r'(?:\\(?:' + '|'.join(sorted(GREEK, key=len, reverse=True)) + r')(?![A-Z
 TOK = re.compile(r'(' + MOD + r'*)(' + BASE + r')(\s*\})?((?:\s*\'|\^\{?\\prime\}?)*)(_\s*(?:\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z0-9]))?')
 
 def tokens(tex):
+    tex = tex.replace('\\\\', ' ')
     t = re.sub(r'\\mathrm\s*\{\s*d\s*\}|\\mathrm\s*d(?![A-Za-z]{2})|\\(?:,|;|!)\s*d(?=\s*\\?[A-Za-z])', ' ', tex)
     t = re.sub(r'_\s*\\(perp|parallel|max|min|infty|circ|ast|star|text\s*\{[^{}]*\})', lambda m: '_{' + re.sub(r'\\text\s*\{|\}', '', m.group(1)) + '}', t)
     t = re.sub(r'_\s*\{\s*\\(?:rm|mathrm|text|textrm)\s*\{?([^{}]*)\}?\s*\}', r'_{\1}', t)

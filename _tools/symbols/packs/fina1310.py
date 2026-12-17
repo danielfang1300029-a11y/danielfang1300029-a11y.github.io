@@ -11,7 +11,7 @@ r_   = (r'r', 'interest (discount) rate per period, as a decimal', sym('r'), 'm'
 t_   = (r't', 'number of periods (or a point in time: \\(t=0\\) is today)', sym('t'), 'm')
 CFt  = (r'CF_t', 'cash flow at time \\(t\\) (\\(+\\) in, \\(-\\) out)', r'CF_', 't')
 g_   = (r'g', 'growth rate per period', sym('g'), 'm')
-AF   = (r'AF(r,t)', 'annuity factor: PV of \\$1 a period for \\(t\\) periods at rate \\(r\\) \\(=\\frac{1-(1+r)^{-t}}{r}\\)', r'AF\s*\(|AF\\!', 't')
+AF   = (r'AF(r,t)', 'annuity factor: PV of \\$1 a period for \\(t\\) periods at rate \\(r\\) \\(=\\frac{1-(1+r)^{-t}}{r}\\)', r'AF\s*\(|AF\\!|\bAF\b', 't')
 C_   = (r'C', 'the level cash flow paid every period', sym('C', '('), 'm')
 NPV  = (r'NPV', 'net present value = PV of all cash flows − cost today', r'\bNPV\b', 't')
 IRR  = (r'IRR', 'internal rate of return: the rate that makes NPV = 0', r'\bIRR\b', 't')
@@ -181,3 +181,69 @@ D['L12'] = [
     (r'g', 'growth rate', sym('g'), 'm'),
 ]
 
+
+# ===== 17 Dec 2026: every symbol on screen defined (audit.py) =====
+D['L01'] += [V_, E_, D_]
+D['L02'] += [S('m', 'number of compounding periods per year'), S('n', 'number of years (or the year number)')]
+D['L03'] += [
+ S('A,\\ B', 'value of option A / option B', 'A | B', n=['s2'], g=[]),
+ S('B_k,\\ B_{k-1}', 'loan balance left after payment \\(k\\) (and after the one before)', 'B_k | B_{k-1}'),
+ S('I_k', 'interest part of payment \\(k\\)'), S('L', 'loan amount'),
+ S('C_0,\\ C_1', 'payment today; first payment, one period from now', 'C_0 | C_1'),
+ S('P_0', 'price today'), S('T', 'the date at which the stream is valued'), S('V_T', 'value of the cash-flow list at date \\(T\\)'),
+ S('k', 'counts the periods (cash flow number \\(k\\), at time \\(k\\))'), S('n', 'number of payments'),
+ S('p', 'number of payments per year'), S('r_{pay}', 'interest rate per payment period'),
+]
+D['L04'] += [FV, S('P,\\ P_2,\\ P_3', 'bond price (at time 2, at time 3)', 'P | P_2 | P_3'),
+             S('r_1,\\ r_2', 'two trial yields (trial and error for the YTM)', 'r_1 | r_2')]
+D['L05'] += [AF, PV, S('D_2,\\ D_3,\\dots,D_8', 'dividend paid at time 2, 3, … 8', 'D_2 | D_3 | D_4 | D_5 | D_6 | D_7 | D_8'),
+             S('D_T', 'dividend at year \\(T\\)'), S('E', 'earnings per share'),
+             S('P', 'share price'), S('P_1,\\ P_2,\\dots,P_7', 'share price at time 1, 2, … 7', 'P_1 | P_2 | P_3 | P_4 | P_7'),
+             S('P_{cum}', 'price just before the dividend is paid (cum-dividend)'), t_]
+D['L06'] += [
+ S('A,\\ B', 'asset A, asset B', 'A | B', n=[], g=['L6-3']),
+ S('D_1', 'dividend received at the end of the year', 'D_{1}'),
+ S('E,\\ E_A,\\ E_B', 'expected return (\\(E(R)\\)); of asset A, asset B', 'E | E_A | E_B'),
+ S('P_0,\\ P_1,\\ P_t,\\ P_{t+1}', 'price at the start and the end of the holding period', 'P_0 | P_1 | P_t | P_{t+1}'),
+ S('R_N,\\ p_N', 'return and probability in the last state \\(N\\)', 'R_N | p_N'),
+ S('R_i,\\ \\beta_i,\\ i', 'return and beta of asset \\(i\\); \\(i\\) numbers the assets', 'R_i | \\beta_i | i'),
+ S('j', 'a second asset number (pairs \\(i\\), \\(j\\))'),
+ S('R_P', 'portfolio return'),
+ S('\\beta_1,\\dots,\\beta_n,\\ \\beta_A,\\ \\beta_B', 'beta of asset 1, …, \\(n\\); of asset A, B', '\\beta_1 | \\beta_2 | \\beta_n | \\beta_A | \\beta_B'),
+ S('\\beta_M', 'beta of the market itself (= 1)'),
+ S('g', 'capital-gain yield (price growth rate)'),
+ S('h', 'inflation rate'), S('r', 'real return'),
+ S('p_{rec}', 'probability of a recession'),
+ S('s', 'numbers the possible states'), S('s_x', 'calculator key: sample standard deviation'),
+ S('t', 'numbers the years'), S('x', 'the unknown return being solved for'),
+]
+D['L07'] += [PV, S('A,\\ B', 'project A, project B (superscripts on \\(CF\\))', 'A | B'),
+             S('C', 'level yearly cash flow'), S('T', 'project life (number of years)'), S('n', 'whole years before payback'),
+             S('k', 'year of the first payment'),
+             S('EAR', 'effective annual rate'),
+             S('IRR_A,\\ NPV_A,\\ PI_A,\\dots', 'IRR, NPV, PI of project A (B, X, Y)', 'IRR_A | IRR_B | NPV_A | NPV_B | NPV_X | NPV_Y | PI_A | PI_B'),
+             S('NI_t', 'net income in year \\(t\\)'), S('x', 'shorthand \\(1/(1+IRR)\\)')]
+D['L08'] += [PV, CFt,
+ S('CF_0,\\ OCF_t,\\ NCS_t', 'cash flow today; OCF and net capital spending in year \\(t\\)', 'CF_0 | OCF_t | NCS_t'),
+ S('BV_2,\\dots,BV_5,\\ BV_{old}', 'book value after year 2, …, 5; of the old machine', 'BV_2 | BV_3 | BV_4 | BV_5 | BV_{old}'),
+ S('MV_{old}', 'market (sale) value of the old machine'),
+ S('D_{new},\\ D_{old},\\ D_{SL}', 'depreciation of the new / old machine; straight-line depreciation', 'D_{new} | D_{old} | D_{SL}'),
+ S('\\Delta OCF_1,\\ \\Delta OCF_3,\\ \\Delta S', 'extra OCF in year 1, 3 from the replacement; change in sales', '\\Delta OCF_1 | \\Delta OCF_3 | \\Delta S'),
+ S('\\Delta', 'change in (with − without)'),
+ S('I_0', 'initial investment'), S('PV_P,\\ PV_Q,\\ PV_{end}', 'PV of the costs of machine P / Q; PV of the final-year extras', 'PV_P | PV_Q | PV_{end}'),
+ S('NI_{no\\ interest}', 'net income ignoring interest', 'NI_{no interest}'),
+ S('S', 'sales'), S('B', 'the second option'), S('n', 'project life (years)'),
+]
+D['L09'] += [PV, S('NI', 'net income'), S('NWC_0', 'working capital put in today'), S('OCF_{target}', 'OCF the break-even is aiming at')]
+D['L10'] += [PV, RM, S('T', 'last year of the project'), S('D_3', 'value of the third type of debt'),
+             S('\\beta_{project},\\ r_{project}', 'beta and discount rate of the project itself', '\\beta_{project} | r_{project}')]
+D['L11'] += [S('T', 'last year'), S('P_0', 'share price before the announcement'), S('NP', 'cost of the buyback (shares × price)'),
+             S('V_{ABC}', 'value of firm ABC'), S('W', 'your own money invested (homemade leverage)'),
+             S('\\beta_A,\\ \\beta_D,\\ \\beta_E', 'asset, debt and equity beta', '\\beta_A | \\beta_D | \\beta_E'),
+             S('n', 'life of the loan (years)')]
+D['L12'] += [S('I', 'new money invested in the round'),
+ S('N_{before},\\ N_{new}', 'shares before the round; new shares issued', 'N_{before} | N_{new}'),
+ S('s_{new},\\ s_{old}', 'ownership share of the new / old investors', 's_{new} | s_{old}'),
+ S('P', 'price per share'), S('P_0,\\ P_1', 'offer price; first-day closing price', 'P_0 | P_1'),
+ S('n,\\ p,\\ c,\\ d', 'shares sold; probability of a Peach; cash returned; Lemon loss fraction', 'n | p | c | d', n=[], g=['L12-4']),
+ S('f,\\ k', 'fraction of shares sold; votes per share of the superior class', 'f | k')]
