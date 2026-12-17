@@ -171,7 +171,7 @@ D['D3'] = [S('p', 'momentum of the system = mass × velocity, added over everyth
              'v_{ini} | v_{fi} | v_i | v_f | v_{initial} | v_{final}', n=NOTORB, g=None),
            S('v_b', 'burnout speed: speed when the fuel runs out'),
            S('t_b', 'burn time: how long the engine fires'),
-           S('v_0,\\ v_1,\\ v_2', 'rocket speed at launch, at the end of stage 1, at the end of stage 2', 'v_0 | v_1 | v_2', n=NOTORB, g=None),
+           S('v_0,\\ v_1,\\ v_2', 'rocket speed at the start (\\(v_0\\)) and at the end of burn or stage 1, 2', 'v_0 | v_1 | v_2', n=NOTORB, g=None),
            S('v_0', 'entry speed at the top of the atmosphere (papers: \\(v_i\\), \\(V_{initial}\\), \\(v_o\\))', 'v_0 | v_i | V_{initial} | v_o', n=RE2, g=[]),
            S('\\dot v,\\ a', 'acceleration of the rocket \\(=\\mathrm dv/\\mathrm dt\\)', '\\dot v | a', n=NOTORB, g=None),
            S('\\dot M', 'rate of change of the rocket\'s mass \\(=\\mathrm dM/\\mathrm dt\\) (negative: \\(\\dot M=-\\dot m\\))'),
