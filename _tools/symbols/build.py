@@ -53,6 +53,9 @@ CAPM = (r'CAPM', 'capital asset pricing model: \\(E(R)=R_f+\\beta\\,[E(R_M)-R_f]
 import importlib.util as _u
 _s=_u.spec_from_file_location('p',os.path.join(os.path.dirname(os.path.abspath(__file__)),'packs',COURSE+'.py')); _m=_u.module_from_spec(_s)
 _m.__dict__.update({k:v for k,v in globals().items() if not k.startswith('_')}); _s.loader.exec_module(_m); D=_m.D; LEC=_m.LEC
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import symtok, html as _html
+symtok.ACRO[0] = COURSE in ('fina1310',)
 MATH = re.compile(r'\\\((.*?)\\\)|\\\[(.*?)\\\]', re.S)
 
 def section_lists(html, lec, is_note):
@@ -62,13 +65,17 @@ def section_lists(html, lec, is_note):
         maths = ' '.join(a or b for a, b in MATH.findall(body))
         maths = re.sub(r'\\(?:u|mathrm|textrm)\s*\{[^{}]*\}', ' ', maths)
         text = re.sub(r'<[^>]+>', ' ', MATH.sub(' ', body))
+        toks = [' ' + t + ' ' for t in set(symtok.tokens(_html.unescape(maths)))]
         items, seen = [], set()
         for ent in D[lec]:
             tex, meaning, rx, scope = ent[:4]
-            if is_note and len(ent) > 4 and sid not in ent[4]:
+            if is_note and len(ent) > 4 and ent[4] is not None and sid not in ent[4]:
+                continue
+            if not is_note and len(ent) > 5 and ent[5] is not None and sid not in ent[5]:
                 continue
             hay = maths if scope == 'm' else maths + ' ' + text
-            if re.search(rx, hay) and (tex, meaning) not in seen:
+            hit = re.search(rx, hay) or (scope in ('m', 't') and any(re.search(rx, t) for t in toks))
+            if hit and (tex, meaning) not in seen:
                 seen.add((tex, meaning))
                 shown = re.sub(r'\b([A-Z]{2,}(?:/[A-Z]+)?)\b', r'\\text{\1}', tex) if not tex.startswith('\\') else tex
                 items.append([shown, meaning])
