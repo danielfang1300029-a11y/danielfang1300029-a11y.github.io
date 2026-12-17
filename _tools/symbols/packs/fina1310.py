@@ -247,3 +247,9 @@ D['L12'] += [S('I', 'new money invested in the round'),
  S('P', 'price per share'), S('P_0,\\ P_1', 'offer price; first-day closing price', 'P_0 | P_1'),
  S('n,\\ p,\\ c,\\ d', 'shares sold; probability of a Peach; cash returned; Lemon loss fraction', 'n | p | c | d', n=[], g=['L12-4']),
  S('f,\\ k', 'fraction of shares sold; votes per share of the superior class', 'f | k')]
+D['L02'] += [S('N', 'calculator key: number of periods')]
+D['L05'] += [S('N', 'number of shares')]
+D['L04'] += [S('V_1', 'bond value at the trial yield \\(r_1\\)')]
+D['L10'] += [S('C', 'level yearly cash flow')]
+D['L11'] += [S('V_{XYZ}', 'value of firm XYZ')]
+D['L08'] += [S('A', 'option A', n=['s9'], g=[])]

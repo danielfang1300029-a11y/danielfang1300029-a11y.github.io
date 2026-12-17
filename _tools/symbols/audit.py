@@ -58,8 +58,13 @@ def statement(block):
 BLOCK_SEL = '.wx, .q, .box.eg, .card'
 
 import html as _html
+def toks_of(h):
+    out = []
+    for a, b in MATHRAW.findall(h): out += tokens(_html.unescape(a or b))
+    return out
+
 def maths_of(h):
-    return ' '.join(_html.unescape(a or b) for a, b in MATH.findall(h))
+    return ' '.join(_html.unescape(a or b) for a, b in MATHRAW.findall(h))
 
 def audit_page(path):
     name = os.path.basename(path)
@@ -80,12 +85,17 @@ def audit_page(path):
         blocks = [b for b in blocks if not any(p in blocks for p in b.parents)]
         exempt_html = []
         for b in blocks:
-            stm = set(tokens(maths_of(statement(b))))
+            stm = set(toks_of(statement(b)))
             body = maths_of(str(b))
-            for tk in tokens(body):
+            for tk in toks_of(str(b)):
                 if tk not in stm: exempt_html.append(tk)  # needs cover
             b.extract()
-        need = tokens(maths_of(str(sec))) + exempt_html
+        need = toks_of(str(sec)) + exempt_html
+        if WHY:
+            for piece in [str(sec)] + [str(b) for b in blocks]:
+                for a, b2 in MATHRAW.findall(piece):
+                    mm_ = _html.unescape(a or b2)
+                    if WHY[1] in tokens(mm_) and lec == WHY[0]: print('WHY', name, sid, repr(mm_[:200]))
         miss = {}
         for tk in need:
             if not covered(tk, ents): miss[tk] = miss.get(tk, 0) + 1
@@ -103,6 +113,7 @@ def audit_page(path):
     return lec, res
 
 CTX = {}
+WHY = sys.argv[sys.argv.index('--why') + 1].split('|', 1) if '--why' in sys.argv else None
 allres = {}
 for f in sorted(glob.glob(os.path.join(ROOT, COURSE, '*.html'))):
     n = os.path.basename(f)

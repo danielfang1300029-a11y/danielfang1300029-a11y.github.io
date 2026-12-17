@@ -842,3 +842,9 @@ D['S2'] += [S('M_1', 'an applied couple', n=['s1'], g=[]), S('M_{max}', 'largest
 for _k, _L in D.items():
     D[_k] = [(e[0], e[1], r'\\Delta(?=\s*[(\[]|\s*\\left|\s*$)', *e[3:]) if e[0] == '\\Delta' else e for e in _L]
 D['D3'] += [S('\\Delta v_1,\\ \\Delta v_2', 'speed gained in stage 1 / stage 2 (or at burn 1 / burn 2 of a transfer)', '\\Delta v_1 | \\Delta v_2'), S('\\Delta v_{stages}', 'total speed gained by all the stages')]
+D['C2'] += [S('h_{out}', 'level of the outlet tank (tank 2)'), S('K_E', 'misprint in the paper for the controller gain \\(K_c\\)')]
+D['S1'] += [S('W', 'weight of the body'), S('A_2', 'a second point on the same line of action', n=['s2'], g=[])]
+D['S2'] += [S('V_{AB},\\ V_{BC},\\dots', 'shear force in segment \\(AB\\), \\(BC\\), …', 'V_{AB} | V_{BC} | V_{CD} | V_{DE}')]
+D['S4'] += [S('A_4', 'area of piece 4')]
+D['PREV'] += [S('N_A', 'teeth on the annulus', g=['D2-4'])]
+D['D3'] += [S('L', 'lift from the rotor', n=['s8'], g=[])]

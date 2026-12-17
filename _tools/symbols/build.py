@@ -79,6 +79,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symtok, html as _html
 symtok.ACRO[0] = COURSE in ('fina1310',)
 MATH = re.compile(r'\\\((.*?)\\\)|\\\[(.*?)\\\]', re.S)
+MATHTOK = MATH
 
 def section_lists(html, lec, is_note):
     out = {}
@@ -87,7 +88,7 @@ def section_lists(html, lec, is_note):
         maths = ' '.join(a or b for a, b in MATH.findall(body))
         maths = re.sub(r'\\(?:u|mathrm|textrm)\s*\{[^{}]*\}', ' ', maths)
         text = re.sub(r'<[^>]+>', ' ', MATH.sub(' ', body))
-        toks = [' ' + t + ' ' for t in set(symtok.tokens(_html.unescape(maths)))]
+        toks = [' ' + t + ' ' for t in set(x for a, b in MATHTOK.findall(body) for x in symtok.tokens(_html.unescape(a or b)))]
         items, seen = [], set()
         for ent in D[lec]:
             tex, meaning, rx, scope = ent[:4]
