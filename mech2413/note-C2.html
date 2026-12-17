@@ -187,6 +187,21 @@ button.whyb{font:inherit;font-size:.78em;font-weight:600;color:var(--accent);bac
 button.whyb[aria-expanded="true"]{background:transparent;border-color:var(--line)}
 .js .why.shut{display:none}
 
+
+/* ★ workflow additions */
+a.wfstep{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);text-decoration:none;margin:0 0 8px;border:1px solid transparent}
+a.wfstep.d{background:var(--card);border-color:var(--c3);color:var(--c3)} a.wfstep.m{background:var(--grid);color:var(--ink)}
+svg.wfflow{display:block;width:100%;max-width:420px;margin:4px auto}
+svg.wfflow rect{stroke-width:1}
+svg.wfflow .wm{fill:var(--grid);stroke:var(--axis)} svg.wfflow .wn{fill:var(--accent-soft);stroke:var(--accent)} svg.wfflow .wd{fill:var(--card);stroke:var(--c3);stroke-width:1.5}
+svg.wfflow .wt{fill:var(--ink);font:600 14px var(--body);text-anchor:middle;dominant-baseline:central}
+svg.wfflow .ws{fill:var(--muted);font:400 12px var(--body);text-anchor:middle;dominant-baseline:central}
+svg.wfflow .wa{stroke:var(--axis);stroke-width:1.2} svg.wfflow .wh{fill:none;stroke:var(--axis);stroke-width:1.2}
+svg.wfflow a:hover rect{opacity:.8}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.box.wfbox{border-left:4px solid var(--c3)} .box.wfbox>.tag{color:var(--c3)}
+p.wfout{font-size:.93rem;border-top:1px dashed var(--line);padding-top:8px}
+table.routh td{text-align:center;min-width:60px}
 </style>
 <script>
 window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
@@ -203,6 +218,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
   <p class="h">Control · C2</p>
   <ol>
     <li><a href="#s0">0 · Where this sits</a></li>
+    <li><a href="#wf">★ · The design workflow</a></li>
     <li><a href="#s1">1 · Task and apparatus</a></li>
     <li><a href="#s2">2 · Plant model</a></li>
     <li><a href="#s3">3 · Equilibrium force</a></li>
@@ -229,6 +245,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
     <li><a href="#s24">24 · Frequency response, Bode</a></li>
     <li><a href="#s25">25 · Nyquist</a></li>
     <li><a href="#s26">26 · Gain and phase margins</a></li>
+    <li><a href="#wfrun">★ · Workflow in one run</a></li>
     <li><a href="#s27">27 · Summary</a></li>
     <li><a href="#s28">28 · Common mistakes</a></li>
     <li><a href="#s29">29 · Find the mistake</a></li>
@@ -241,7 +258,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
   <nav class="topbar" aria-label="Bundle"><a href="index.html">← Start here</a><a href="guide-C2a.html">Exam guide · C2a</a><a href="guide-C2b.html">C2b</a><a href="note-C1.html">← C1</a></nav>
   <span class="course">MECH2413 · Engineering Mechanics · Control</span>
   <h1>How Do We Design a Controller?</h1>
-  <p class="lede">Disturbance rejection with a spring–mass–damper: model the task, choose the PID gains, and verify the actual response.</p>
+  <p class="lede">Disturbance rejection with a spring–mass–damper, taught as one eight-step design workflow: model, transform, close the loop, plug in the controller, read the poles and the final value, check stability, place the poles and verify.</p>
   <p style="margin:0"><span class="pill">New in 2026/27</span> <span class="pill skip">~125 min</span> <span class="pill skip">Needs C1</span></p>
 </header>
 
@@ -250,6 +267,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 <p>C1 introduced the PID law and tuned it by feel on a water tank. This chapter uses the <b>same PID law</b> but chooses the gains <b>with mathematics</b>: model the plant, predict its motion, place its poles, check stability, then verify the design against a written specification. One task runs through the whole chapter: a <b>spring–mass–damper</b> (\(m=1\u{kg}\), \(c=2\u{N\,s/m}\), \(k=4\u{N/m}\)) is hit by a constant load \(d=0.12\u{N}\), and the actuator must bring it back to its target \(x=0\).</p>
 <!--vid-strip-->
 <p><b>You need:</b> C1 (the PID law), complex numbers, and second-order linear ODEs from MATH1851; Laplace transforms, block diagrams and stability tests are taught here from scratch. <b>In the exam:</b> control is new in MECH2413, so there are no MECH2413 control papers; practice comes from related HKU courses (MECH2004 Control and ELEC2245 Control Systems I), which also use the orange "Going further" topics. See the exam guides <a href="guide-C2a.html">C2a (models and responses)</a> and <a href="guide-C2b.html">C2b (stability and design)</a>.</p>
+<div class="box wfbox"><span class="tag">Read this first · the design workflow</span><p>Everything in this chapter is one recipe run on one example: <b>1</b> model the physics → <b>2</b> Laplace → \(G(s)\) → <b>3</b> close the loop → <b>4</b> plug in \(C(s)\) → <b>5</b> denominator \(=0\) (poles: how it moves) → <b>6</b> \(s\to0\) (where it ends up) → <b>7</b> Routh (is it stable?) → <b>8</b> place poles and verify. <a href="#wf">Section ★</a> teaches each step and the intuition behind it; every section below is tagged with its step.</p></div>
 <details class="box onepage"><summary>Chapter on one page · for revising later</summary>
 <ol>
 <li><a href="#s1">§1</a> <b>The task:</b> a mass on a spring and damper, pushed by a 0.12 N load; the actuator must hold it at \(x=0\).</li>
@@ -281,8 +299,178 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 </ol></details>
 </section>
 
+<!-- ============ WF ============ -->
+<section id="wf"><h2><span class="n">★</span><span class="h2t">The design workflow: eight steps, and why each one works</span> <span class="mins">~12 min</span></h2>
+<details class="idea"><summary>What is this?</summary><div><p>Go back to the trolley from Section 1: tied to a wall by an elastic cord, with a shock absorber, and someone leaning on it with a steady push. You want to keep it on its mark by pushing back with your hand. Before you can choose <i>how</i> to push, you need answers to a short list of questions, always asked in the same order. How does the trolley react to a push? What happens once my push depends on what it does? Will it wobble, and how fast does the wobble die? Where does it end up? Could my pushing make things worse? Can I choose my pushing rule so the answers are the ones I want? The eight steps below are those questions, turned into maths. Every board the professor worked (the water tank, then the spring–mass–damper with P, PD and PID) and the whole of this chapter follow this one recipe.</p></div></details>
+<p>This chapter is long (26 sections), but it does <b>one</b> thing: it runs a fixed <b>design workflow</b> on one example. Learn the workflow first and every later section becomes "this is step N, done carefully". Each section from §1 to §26 now begins with a tag like <a class="wfstep" href="#wf-1">Step 1 · Model</a> telling you which step it belongs to.</p>
+
+<div class="figure"><p class="ttl">The workflow · tap a step to jump to its explanation</p>
+<svg class="wfflow" viewBox="0 0 360 586" role="img" aria-labelledby="wf-ttl wf-desc"><title id="wf-ttl">The eight-step PID design workflow</title><desc id="wf-desc">1 model the physics, 2 Laplace transform to G of s, 3 close the loop, 4 plug in the controller, 5 set the denominator to zero for the poles, 6 set s to zero for the final value, 7 Routh stability test, 8 place the poles and verify against the specification.</desc>
+<a href="#wf-1"><rect class="wm" x="30" y="6" width="300" height="56" rx="7"/><text class="wt" x="180" y="28">1 · Model the physics</text><text class="ws" x="180" y="47">Newton's law → motion equation</text></a>
+<line class="wa" x1="180" y1="62" x2="180" y2="76"/><path class="wh" d="M175 72 L180 78 L185 72"/>
+<a href="#wf-2"><rect class="wm" x="30" y="78" width="300" height="56" rx="7"/><text class="wt" x="180" y="100">2 · Laplace → G(s)</text><text class="ws" x="180" y="119">calculus becomes algebra</text></a>
+<line class="wa" x1="180" y1="134" x2="180" y2="148"/><path class="wh" d="M175 144 L180 150 L185 144"/>
+<a href="#wf-3"><rect class="wn" x="30" y="150" width="300" height="56" rx="7"/><text class="wt" x="180" y="172">3 · Close the loop</text><text class="ws" x="180" y="191">X/D = G / (1 + GC)</text></a>
+<line class="wa" x1="180" y1="206" x2="180" y2="220"/><path class="wh" d="M175 216 L180 222 L185 216"/>
+<a href="#wf-4"><rect class="wn" x="30" y="222" width="300" height="56" rx="7"/><text class="wt" x="180" y="244">4 · Plug in C(s)</text><text class="ws" x="180" y="263">P, PD, PI or PID; clear fractions</text></a>
+<line class="wa" x1="180" y1="278" x2="180" y2="292"/><path class="wh" d="M175 288 L180 294 L185 288"/>
+<a href="#wf-5"><rect class="wn" x="30" y="294" width="300" height="56" rx="7"/><text class="wt" x="180" y="316">5 · Denominator = 0 → poles</text><text class="ws" x="180" y="335">HOW it moves: speed, bounce</text></a>
+<line class="wa" x1="180" y1="350" x2="180" y2="364"/><path class="wh" d="M175 360 L180 366 L185 360"/>
+<a href="#wf-6"><rect class="wn" x="30" y="366" width="300" height="56" rx="7"/><text class="wt" x="180" y="388">6 · Set s → 0</text><text class="ws" x="180" y="407">WHERE it ends up: the offset</text></a>
+<line class="wa" x1="180" y1="422" x2="180" y2="436"/><path class="wh" d="M175 432 L180 438 L185 432"/>
+<a href="#wf-7"><rect class="wd" x="30" y="438" width="300" height="56" rx="7"/><text class="wt" x="180" y="460">7 · Stability (Routh)</text><text class="ws" x="180" y="479">does it settle at all? gain limits</text></a>
+<line class="wa" x1="180" y1="494" x2="180" y2="508"/><path class="wh" d="M175 504 L180 510 L185 504"/>
+<a href="#wf-8"><rect class="wd" x="30" y="510" width="300" height="56" rx="7"/><text class="wt" x="180" y="532">8 · Place poles, then verify</text><text class="ws" x="180" y="551">gains → peak, recovery, force</text></a>
+</svg>
+<div class="legend"><span><i class="sw" style="background:var(--grid);border:1px solid var(--axis)"></i>model the plant</span><span><i class="sw" style="background:var(--accent-soft);border:1px solid var(--accent)"></i>analyse the loop</span><span><i class="sw" style="background:var(--card);border:1.5px solid var(--c3)"></i>design and check</span></div>
+<p class="cap">Steps 1–2 describe the thing you are controlling. Steps 3–6 describe what happens once a controller is attached. Steps 7–8 turn that description into a design and prove it works.</p></div>
+
+<div class="box thm"><span class="tag">The four questions behind the eight steps</span>
+<ol class="list">
+<li><b>How does the plant respond to a push?</b> → steps 1–2 give \(G(s)\).</li>
+<li><b>How does it move once the controller joins in?</b> (the transient: how fast, how bouncy) → steps 3–5, the <b>poles</b>.</li>
+<li><b>Where does it end up?</b> (the steady state) → step 6, <b>\(s\to0\)</b>.</li>
+<li><b>Is it safe, and is it good enough?</b> → step 7 (stability) and step 8 (specification).</li>
+</ol>
+<p class="word"><b>In words:</b> poles answer "how does it move?"; \(s\to0\) answers "where does it stop?". They are different questions with different tools. Mixing them up is the commonest exam slip: PD makes the motion calmer (poles) but does not change where it stops (\(s\to0\)).</p></div>
+
+<div class="scroll"><table class="wfmap">
+<tr><th>Step</th><th>You do</th><th>You get</th><th>Taught in</th></tr>
+<tr><td><a href="#wf-1">1 Model</a></td><td>Free-body diagram, Newton's 2nd law</td><td>\(m\ddot x+c\dot x+kx=F+d\)</td><td><a href="#s1">§1</a>–<a href="#s3">§3</a></td></tr>
+<tr><td><a href="#wf-2">2 Laplace</a></td><td>Transform with zero initial state</td><td>\(G(s)=\dfrac{1}{ms^2+cs+k}\)</td><td><a href="#s4">§4</a>–<a href="#s7">§7</a></td></tr>
+<tr><td><a href="#wf-3">3 Close loop</a></td><td>Write the loop equations, solve for \(X\)</td><td>\(G_d=\dfrac{G}{1+CG}\)</td><td><a href="#s13">§13</a></td></tr>
+<tr><td><a href="#wf-4">4 Plug in C</a></td><td>Substitute \(C(s)\), clear fractions</td><td>a polynomial over a polynomial</td><td><a href="#s14">§14</a>–<a href="#s18">§18</a></td></tr>
+<tr><td><a href="#wf-5">5 Poles</a></td><td>Denominator \(=0\)</td><td>decay rates, frequencies, \(\omega_n\), \(\zeta\)</td><td><a href="#s8">§8</a>–<a href="#s9">§9</a>, <a href="#s14">§14</a>–<a href="#s18">§18</a></td></tr>
+<tr><td><a href="#wf-6">6 s → 0</a></td><td>Final-value theorem</td><td>the offset (or zero)</td><td><a href="#s11">§11</a>–<a href="#s12">§12</a>, <a href="#s23">§23</a></td></tr>
+<tr><td><a href="#wf-7">7 Stability</a></td><td>Routh test (or Nyquist)</td><td>allowed range of gains</td><td><a href="#s19">§19</a>–<a href="#s20">§20</a>, <a href="#s24">§24</a>–<a href="#s26">§26</a></td></tr>
+<tr><td><a href="#wf-8">8 Design</a></td><td>Choose poles, match coefficients, simulate</td><td>\(K_p,K_i,K_d\) that pass the spec</td><td><a href="#s10">§10</a>, <a href="#s21">§21</a>–<a href="#s22">§22</a></td></tr>
+</table></div>
+<p class="word"><b>Why the chapter's order is not exactly 1→8:</b> the tools for steps 5 and 6 (poles, the final-value theorem) are first taught on the <b>uncontrolled</b> plant in §8–§12, where the algebra is simplest, and then reused on the closed loop in §14–§18. The specification of step 8 is written down early (§10), before any design, so that it cannot be bent to fit the result. The frequency-domain sections §24–§26 are a second way of doing step 7.</p>
+
+<!-- step 1 -->
+<h3 id="wf-1">Step 1 · Model the physics</h3>
+<p><b>Do:</b> draw the free-body diagram of the mass and apply Newton's second law. Write down which quantities are the <b>input you choose</b> (\(F\)), the <b>input you don't</b> (\(d\)), and the <b>output you measure</b> (\(x\)), and fix the initial state (at rest, \(x=0\), \(v=0\)).</p>
+\[m\ddot x+c\dot x+kx=F+d\]
+<p class="word"><b>In words:</b> mass × acceleration + damping coefficient × velocity + stiffness × displacement = actuator force + load.</p>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>Designing a controller means choosing a push <b>before</b> you see what it does, so you must be able to predict the plant's reply. Newton's law is that prediction rule. The three coefficients are the plant's "personality": \(m\) is how much it resists <b>being accelerated</b>, \(c\) how much it resists <b>moving fast</b>, \(k\) how much it resists <b>being stretched</b>. Every later step only manipulates this equation; nothing new about the physics enters after step 1. So if the model is wrong, every number that follows is wrong.</p>
+<p>Two side conditions matter later. The model is <b>linear and time-invariant</b> (§2), which lets us split any input into simple pieces and add the responses — that is what makes step 2 possible. And starting <b>from rest</b> means the response is caused only by the inputs, not by a leftover starting motion.</p></div>
+<p class="wfout"><b>Hands on to step 2:</b> one linear ODE with constant coefficients, zero initial state. <b>Equilibrium check (§3):</b> setting all derivatives to zero already tells you the answer the controller must reach: at \(x=0\) the actuator must supply \(F=-0.12\u{N}\) for ever.</p>
+
+<!-- step 2 -->
+<h3 id="wf-2">Step 2 · Laplace transform → the transfer function \(G(s)\)</h3>
+<p><b>Do:</b> replace each signal by its transform (\(x\to X(s)\), \(d\to D(s)\)) and each derivative by a power of \(s\): \(\dot x\to sX\), \(\ddot x\to s^2X\) (the initial-state terms are zero). Factor out \(X\).</p>
+\[\begin{aligned}(ms^2+cs+k)\,X&=F+D\\ G(s)=\frac{X}{F+D}&=\frac{1}{ms^2+cs+k}=\frac{1}{s^2+2s+4}\end{aligned}\]
+<p class="word"><b>In words:</b> plant transfer function = transform of the output ÷ transform of the input = 1 ÷ (mass·s² + damping·s + stiffness).</p>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>An ODE is hard because \(x\), \(\dot x\) and \(\ddot x\) are tangled together. The Laplace transform rewrites every signal as a blend of exponentials \(e^{st}\) (§4–§5). For an exponential, differentiating is the same as multiplying: \(\tfrac{d}{dt}e^{st}=s\,e^{st}\). So in the transformed world "take a derivative" becomes "multiply by \(s\)", and the differential equation becomes ordinary algebra. It plays the same trick logarithms play on multiplication.</p>
+<p>The result \(G(s)\) is the plant's <b>exchange rate</b>: for each unit of input force (at "rate" \(s\)), this much displacement comes out. Because the system is linear, the ratio does not depend on which input you feed it; it is a property of the plant alone. From now on, "the plant" is one fraction.</p></div>
+<p class="wfout"><b>Hands on to step 3:</b> \(G(s)\) and the load \(D(s)=0.12/s\). <b>Sanity check (§7):</b> with no controller, \(X=G\,D\); the inverse transform gives a swing to 34.89 mm and a final 30 mm offset. That is the "before" picture every design is compared with.</p>
+
+<!-- step 3 -->
+<h3 id="wf-3">Step 3 · Close the loop</h3>
+<p><b>Do:</b> write the two loop equations, then solve them together for \(X\). The controller reads the error \(E=R-X=-X\) and outputs \(F=C(s)\,E=-C\,X\):</p>
+\[\begin{aligned}X&=G\,(F+D)=G\,(D-CX)\\ X\,(1+CG)&=G\,D\\ G_d(s)=\frac{X}{D}&=\frac{G}{1+CG}\end{aligned}\]
+<p class="word"><b>In words:</b> displacement per unit load = plant ÷ (1 + controller × plant).</p>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>Feedback is a chicken-and-egg loop: the push depends on the motion, and the motion depends on the push. In time that is circular and hard to untangle. In the \(s\)-world it is just <b>one linear equation with \(X\) on both sides</b>: move the \(X\) terms together and divide. The division is not "reversing a block"; it comes from collecting the \(X\) terms.</p>
+<p>Read the answer as <b>"the uncontrolled reaction \(G\), shrunk by the factor \(1+CG\)"</b>. \(L=CG\) is how strongly the loop pushes back: if \(L\) is large, the load moves the mass about \(1/L\) as far as it would alone. That shrink factor \(S=1/(1+L)\) is the <b>sensitivity</b> (§13).</p>
+<p><i>Two versions of the same step.</i> Here the target is fixed and a load disturbs the mass (disturbance rejection): \(X/D=G/(1+CG)\). On the tank boards the target changed instead (tracking): \(X/R=CG/(1+CG)\). The numerators differ, but the <b>denominator \(1+CG\) is the same</b>, so both have the same poles and the same stability.</p></div>
+<p class="wfout"><b>Hands on to step 4:</b> one formula in which only \(C(s)\) is still unknown. The plant \(G\) never changes; only the controller does.</p>
+
+<!-- step 4 -->
+<h3 id="wf-4">Step 4 · Plug in the controller \(C(s)\)</h3>
+<p><b>Do:</b> substitute the controller and multiply top and bottom by every denominator, so that \(G_d\) becomes one polynomial over another.</p>
+<div class="scroll"><table>
+<tr><th>Controller</th><th>\(C(s)\)</th><th>\(G_d=X/D\)</th></tr>
+<tr><td>none</td><td>\(0\)</td><td>\(\dfrac{1}{ms^2+cs+k}\)</td></tr>
+<tr><td>P</td><td>\(K_p\)</td><td>\(\dfrac{1}{ms^2+cs+(k+K_p)}\)</td></tr>
+<tr><td>PD</td><td>\(K_p+K_ds\)</td><td>\(\dfrac{1}{ms^2+(c+K_d)s+(k+K_p)}\)</td></tr>
+<tr><td>PI</td><td>\(K_p+\dfrac{K_i}{s}\)</td><td>\(\dfrac{s}{ms^3+cs^2+(k+K_p)s+K_i}\)</td></tr>
+<tr><td>PID</td><td>\(K_p+\dfrac{K_i}{s}+K_ds\)</td><td>\(\dfrac{s}{ms^3+(c+K_d)s^2+(k+K_p)s+K_i}\)</td></tr>
+</table></div>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>Each PID term is a rule for a force, and each rule copies a familiar part:</p>
+<dl class="map"><dt>P: \(F=-K_px\)</dt><dd>force ∝ distance from target: an <b>invisible extra spring</b>. It lands next to \(k\): stiffness \(k+K_p\).</dd>
+<dt>D: \(F=-K_d\dot x\)</dt><dd>force ∝ speed: an <b>invisible extra damper</b>. It lands next to \(c\): damping \(c+K_d\).</dd>
+<dt>I: \(F=-K_i\int x\,dt\)</dt><dd>force ∝ error <b>accumulated so far</b>: a <b>memory</b> that keeps pushing as long as any error has ever built up. Memory is an extra state, so the order rises from 2 to 3, and clearing the \(1/s\) puts an \(s\) on top.</dd></dl>
+<p>So the controller does not do anything mysterious: it makes the mass behave as if it had a different spring and damper, plus (with I) a memory. That is why the table can be read at a glance.</p></div>
+<p class="wfout"><b>Hands on to steps 5 and 6:</b> a numerator (tells you where it ends up) and a denominator (tells you how it moves).</p>
+
+<!-- step 5 -->
+<h3 id="wf-5">Step 5 · Denominator = 0 → the closed-loop poles</h3>
+<p><b>Do:</b> set the denominator (the <b>characteristic polynomial</b>) to zero and solve. Each root \(p\) contributes a term \(e^{pt}\) to the motion.</p>
+<div class="scroll"><table>
+<tr><th>Controller</th><th>Characteristic equation</th><th>Poles</th><th>What it means</th></tr>
+<tr><td>none</td><td>\(s^2+2s+4=0\)</td><td>\(-1\pm j\sqrt3\)</td><td>\(\omega_n=2\), \(\zeta=0.5\): bounces, dies like \(e^{-t}\)</td></tr>
+<tr><td>P, \(K_p=8\)</td><td>\(s^2+2s+12=0\)</td><td>\(-1\pm j\sqrt{11}\)</td><td>faster wiggle, same decay \(e^{-t}\)</td></tr>
+<tr><td>PD, \(K_p=8,K_d=3\)</td><td>\(s^2+5s+12=0\)</td><td>\(-2.5\pm j1.94\)</td><td>\(\zeta\approx0.72\): calmer</td></tr>
+<tr><td>PID \(8,12,3\)</td><td>\((s+2)(s^2+3s+6)=0\)</td><td>\(-2,\ -1.5\pm j1.94\)</td><td>third order, all decaying</td></tr>
+</table></div>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>The denominator vanishing means \(G_d\) is infinite: at those values of \(s\) the system produces motion <b>with almost no input</b>. Those are the motions it "likes" to make on its own, its <b>natural modes</b>, like the note a wine glass rings at whatever you tap it with (§8). Any input, including our load, can only excite these modes; it cannot invent new ones. So the poles tell you the <b>shape of the motion</b> without solving anything else:</p>
+<ul class="list"><li><b>real part</b> \(\sigma\): how fast the mode dies (\(e^{\sigma t}\)); more negative = faster; positive = grows (unstable);</li>
+<li><b>imaginary part</b> \(\omega\): how fast it wiggles; zero = no oscillation;</li>
+<li>the slowest pole (the one nearest the imaginary axis) sets how long you wait.</li></ul>
+<p>What the poles <b>cannot</b> tell you: how big the swing is, or where the mass finally sits. Those depend on the numerator and the input, which is why step 6 and step 8's verification exist.</p></div>
+<p class="wfout"><b>Hands on:</b> "how it moves". Next question: "where does it stop?"</p>
+
+<!-- step 6 -->
+<h3 id="wf-6">Step 6 · Set \(s\to0\) → where it ends up</h3>
+<p><b>Do:</b> apply the final-value theorem to the load step \(D=0.12/s\):</p>
+\[x(\infty)=\lim_{s\to0}s\,X(s)=\lim_{s\to0}s\cdot G_d(s)\cdot\frac{0.12}{s}=0.12\,G_d(0)\]
+<p class="word"><b>In words:</b> final displacement = load × (displacement per unit load at \(s=0\)), the "DC gain".</p>
+<div class="scroll"><table>
+<tr><th>Controller</th><th>\(G_d(0)\)</th><th>Final offset</th></tr>
+<tr><td>none</td><td>\(1/4\)</td><td>30 mm</td></tr>
+<tr><td>P or PD (\(K_p=8\))</td><td>\(1/12\)</td><td>10 mm</td></tr>
+<tr><td>PI or PID</td><td>\(0/K_i=0\)</td><td>0 mm</td></tr>
+</table></div>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>Every \(s\) stands for a \(d/dt\), a rate of change. Setting \(s=0\) means "nothing is changing any more": the mass is at rest. Then the damper (and the D term, \(K_ds\)) does nothing, and only the springs balance the load, like reading a spring balance once it has stopped swinging. That is why P gives \(0.12/(4+K_p)\) and D cannot help.</p>
+<p>With I, the \(s\) on top makes \(G_d(0)=0\): <b>a zero of \(G_d\) at the origin</b> (§11, §17, §23). Physically, the integral's memory keeps holding the −0.12 N even after the error is gone, so the mass can sit exactly on target with the actuator still pushing.</p>
+<p><b>Rule:</b> only use this once you know the loop settles (all poles of \(sX\) in the left half-plane). If it oscillates for ever or blows up, the theorem gives a number that means nothing. That is the job of step 7.</p></div>
+<p class="wfout"><b>Hands on:</b> P/PD leave an offset; any stable loop with I does not. Next: when is it stable?</p>
+
+<!-- step 7 -->
+<h3 id="wf-7">Step 7 · Stability check: the Routh test</h3>
+<p><b>Do:</b> for the cubic \(a_3s^3+a_2s^2+a_1s+a_0\), build the Routh array and require every first-column entry to be positive:</p>
+<div class="scroll"><table class="routh">
+<tr><td>\(s^3\)</td><td>\(a_3\)</td><td>\(a_1\)</td></tr>
+<tr><td>\(s^2\)</td><td>\(a_2\)</td><td>\(a_0\)</td></tr>
+<tr><td>\(s^1\)</td><td>\(\dfrac{a_2a_1-a_3a_0}{a_2}\)</td><td>0</td></tr>
+<tr><td>\(s^0\)</td><td>\(a_0\)</td><td></td></tr>
+</table></div>
+\[\text{stable}\iff a_3,a_2,a_1,a_0\gt0\ \text{ and }\ a_2a_1\gt a_3a_0\]
+<p>For PID: \((c+K_d)(k+K_p)\gt mK_i\). <b>In words:</b> (damping + \(K_d\)) × (stiffness + \(K_p\)) must beat mass × \(K_i\). With \(K_p=8\), \(K_d=3\): \(5\times12=60\), so \(K_i\lt60\). At \(K_i=60\) the polynomial is \((s+5)(s^2+12)\): poles on the axis at \(\pm j\sqrt{12}\), an oscillation with period 1.81 s that never dies.</p>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>If even one pole has a positive real part, its \(e^{pt}\) grows without limit and swamps everything: steps 5, 6 and 8 become meaningless. So stability is a pass/fail gate. Routh lets you pass it without solving the cubic, and, better, it turns the gate into an <b>inequality on the gains</b>, which tells you how far you may turn each knob.</p>
+<p>Why does too much \(K_i\) cause trouble? The integral pushes on <b>old</b> information: it keeps pushing for a while after the mass has already come back, like pushing a swing a moment too late, which feeds the oscillation instead of killing it. Damping (\(c+K_d\)) and stiffness (\(k+K_p\)) fight that; the inequality says they must win. A heavier mass (larger \(m\)) responds more slowly, so the stale pushes hurt more: the limit on \(K_i\) drops.</p>
+<p><i>Second route (§24–§26):</i> the Nyquist plot gives the same boundary \(K_i=60\), and the margins say how far a stable loop is from the edge.</p></div>
+<p class="wfout"><b>Hands on to step 8:</b> the allowed region for \(K_p,K_i,K_d\).</p>
+
+<!-- step 8 -->
+<h3 id="wf-8">Step 8 · Pole placement, then verify against the specification</h3>
+<p><b>Do:</b> (a) choose where the poles should be; (b) expand the polynomial with those roots; (c) match coefficients with \(ms^3+(c+K_d)s^2+(k+K_p)s+K_i\); (d) compute the actual response and check every specification (§10).</p>
+\[\begin{aligned}(s+2)(s+3)(s+4)&=s^3+9s^2+26s+24\\ 2+K_d=9,\quad 4+K_p&=26,\quad K_i=24\\ \Rightarrow\ K_d=7,\quad K_p&=22,\quad K_i=24\end{aligned}\]
+<p class="word"><b>In words:</b> matching each power of \(s\): (damping + \(K_d\)) = wanted \(s^2\) coefficient; (stiffness + \(K_p\)) = wanted \(s\) coefficient; \(K_i\) = wanted constant (each multiplied by \(m\) if \(m\ne1\)).</p>
+<div class="box idea"><span class="tag">Why this step · intuition</span>
+<p>Step 5 showed that the poles <b>are</b> the motion. So turn it round: decide the motion you want, and work backwards to the gains. Three gains, three coefficients to match: exactly one answer. Choosing −2, −3, −4 means "no oscillation (all real), and even the slowest mode decays like \(e^{-2t}\)". This is ordering a suit to measurements instead of trying suits on until one fits (§21).</p>
+<p>Then <b>verify</b>, because the poles fix only the shape of the motion, not its size or the force it costs. The specification is about real numbers:</p>
+<div class="scroll"><table>
+<tr><th>Spec (§10)</th><th>Limit</th><th>Designed PID</th></tr>
+<tr><td>peak displacement</td><td>\(\lt5\) mm</td><td>3.75 mm at \(t=\ln2\) ✓</td></tr>
+<tr><td>recovery into ±0.5 mm</td><td>\(\lt2.5\) s</td><td>2.287 s ✓</td></tr>
+<tr><td>peak actuator force</td><td>\(\lt0.15\) N</td><td>0.1217 N ✓</td></tr>
+</table></div>
+<p>If a check fails, go back to (a) and choose faster or slower poles. Faster poles usually mean a smaller peak but a bigger force: there is no free lunch.</p></div>
+<p class="wfout"><b>Same recipe, new plant:</b> for \(m=2\) keep the poles, match \(2s^3+(2+K_d)s^2+(4+K_p)s+K_i=2(s^3+9s^2+26s+24)\): \(K_d=16\), \(K_p=48\), \(K_i=48\) (§22, §30).</p>
+<p class="cannow"><b>You can now:</b> list the eight steps in order; say what each step produces and why it works; and tell which question (how it moves, where it ends up, is it stable, is it good enough) each step answers. <a href="#wfrun">The whole workflow in one run</a> (before the summary) puts every step on one page with a live calculator.</p>
+</section>
+
 <!-- ============ 1 ============ -->
 <section id="s1"><h2><span class="n">1</span><span class="h2t">The task and the apparatus</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-1">Step 1 · Model the physics</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>Picture a shopping trolley tied to a wall by an elastic cord, with a shock absorber alongside. Someone leans on it with a steady push. The cord stretches until it holds the push, so the trolley ends up a little away from where it started. Your job is to stand by it with your hand on it and push back so cleverly that it hardly moves and quickly returns to its mark. Your hand is the actuator; your eyes on the mark are the sensor; the rule you use to push is the controller.</p></div></details>
 <p>This chapter has three aims: <b>limit the displacement</b> after a constant external load, <b>return to the fixed target quickly</b>, and <b>design and verify</b> a basic PID controller. This is <b>disturbance rejection</b>: limiting the effect of an outside influence while the target stays fixed. (C1's "tracking" was the other job: following a changing target.)</p>
 <div class="figure"><div id="fig-app"></div><p class="cap">Left: the apparatus. Spring \(k\) and damper \(c\) tie the mass to a fixed wall; the actuator force \(F\) and the external load \(d\) both act on the mass; a sensor measures \(x\) relative to the target \(r=0\). Right: the free-body diagram of the mass, drawn for \(x\gt0\), \(v\gt0\): spring force \(kx\) and damper force \(cv\) pull to the left (they are \(-kx\) and \(-cv\) in the positive-right convention); \(F\) and \(d\) are drawn positive to the right.</p></div>
@@ -310,7 +498,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 2 ============ -->
 <section id="s2"><h2><span class="n">2</span><span class="h2t">The plant model: a linear time-invariant motion equation</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-1">Step 1 · Model the physics</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>To predict where a thrown ball goes next, a photo of where it is now is not enough: you also need how fast it is moving. Position plus speed is enough; nothing else about the past matters. That minimum list is the <b>state</b>. A mass on a spring needs exactly two numbers, so it is a "second-order" system.</p></div></details>
+<div class="box wfbox"><span class="tag">Step 1 of the workflow · why model first</span><p>Every later step only rearranges the equation written here: no new physics enters after this section. The controller will choose a force <i>before</i> it sees the result, so it must be able to predict the plant's reply, and this equation is that prediction. Hands on: one linear ODE, zero initial state. <a href="#wf">Full workflow ↑</a></p></div>
 <div class="box def"><span class="tag">Definitions · state and order</span>
 <ul class="list">
 <li><b>State</b>: a sufficient set of variables for predicting the future motion from the known inputs.</li>
@@ -338,6 +528,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 3 ============ -->
 <section id="s3"><h2><span class="n">3</span><span class="h2t">Initial state and the equilibrium force balance</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-1">Step 1 · Model the physics</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>If someone leans on the trolley with a steady 0.12 N and you want it to stay exactly on its mark, the elastic cord is not stretched and the shock absorber is not moving, so neither helps. Your hand must push back with exactly 0.12 N, for as long as they lean. "Back on the mark" therefore needs a <b>permanent</b> push from you, not just a quick correction.</p></div></details>
 <div class="box def"><span class="tag">Definitions · initial condition and equilibrium</span>
 <ul class="list">
@@ -360,6 +551,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 4 ============ -->
 <section id="s4"><h2><span class="n">4</span><span class="h2t">Complex numbers and exponential motion</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-2">Step 2 · Laplace → G(s)</a><span class="mins" style="margin-left:4px;border:none">(tool)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>A plucked guitar string does two things at once: it vibrates (a pitch) and it fades (gets quieter). One complex number \(s=\sigma+j\omega\) stores both facts: \(\omega\) is how fast it vibrates, \(\sigma\) is how fast it fades (negative) or grows (positive). Then \(e^{st}\) is the whole sound in one symbol.</p></div></details>
 <div class="box def"><span class="tag">Definitions · complex numbers</span>
 <ul class="list">
@@ -381,6 +573,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 5 ============ -->
 <section id="s5"><h2><span class="n">5</span><span class="h2t">The Laplace transform and its rules</span> <span class="mins">~7 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-2">Step 2 · Laplace → G(s)</a><span class="mins" style="margin-left:4px;border:none">(tool)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>Logarithms turned multiplication into addition, so people multiplied big numbers by looking up logs, adding, and looking back. The Laplace transform does the same trick for differential equations: look up the transform of each term in a table, solve the resulting <b>algebra</b>, and look the answer back up to get the motion in time.</p></div></details>
 <div class="box def"><span class="tag">Definition · one-sided Laplace transform</span>
 \[\begin{aligned}\mathcal L\{f(t)\}&=F(s)\\ &=\int_0^\infty f(t)\,e^{-st}\,\mathrm dt,\\ s&=\sigma+j\omega.\end{aligned}\]
@@ -432,7 +625,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 6 ============ -->
 <section id="s6"><h2><span class="n">6</span><span class="h2t">The transfer function</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-2">Step 2 · Laplace → G(s)</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>In the transformed world, "take the derivative" becomes "multiply by \(s\)" (plus a correction for how things started). So the motion equation, full of dots, becomes a plain multiplication. A <b>transfer function</b> is then just the exchange rate between what goes in and what comes out: so many metres of displacement per newton of force, at each \(s\).</p></div></details>
+<div class="box wfbox"><span class="tag">Step 2 of the workflow · why transform</span><p>Derivatives tangle \(x\), \(\dot x\), \(\ddot x\) together; for exponentials \(e^{st}\) a derivative is just a multiplication by \(s\), so the ODE becomes algebra. \(G(s)\) is then the plant's fixed exchange rate between force and displacement. Hands on: \(G\) and the load \(D=0.12/s\). <a href="#wf">Full workflow ↑</a></p></div>
 <p>Apply the derivative rules of Section 5 to the motion equation.</p>
 <p>Our test starts at rest on the target, \(x_0=v_0=0\), so the initial-state terms vanish. Transforming \(m\ddot x+c\dot x+kx=F+d\) term by term (linearity):</p>
 \[(ms^2+cs+k)\,X(s)=F(s)+D(s).\]
@@ -453,6 +648,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 7 ============ -->
 <section id="s7"><h2><span class="n">7</span><span class="h2t">The inverse transform: the uncontrolled 30 mm offset</span> <span class="mins">~6 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep m" href="#wf-2">Step 2 · Laplace → G(s)</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>The transformed answer \(X(s)\) is like a parcel of mixed goods. <b>Partial fractions</b> unpack it into standard items, each of which is in the table; then each item is translated back into time and the pieces are added. A constant piece is the final offset; the decaying oscillating pieces are the wobble that dies away.</p></div></details>
 <div class="box def"><span class="tag">Definitions</span>
 <ul class="list">
@@ -487,7 +683,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 8 ============ -->
 <section id="s8"><h2><span class="n">8</span><span class="h2t">Poles and natural modes</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a><span class="mins" style="margin-left:4px;border:none">(taught on the plant first)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>Tap a wine glass and it rings at its own note, whatever you tapped it with. That "own way of moving" is a <b>natural mode</b>, and its pitch and fade rate are fixed by the glass. The <b>poles</b> are where that information lives: each pole is the \(s\) of one mode \(e^{st}\). The tap (here, the load) only decides how loud each mode is.</p></div></details>
+<div class="box wfbox"><span class="tag">Step 5 of the workflow · learned here on the plant, reused on every loop</span><p>Poles are where the denominator is zero: the values of \(s\) at which the system moves almost without any input, its own natural motions. The load only excites them. Real part = how fast each mode dies, imaginary part = how fast it wiggles. The same reading is applied to every closed loop in §14–§18. <a href="#wf">Full workflow ↑</a></p></div>
 <div class="box def"><span class="tag">Definitions · pole and natural mode</span>
 <ul class="list">
 <li><b>Pole</b>: a root of the denominator of a <b>reduced</b> transfer function (common factors of top and bottom cancelled first). At a pole the transfer function becomes infinite.</li>
@@ -508,6 +706,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 9 ============ -->
 <section id="s9"><h2><span class="n">9</span><span class="h2t">Natural frequency, damping ratio and the four damping cases</span> <span class="mins">~6 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a><span class="mins" style="margin-left:4px;border:none">(taught on the plant first)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>A car's suspension. With worn-out shock absorbers the car bounces several times after a bump (underdamped). With very stiff ones it creeps back slowly with no bounce (overdamped). The best setting returns quickly with at most a small bounce. Two numbers describe every such system: how fast it would bounce with no damping at all (\(\omega_n\)) and how much damping it has compared with "just enough to stop bouncing" (\(\zeta\)).</p></div></details>
 <div class="box def"><span class="tag">Definitions · natural frequency and damping ratio</span>
 <ul class="list">
@@ -547,6 +746,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 10 ============ -->
 <section id="s10"><h2><span class="n">10</span><span class="h2t">Measuring success: peak, recovery band and actuator force</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-8">Step 8 · Place poles, verify</a><span class="mins" style="margin-left:4px;border:none">(the yardstick, set before designing)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>A goalkeeper is judged by how far the ball gets past them (peak), how soon they are back in position (recovery), and how much effort it costs (force). A specification writes those three judgements as numbers before any design starts, so that "good" can be checked, not argued.</p></div></details>
 <div class="box def"><span class="tag">Definitions · performance measures</span>
 \[\begin{aligned}x_{\rm peak}&=\max_{t\ge0}|x(t)|,\\ |x(t)|&\le\varepsilon\ \ \text{for all}\ t\ge t_{\rm rec},\\ e_{\rm ss}&=-\lim_{t\to\infty}x(t),\\ F_{\rm peak}&=\max_{t\ge0}|F(t)|.\end{aligned}\]
@@ -565,6 +765,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 11 ============ -->
 <section id="s11"><h2><span class="n">11</span><span class="h2t">Zeros of a transfer function</span> <span class="mins">~2 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-6">Step 6 · s → 0: where it ends up</a><span class="mins" style="margin-left:4px;border:none">(taught on the plant first)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>Poles say how a system moves; <b>zeros</b> say which inputs it blocks. A zero at \(s=0\) means "a constant input gets through as nothing", like a capacitor blocking direct current. And the <b>DC gain</b> is the answer to the simplest question of all: if I push steadily, how far does it end up? The final-value theorem lets you read that answer straight from the transform, without solving for \(x(t)\).</p></div></details>
 <div class="box def"><span class="tag">Definition · finite zero</span>
 <p>A <b>finite zero</b> is a root of the numerator of a reduced transfer function, for a <b>specified</b> input and output. Write \(G_d(s)=X(s)/D(s)=N_d(s)/Q_d(s)\).</p></div>
@@ -574,6 +775,8 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 12 ============ -->
 <section id="s12"><h2><span class="n">12</span><span class="h2t">DC gain and the final-value theorem</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-6">Step 6 · s → 0: where it ends up</a><span class="mins" style="margin-left:4px;border:none">(taught on the plant first)</span></p>
+<div class="box wfbox"><span class="tag">Step 6 of the workflow · learned here on the plant, reused on every loop</span><p>\(s\) stands for "rate of change", so \(s\to0\) means "nothing changes any more": the final rest. Only spring-like terms survive there, which is why D never removes an offset and why an \(s\) on top (from I) makes it zero. Use it only after you know the loop settles (step 7). <a href="#wf">Full workflow ↑</a></p></div>
 <p>The zero-frequency gain \(G_d(0)\) met in Section 11 has a name, and it gives the final value of a settling response directly.</p>
 <div class="box def"><span class="tag">Definitions · DC gain and steady-state error</span>
 <ul class="list"><li><b>DC gain</b>: the transfer function at zero frequency, \(G(0)\). ("DC", direct current, means a constant signal.)</li>
@@ -604,7 +807,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 13 ============ -->
 <section id="s13"><h2><span class="n">13</span><span class="h2t">The feedback loop: \(L=CG\), sensitivity and the disturbance map</span> <span class="mins">~6 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-3">Step 3 · Close the loop</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>Your hand on the trolley: you watch how far it has moved and push back accordingly. The push goes through the trolley's own mechanics, which changes the motion, which changes what you see, which changes your push — a loop. The algebra of the loop tells you, in one formula, how much of the original shove still reaches the trolley's position once you are helping.</p></div></details>
+<div class="box wfbox"><span class="tag">Step 3 of the workflow · why close the loop this way</span><p>The push depends on the motion and the motion depends on the push: circular in time, but one linear equation in \(s\). Collect the \(X\) terms and divide; the \(1+CG\) is "how much the loop fights back". Same denominator for tracking (\(CG/(1+CG)\)) and for loads (\(G/(1+CG)\)), so the same poles. <a href="#wf">Full workflow ↑</a></p></div>
 <p><b>Negative feedback</b> uses the error \(e=r-x\) to oppose deviation from the target. Here \(r\) is fixed at zero, so \(e=-x\). The controller \(C(s)\) senses \(x\) and produces an opposing force; the disturbance pushes on the mass at a second summing point.</p>
 <div class="figure"><div id="fig-loop"></div><p class="cap">The disturbance-rejection loop. The task input is \(d\), the measured response is \(x\), the controller output is \(F\). The measured displacement returns to the negative input of the first summing junction.</p></div>
 <div class="box eg"><span class="tag">Derivation · the disturbance map</span>
@@ -640,7 +845,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 14 ============ -->
 <section id="s14"><h2><span class="n">14</span><span class="h2t">P control: added stiffness</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-4">Step 4 · Plug in C(s)</a> <a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a> <a class="wfstep " href="#wf-6">Step 6 · s → 0: where it ends up</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>A P controller pushes back in proportion to how far the mass has moved: that is exactly what a spring does. So P control is an <b>extra, invisible spring</b>. A stiffer spring lets the load push the mass less far (smaller offset) and makes it bounce faster, but it adds no damping, so the bounce dies away no faster than before.</p></div></details>
+<div class="box wfbox"><span class="tag">Step 4 of the workflow · what plugging in C does</span><p>Each controller term copies a familiar part: P is an extra spring (\(k\to k+K_p\)), D an extra damper (\(c\to c+K_d\)), I a memory that adds an \(s\) on top and raises the order. Then read the poles (step 5) and the final value (step 6) exactly as on the plant. <a href="#wf">Full workflow ↑</a></p></div>
 <p>With \(C=K_p\): \(F=K_pe=-K_px\). Put this in \(m\ddot x+c\dot x+kx=F+d\):</p>
 <div class="box thm"><span class="tag">Result · P control on the mass</span>
 \[\begin{aligned}\ddot x+2\dot x+(4+K_p)x&=d,\\ p&=-1\pm j\sqrt{3+K_p},\\ x_\infty&=\frac{0.12}{4+K_p}\ {\rm m}.\end{aligned}\]
@@ -662,6 +869,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 15 ============ -->
 <section id="s15"><h2><span class="n">15</span><span class="h2t">The root locus</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a></p>
 <p>The left plot in Section 14 traced the P-controlled poles as \(K_p\) varied; that picture has a name.</p>
 <div class="box def"><span class="tag">Definition · root locus</span>
 <p>A <b>root locus</b> is the set of closed-loop pole locations traced as one chosen scalar gain varies (here \(K_p\) from 0 upward).</p></div>
@@ -685,6 +893,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 16 ============ -->
 <section id="s16"><h2><span class="n">16</span><span class="h2t">D control: added damping</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-4">Step 4 · Plug in C(s)</a> <a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a> <a class="wfstep " href="#wf-6">Step 6 · s → 0: where it ends up</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>A D controller pushes back in proportion to how fast the mass is moving: that is what a shock absorber does. So D is an <b>extra, invisible damper</b>. It brakes the mass as it rushes outward, so the first swing is smaller. But once the mass stops moving, a damper does nothing, so D cannot change where the mass finally rests.</p></div></details>
 <p>Derivative action applies a force proportional to the rate of error. With a fixed target \(e=-x\), so \(\dot e=-v\). PD: \(F=K_pe+K_d\dot e=-K_px-K_d\dot x\):</p>
 <div class="box thm"><span class="tag">Result · PD control (\(K_p=8\))</span>
@@ -707,6 +916,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 17 ============ -->
 <section id="s17"><h2><span class="n">17</span><span class="h2t">PI control stores the steady force</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-4">Step 4 · Plug in C(s)</a> <a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a> <a class="wfstep " href="#wf-6">Step 6 · s → 0: where it ends up</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>Back to your hand on the trolley. If it has been off its mark for a while, you lean in a bit more, and a bit more, and you <b>keep</b> leaning. When it is finally back on its mark you are still leaning with exactly the force needed to cancel the shove. That memory is the integral: it stores the steady force that P could only provide by leaving an error.</p></div></details>
 <div class="box def"><span class="tag">Definition · integral action</span>
 <p><b>Integral action</b> accumulates error over time. PI control adds this stored contribution to the proportional force. The PI law (\(K_p=8\), \(K_i=12\)):</p>
@@ -729,6 +939,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 18 ============ -->
 <section id="s18"><h2><span class="n">18</span><span class="h2t">PID control and its characteristic polynomial</span> <span class="mins">~5 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-4">Step 4 · Plug in C(s)</a> <a class="wfstep " href="#wf-5">Step 5 · Poles: how it moves</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>Combine all three: a spring (P), a damper (D) and a memory (I), all made by the actuator. The <b>characteristic polynomial</b> is the one equation whose roots are all the closed-loop poles: everything about stability and the shape of the response is in it.</p></div></details>
 <div class="box thm"><span class="tag">Result · parallel PID and the closed-loop polynomial</span>
 <span class="eqw">\[F(t)=K_pe(t)+K_i\int_0^te(\tau)\,\mathrm d\tau+K_d\dot e(t)\]</span>
@@ -764,6 +975,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 19 ============ -->
 <section id="s19"><h2><span class="n">19</span><span class="h2t">Asymptotic and BIBO stability</span> <span class="mins">~3 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-7">Step 7 · Stability</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>A marble in a bowl: nudge it and it rolls back to the bottom (stable). A marble on an upturned bowl: nudge it and it rolls away (unstable). A marble on a flat table just stays where you nudge it, or keeps rolling (on the boundary). Two questions are asked: does it come back after a nudge, and does a bounded push always give a bounded motion?</p></div></details>
 <div class="box def"><span class="tag">Definitions · two kinds of stability</span>
 <ul class="list">
@@ -784,7 +996,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 20 ============ -->
 <section id="s20"><h2><span class="n">20</span><span class="h2t">The Routh–Hurwitz test</span> <span class="mins">~8 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-7">Step 7 · Stability</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>Solving a cubic exactly is a chore, and you only want a yes/no answer: are all the roots on the safe side? The Routh–Hurwitz test is a short arithmetic table built from the coefficients that answers exactly that, like checking a cheque's total without itemising every purchase.</p></div></details>
+<div class="box wfbox"><span class="tag">Step 7 of the workflow · why test stability</span><p>One pole in the right half-plane grows without limit and makes steps 5, 6 and 8 meaningless, so stability is a pass/fail gate. Routh passes it without solving the cubic and turns it into a limit on the gains: \((c+K_d)(k+K_p)\gt mK_i\). Too much \(K_i\) pushes on stale information, like pushing a swing too late. <a href="#wf">Full workflow ↑</a></p></div>
 <div class="box def"><span class="tag">Definition · Routh–Hurwitz test</span>
 <p>A test that decides from the coefficients alone whether every root of a polynomial lies strictly in the left half-plane, without solving for the roots. Build the <b>Routh array</b>; the number of sign changes down its <b>first column</b> equals the number of roots in the right half-plane.</p></div>
 <div class="box thm"><span class="tag">Result · the cubic \(s^3+a_2s^2+a_1s+a_0\)</span>
@@ -835,7 +1049,9 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 21 ============ -->
 <section id="s21"><h2><span class="n">21</span><span class="h2t">Pole placement: PD and PID by matching coefficients</span> <span class="mins">~6 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-8">Step 8 · Place poles, verify</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>Instead of twiddling knobs and watching, decide first where the poles should be (how fast each mode should die away), write down the polynomial with those roots, and choose the gains so that the actual polynomial is the same one. It is like ordering a suit to measurements rather than trying on suits until one fits.</p></div></details>
+<div class="box wfbox"><span class="tag">Step 8 of the workflow · why place poles, then verify</span><p>Poles <i>are</i> the motion, so choose the motion and work back to the gains: three gains, three coefficients, one answer. Then verify with the actual response, because poles fix only the shape, not the size of the swing or the force it costs (§22). <a href="#wf">Full workflow ↑</a></p></div>
 <div class="box def"><span class="tag">Definition · pole placement</span>
 <p><b>Pole placement</b> chooses controller parameters so that the closed-loop characteristic polynomial has specified roots.</p></div>
 <ol class="steps proc">
@@ -864,6 +1080,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 22 ============ -->
 <section id="s22"><h2><span class="n">22</span><span class="h2t">Verifying the design against the specification</span> <span class="mins">~11 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-8">Step 8 · Place poles, verify</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>A bridge designed on paper is still load-tested before it opens. Here the "load test" is the same 0.12 N push; because the poles are simple real numbers, the response can be worked out exactly by hand and compared with the three numbers in the brief.</p></div></details>
 <div class="box eg"><span class="tag">Worked example · the designed PID under the 0.12 N step</span>
 <ol class="steps proc">
@@ -941,6 +1158,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 23 ============ -->
 <section id="s23"><h2><span class="n">23</span><span class="h2t">Controller zeros versus disturbance-map zeros</span> <span class="mins">~4 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep " href="#wf-6">Step 6 · s → 0: where it ends up</a></p>
 <details class="idea"><summary>What is this?</summary><div><p>"Zero" only means something once you say <b>which</b> transfer function. The controller has its own zeros (they shape how it reacts), and the load-to-position map has different ones (they decide what load signals are blocked). Mixing them up is like confusing a person's height with the height of the house they live in.</p></div></details>
 <div class="box eg"><span class="tag">Worked example · baseline PID</span>
 \[C(s)=\frac{3s^2+8s+12}{s},\]
@@ -962,6 +1180,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 24 ============ -->
 <section id="s24"><h2><span class="n">24</span><span class="h2t">Frequency response and Bode plots</span> <span class="mins">~7 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-7">Step 7 · Stability</a><span class="mins" style="margin-left:4px;border:none">(frequency route)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>Push the mass back and forth sinusoidally. A slow push it simply follows; a very fast push it cannot follow at all (its inertia filters it out); near its natural frequency it may swing more than you push. A frequency response is that "how much gets through, and how late" answer, for every frequency at once. A Bode plot is its graph, drawn on log scales so that a huge range fits on one page.</p></div></details>
 <div class="box def"><span class="tag">Definition · frequency response</span>
 <p>The <b>frequency response</b> of a transfer function is \(G(j\omega)\): the transfer function evaluated at \(s=j\omega\). For a sinusoidal input of angular frequency \(\omega\), a stable LTI system eventually responds with the same frequency, amplitude multiplied by \(|G(j\omega)|\) and shifted by the phase \(\angle G(j\omega)\).</p></div>
@@ -993,6 +1212,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 25 ============ -->
 <section id="s25"><h2><span class="n">25</span><span class="h2t">The Nyquist plot and the Nyquist criterion</span> <span class="mins">~9 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-7">Step 7 · Stability</a><span class="mins" style="margin-left:4px;border:none">(frequency route)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>Walk a dog on a long lead around a lamp post. Whether the lead ends up wrapped round the post depends only on how many times the dog circled it. The Nyquist criterion does the same counting: trace the loop's frequency response as a curve in the complex plane, and count how many times it winds round the "lamp post" \(-1\). Each wrap tells you about an unstable closed-loop pole, without ever solving for the poles.</p></div></details>
 <div class="box def"><span class="tag">Definition · Nyquist plot</span>
 <p>A <b>Nyquist plot</b> traces the complex values of \(L(j\omega)\) (real part across, imaginary part up) as the frequency runs through the negative and positive ranges, \(-\infty\lt\omega\lt\infty\). The negative-frequency half is the mirror image (in the real axis) of the positive half, because \(L(-j\omega)\) is the conjugate of \(L(j\omega)\).</p></div>
@@ -1049,6 +1269,7 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 
 <!-- ============ 26 ============ -->
 <section id="s26"><h2><span class="n">26</span><span class="h2t">Gain and phase margins</span> <span class="mins">~5 min</span></h2>
+<p style="margin:0 0 4px"><a class="wfstep d" href="#wf-7">Step 7 · Stability</a><span class="mins" style="margin-left:4px;border:none">(frequency route)</span></p>
 <details class="idea"><summary>What is this?</summary><div><p>A lorry passing under a bridge: it fits, but by how much? The margins answer "how far is this loop from instability?". The gain margin says how many times stronger the loop could be made before it hits −1; the phase margin says how much extra delay (phase lag) it could take before it hits −1.</p></div></details>
 <div class="box def"><span class="tag">Definitions · margins</span>
 <ul class="list">
@@ -1079,8 +1300,74 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 <p class="cannow"><b>You can now:</b> define gain and phase crossover; compute PM and GM; show the baseline PID has PM ≈ 81.8° and infinite GM; and explain what margins do not guarantee. (Going further) read both margins off a Bode plot.</p>
 </section>
 
+<!-- ============ WFRUN ============ -->
+<section id="wfrun"><h2><span class="n">★</span><span class="h2t">The whole workflow in one run</span> <span class="mins">~10 min</span></h2>
+<p>Here are all eight steps of the <a href="#wf">design workflow</a> on the baseline task, one after another, as you would write them in an exam. Then the same steps on the first-order tank from the lecture boards, and a live calculator that runs every step for any gains you choose.</p>
+
+<div class="box eg"><span class="tag">Worked run · spring–mass–damper, 0.12 N load, target \(x=0\)</span>
+<ol class="proc">
+<li><b>Model.</b> \(\ddot x+2\dot x+4x=F+d\), rest at \(x=0\); \(d=0.12\u{N}\) step.<span class="why">Newton's law is the prediction rule for the plant.</span></li>
+<li><b>Laplace.</b> \((s^2+2s+4)X=F+D\), so \(G=\dfrac{1}{s^2+2s+4}\), \(D=\dfrac{0.12}{s}\).<span class="why">Derivatives become powers of \(s\), so the ODE becomes algebra.</span></li>
+<li><b>Close the loop.</b> \(F=-CX\), so \(X=G(D-CX)\) and \(\dfrac{X}{D}=\dfrac{G}{1+CG}\).<span class="why">The loop is one equation with \(X\) on both sides: collect and divide.</span></li>
+<li><b>Plug in PID.</b> \(\dfrac{X}{D}=\dfrac{s}{s^3+(2+K_d)s^2+(4+K_p)s+K_i}\).<span class="why">\(K_p\) joins the spring, \(K_d\) joins the damper, \(K_i\) adds a memory and an \(s\) on top.</span></li>
+<li><b>Poles.</b> With \((8,12,3)\): \(s^3+5s^2+12s+12=(s+2)(s^2+3s+6)\), poles \(-2\), \(-1.5\pm j1.94\).<span class="why">The roots are the motions the loop makes on its own; all decay here.</span></li>
+<li><b>Final value.</b> \(x(\infty)=0.12\cdot\dfrac{0}{12}=0\).<span class="why">At rest only "spring-like" terms act, and the integral's memory holds the −0.12 N.</span></li>
+<li><b>Stability.</b> \(5\times12=60\gt1\times12\) ✓, all coefficients positive; limit \(K_i\lt60\).<span class="why">One growing mode would make every other result meaningless.</span></li>
+<li><b>Place and verify.</b> Want \(-2,-3,-4\): \(K_d=7\), \(K_p=22\), \(K_i=24\). Then \(X=\dfrac{0.12}{(s+2)(s+3)(s+4)}\), so \(x=0.06\,e^{-2t}(1-e^{-t})^2\): peak 3.75 mm at \(t=\ln 2\), recovery 2.287 s, force 0.1217 N, all within spec ✓.<span class="why">Poles set the shape; only the actual response proves the numbers.</span></li>
+</ol></div>
+
+<div class="box beyond"><span class="tag">From the lecture boards (not in the slides) · the same workflow on the water tank</span>
+<p>The professor first ran the workflow on C1's tank, a <b>first-order</b> plant that <b>tracks a target</b> \(r\) (a new level of 1 m) instead of rejecting a load.</p>
+<ol class="proc">
+<li><b>Model.</b> Tank area × rate of rise = inflow − outflow: \(4\dot h+h=q\) (area × outlet resistance \(=4\) s).</li>
+<li><b>Laplace.</b> \((4s+1)H=Q\), so \(G=\dfrac{1}{4s+1}\). Pole \(-\tfrac14\), time constant \(\tau=4\) s (63.2 % of the change after one \(\tau\), about 98 % after \(4\tau\)).</li>
+<li><b>Close the loop (tracking).</b> \(H=CG(R-H)\), so \(T=\dfrac{H}{R}=\dfrac{CG}{1+CG}\).</li>
+<li><b>Plug in P.</b> \(T=\dfrac{K_p}{4s+1+K_p}\).</li>
+<li><b>Pole.</b> \(s=-\dfrac{1+K_p}{4}\): larger \(K_p\), faster response.</li>
+<li><b>Final value</b> for a unit step: \(T(0)=\dfrac{K_p}{1+K_p}\), so the error is \(\dfrac{1}{1+K_p}\). There is always an offset with P alone.</li>
+<li><b>Stability.</b> First order: stable whenever \(1+K_p\gt0\).</li>
+<li><b>Design.</b> Pick the speed you want (the pole), read off \(K_p\); add I if the offset is not acceptable.</li>
+</ol>
+<p class="word"><b>In words:</b> the steps are the same; only the plant's order and the input that drives the loop changed.</p></div>
+
+<div class="figure"><p class="ttl">Try it · the workflow calculator: choose gains, read every step</p>
+<div class="ctrl">
+<label>\(K_p\) <input type="range" id="wr-kp" min="0" max="60" step="1" value="8"> <b id="wr-kpv"></b></label>
+<label>\(K_i\) <input type="range" id="wr-ki" min="0" max="100" step="1" value="12"> <b id="wr-kiv"></b></label>
+<label>\(K_d\) <input type="range" id="wr-kd" min="0" max="20" step="0.5" value="3"> <b id="wr-kdv"></b></label>
+<label>\(m\) <select id="wr-m"><option value="1">1 kg</option><option value="2">2 kg</option></select></label>
+</div>
+<div class="ctrl"><span>Presets:</span>
+<button type="button" data-wr="0,0,0,1">no control</button><button type="button" data-wr="8,0,0,1">P</button><button type="button" data-wr="8,0,3,1">PD</button><button type="button" data-wr="8,12,0,1">PI</button><button type="button" data-wr="8,12,3,1">PID baseline</button><button type="button" data-wr="22,24,7,1">PID designed</button><button type="button" data-wr="8,60,3,1">K<sub>i</sub> = 60</button><button type="button" data-wr="8,90,3,1">K<sub>i</sub> = 90</button><button type="button" data-wr="48,48,16,2">m = 2 design</button></div>
+<div class="pair"><div><canvas class="plot" id="cv-wr" style="height:230px"></canvas></div><div><canvas class="plot" id="cv-wr-p" style="height:230px"></canvas></div></div>
+<div class="readout" id="wr-out"></div>
+<p class="cap">Left: displacement after the 0.12 N step (grey dashed: the uncontrolled curve; green band: ±0.5 mm). Right: the closed-loop poles. The read-out runs steps 4–8 for the gains you set.</p></div>
+
+<div class="box ready"><span class="tag">Exam template · any "design / analyse this controller" question</span>
+<ol class="list">
+<li>Free-body diagram → motion equation; state the initial state.</li>
+<li>Transform (zero initial state) → \(G(s)\); transform the input (step \(\to a/s\)).</li>
+<li>Loop equations → \(X/D=G/(1+CG)\) (or \(X/R=CG/(1+CG)\) for tracking).</li>
+<li>Substitute \(C\), clear fractions, write the characteristic polynomial.</li>
+<li>Roots → poles → decay rate, oscillation, \(\omega_n\), \(\zeta\).</li>
+<li>Stability (Routh): do this <b>before</b> the final value, especially when the order is 3.</li>
+<li>\(\lim_{s\to0}sX(s)\) → final value / offset.</li>
+<li>Design: choose poles, match coefficients; verify peak, settling, force.</li>
+</ol>
+<p class="word">Steps 6 and 7 are swapped here on purpose: in an exam, check stability first, so you never quote a final value for a loop that does not settle.</p></div>
+</section>
+
 <!-- ============ 27 ============ -->
 <section id="s27"><h2><span class="n">27</span><span class="h2t">Summary</span></h2>
+<div class="box wfbox"><span class="tag">The workflow in eight lines</span><ol class="list">
+<li><b>Model:</b> \(m\ddot x+c\dot x+kx=F+d\), from rest. <i>Predict before you push.</i></li>
+<li><b>Laplace:</b> \(G=1/(ms^2+cs+k)\). <i>Derivatives become \(s\); the ODE becomes algebra.</i></li>
+<li><b>Close the loop:</b> \(G_d=G/(1+CG)\). <i>One equation with \(X\) on both sides.</i></li>
+<li><b>Plug in C:</b> P = spring, D = damper, I = memory (order 3, \(s\) on top).</li>
+<li><b>Poles</b> (denominator \(=0\)): <i>how it moves</i>: decay rate and wiggle.</li>
+<li><b>\(s\to0\)</b>: <i>where it ends up</i>: \(0.12\,G_d(0)\).</li>
+<li><b>Routh:</b> \((c+K_d)(k+K_p)\gt mK_i\). <i>No growing mode, or nothing else counts.</i></li>
+<li><b>Place and verify:</b> match \((s+2)(s+3)(s+4)\) → \(22,24,7\); check 3.75 mm, 2.287 s, 0.1217 N.</li></ol></div>
 <div class="scroll"><table>
 <tr><th>Idea</th><th>Key result</th><th>In words</th></tr>
 <tr><td>Plant model</td><td>\(m\ddot x+c\dot x+kx=F+d\)</td><td>Newton's law on the free-body diagram; 2 states \(x,v\)</td></tr>
@@ -1106,6 +1393,12 @@ details.box.onepage[open]>summary{margin-bottom:6px}</style>
 <!-- ============ 28 ============ -->
 <section id="s28"><h2><span class="n">28</span><span class="h2t">Common mistakes</span></h2>
 <div class="mistake">
+<span class="x">✗</span><span>Thinking the division in \(G/(1+CG)\) means "divide by a block to reverse it".</span>
+<span class="ok">✓</span><span>It comes from solving the loop equation: collect the \(X\) terms, \(X(1+CG)=GD\), then divide (step 3).</span>
+<span class="x">✗</span><span>Judging the offset from the poles, or the bounce from \(s\to0\).</span>
+<span class="ok">✓</span><span>Poles (step 5) = how it moves; \(s\to0\) (step 6) = where it stops. PD changes the first, not the second.</span>
+<span class="x">✗</span><span>Stopping after pole placement.</span>
+<span class="ok">✓</span><span>Poles fix the shape only: always verify peak, recovery and force against the specification (step 8).</span>
 <span class="x">✗</span><span>Using the final-value theorem without checking that \(sX(s)\) is stable.</span>
 <span class="ok">✓</span><span>Check the poles of \(sX\) first: with \(c=0\) or \(K_i\ge60\) the "final value" does not exist.</span>
 <span class="x">✗</span><span>Expecting P or D to remove the offset under a constant load.</span>
@@ -1815,5 +2108,47 @@ document.querySelectorAll('.why').forEach(function(w){w.classList.add('shut');
 <script src="/ach.js" defer></script><script data-goatcounter="https://danielf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <!--sym-data--><script>window.SYMS={"secs": {"s0": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["\\omega_n", "natural frequency of the closed loop"], ["\\sigma", "decay rate \\(\\zeta\\omega_n\\) (real part of the poles)"], ["j", "\\(\\sqrt{-1}\\)"]], "s1": [], "s2": [], "s3": [], "s4": [["s", "Laplace variable: turns derivatives into multiplication"], ["\\sigma", "decay rate \\(\\zeta\\omega_n\\) (real part of the poles)"], ["j", "\\(\\sqrt{-1}\\)"]], "s5": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"], ["\\sigma", "decay rate \\(\\zeta\\omega_n\\) (real part of the poles)"], ["j", "\\(\\sqrt{-1}\\)"]], "s6": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"]], "s7": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"]], "s8": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["j", "\\(\\sqrt{-1}\\)"]], "s9": [["s", "Laplace variable: turns derivatives into multiplication"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["\\omega_n", "natural frequency of the closed loop"], ["\\omega_d", "damped frequency \\(\\omega_n\\sqrt{1-\\zeta^2}\\)"], ["j", "\\(\\sqrt{-1}\\)"], ["M_p,\\ t_r,\\ t_s", "overshoot, rise time, settling time"]], "s10": [["e_{ss}", "steady-state error"]], "s11": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"]], "s12": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["R,\\ Y,\\ E", "reference (target), output, and error \\(E=R-Y\\)"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["e_{ss}", "steady-state error"], ["K_v", "velocity error constant \\(=\\lim_{s\\to0}sL(s)\\)"], ["j", "\\(\\sqrt{-1}\\)"]], "s13": [["s", "Laplace variable: turns derivatives into multiplication"], ["D(s),\\ D_c(s)", "controller transfer function"], ["R,\\ Y,\\ E", "reference (target), output, and error \\(E=R-Y\\)"]], "s14": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["\\omega_n", "natural frequency of the closed loop"], ["\\sigma", "decay rate \\(\\zeta\\omega_n\\) (real part of the poles)"], ["j", "\\(\\sqrt{-1}\\)"], ["M_p,\\ t_r,\\ t_s", "overshoot, rise time, settling time"]], "s15": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["K", "loop gain (the knob being turned)"], ["\\sigma", "decay rate \\(\\zeta\\omega_n\\) (real part of the poles)"], ["j", "\\(\\sqrt{-1}\\)"]], "s16": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["j", "\\(\\sqrt{-1}\\)"]], "s17": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s18": [["s", "Laplace variable: turns derivatives into multiplication"], ["D(s),\\ D_c(s)", "controller transfer function"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s19": [["j", "\\(\\sqrt{-1}\\)"]], "s20": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s21": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"]], "s22": [["s", "Laplace variable: turns derivatives into multiplication"], ["D(s),\\ D_c(s)", "controller transfer function"], ["R,\\ Y,\\ E", "reference (target), output, and error \\(E=R-Y\\)"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"]], "s23": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s24": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"], ["L(s)", "loop transfer function \\(=D_cGH\\)"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s25": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["K", "loop gain (the knob being turned)"], ["j", "\\(\\sqrt{-1}\\)"]], "s26": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s27": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["\\omega_n", "natural frequency of the closed loop"], ["\\omega_d", "damped frequency \\(\\omega_n\\sqrt{1-\\zeta^2}\\)"], ["j", "\\(\\sqrt{-1}\\)"]], "s28": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"]], "s29": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s30": [["s", "Laplace variable: turns derivatives into multiplication"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["j", "\\(\\sqrt{-1}\\)"]], "s31": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"], ["H(s)", "feedback (sensor) transfer function"], ["L(s)", "loop transfer function \\(=D_cGH\\)"], ["R,\\ Y,\\ E", "reference (target), output, and error \\(E=R-Y\\)"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["K", "loop gain (the knob being turned)"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["\\omega_n", "natural frequency of the closed loop"], ["e_{ss}", "steady-state error"], ["K_v", "velocity error constant \\(=\\lim_{s\\to0}sL(s)\\)"], ["j", "\\(\\sqrt{-1}\\)"], ["M_p,\\ t_r,\\ t_s", "overshoot, rise time, settling time"]]}, "all": [["s", "Laplace variable: turns derivatives into multiplication"], ["G(s)", "plant transfer function (output ÷ input)"], ["D(s),\\ D_c(s)", "controller transfer function"], ["K_p,\\ K_i,\\ K_d", "proportional, integral and derivative gains"], ["\\zeta", "damping ratio: 0 no damping, 1 critical"], ["\\omega_n", "natural frequency of the closed loop"], ["\\sigma", "decay rate \\(\\zeta\\omega_n\\) (real part of the poles)"], ["j", "\\(\\sqrt{-1}\\)"], ["\\omega_d", "damped frequency \\(\\omega_n\\sqrt{1-\\zeta^2}\\)"], ["M_p,\\ t_r,\\ t_s", "overshoot, rise time, settling time"], ["e_{ss}", "steady-state error"], ["R,\\ Y,\\ E", "reference (target), output, and error \\(E=R-Y\\)"], ["K_v", "velocity error constant \\(=\\lim_{s\\to0}sL(s)\\)"], ["K", "loop gain (the knob being turned)"], ["L(s)", "loop transfer function \\(=D_cGH\\)"], ["H(s)", "feedback (sensor) transfer function"]]};</script><script src="sym.js" defer></script><!--/sym-data-->
 <!--recall--><script src="recall-data.js" defer></script><script src="recall.js" defer></script><!--/recall-->
+<script>
+/* ---------- ★ workflow calculator ---------- */
+(function(){
+  const U0=sim({T:10});
+  const kp=$('wr-kp'),ki=$('wr-ki'),kd=$('wr-kd'),ms=$('wr-m');
+  const pf=p=>fmt(p[0],3)+(p[1]?(p[1]>0?' + ':' − ')+'j'+fmt(Math.abs(p[1]),3):'');
+  function run(){
+    const Kp=+kp.value,Ki=+ki.value,Kd=+kd.value,m=+ms.value,c=2,k=4;
+    $('wr-kpv').textContent=Kp;$('wr-kiv').textContent=Ki;$('wr-kdv').textContent=Kd;
+    const a2=c+Kd,a1=k+Kp,a0=Ki;
+    const poly=Ki>0?[m,a2,a1,a0]:[m,a2,a1];
+    const r=roots(poly);
+    const stable=Ki>0?(m>0&&a2>0&&a1>0&&a0>0&&a2*a1>m*a0):(a2>0&&a1>0);
+    const marginal=Ki>0&&Math.abs(a2*a1-m*a0)<1e-9;
+    const R=sim({m,Kp,Ki,Kd,T:10});
+    let Fpk=0;R.F.forEach(v=>{if(Math.abs(v)>Fpk)Fpk=Math.abs(v);});
+    const ymax=Math.max(40,Math.min(80,Math.ceil(R.peak/10)*10+5));
+    plot($('cv-wr'),{xmin:0,xmax:10,ymin:-ymax/4,ymax,xstep:2,ystep:10,xlabel:'t / s',ylabel:'x / mm',pl:34,
+      fills:[{from:0,to:10,f:()=>0.5,color:css('--c3'),alpha:.25},{from:0,to:10,f:()=>-0.5,color:css('--c3'),alpha:.25}],
+      curves:[{f:U0.fx,color:css('--axis'),width:1.2,dash:[4,4]},{f:R.fx,color:css('--accent'),width:2.6}]});
+    const lim=Math.max(5,Math.ceil(Math.max(...r.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))+0.5));
+    plot($('cv-wr-p'),{xmin:-lim,xmax:Math.max(1,lim/4),ymin:-lim,ymax:lim,xstep:Math.ceil(lim/4),ystep:Math.ceil(lim/4),xlabel:'σ',ylabel:'jω',pl:30,
+      fills:[{from:0,to:lim,f:()=>lim,color:css('--warn'),alpha:.08},{from:0,to:lim,f:()=>-lim,color:css('--warn'),alpha:.08}],
+      curves:[],pts:r.map(p=>({x:p[0],y:p[1],color:p[0]>1e-6?css('--warn'):css('--accent')}))});
+    const den=Ki>0?`${m===1?"":fmt(m,0)}s³ + ${fmt(a2,2)}s² + ${fmt(a1,2)}s + ${fmt(a0,2)}`:`${m===1?"":fmt(m,0)}s² + ${fmt(a2,2)}s + ${fmt(a1,2)}`;
+    const num=Ki>0?'s':'1';
+    const fin=!stable?'not defined (loop does not settle)':Ki>0?'<b>0 mm</b> (s on top → G<sub>d</sub>(0) = 0)':`<b>${fmt(120/a1,2)} mm</b> = 0.12/(${fmt(a1,2)})`;
+    const routh=Ki>0?`(c+K<sub>d</sub>)(k+K<sub>p</sub>) = ${fmt(a2*a1,2)} vs mK<sub>i</sub> = ${fmt(m*a0,2)} → <b>${marginal?'marginal (on the boundary)':stable?'stable ✓':'UNSTABLE ✗'}</b>`:
+      `second order: stable if both coefficients > 0 → <b>${stable?'stable ✓':'UNSTABLE ✗'}</b>`;
+    const ok=(b)=>b?'✓':'✗';
+    const verify=stable&&!marginal?`peak <b>${fmt(R.peak,2)} mm</b> ${ok(R.peak<5)} · recovery into ±0.5 mm <b>${R.rec>=9.99?'never':fmt(R.rec,2)+' s'}</b> ${ok(R.rec<2.5)} · peak force <b>${fmt(Fpk,4)} N</b> ${ok(Fpk<0.15)}`:'no point verifying: fix stability first';
+    $('wr-out').innerHTML=`<b>Step 4</b> X/D = ${num} / (${den})<br>`+
+      `<b>Step 5</b> poles ${r.map(pf).join(', ')}<br>`+
+      `<b>Step 6</b> final value ${fin}<br>`+
+      `<b>Step 7</b> ${routh}<br>`+
+      `<b>Step 8</b> ${verify}`;
+  }
+  [kp,ki,kd].forEach(e=>e.addEventListener('input',run));ms.addEventListener('change',run);
+  document.querySelectorAll('[data-wr]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.wr.split(',');kp.value=v[0];ki.value=v[1];kd.value=v[2];ms.value=v[3];run();}));
+  redraws.push(run);run();
+})();
+</script>
 <script>document.addEventListener('toggle',e=>{if(e.target.open)e.target.querySelectorAll('svg.fbd').forEach(s=>s._fit&&s._fit());},true);</script>
 </body></html>
