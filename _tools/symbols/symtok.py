@@ -17,6 +17,7 @@ def tokens(tex):
     tex = tex.replace('\\\\', ' ')
     tex = re.sub(r'_\s*\{([^{}]*?)\\(?:text|textrm|mathrm)\s*\{([^{}]*)\}([^{}]*)\}', r'_{\1\2\3}', tex)
     tex = re.sub(r'\\(int|iint|oint|sum|prod)\s*_\s*\\text\s*\{[^{}]*\}', r'\\\1', tex)
+    tex = re.sub(r'\\(int|iint|iiint|oint|sum|prod)\s*_\s*\{\s*(?:\\text\s*\{)?[A-Za-z][A-Za-z ]{2,}\}?\s*\}', r'\\\1', tex)
     t = re.sub(r'\\mathrm\s*\{\s*d\s*\}|\\mathrm\s*d(?![A-Za-z]{2})|\\(?:,|;|!)\s*d(?=\s*\\?[A-Za-z])', ' ', tex)
     t = re.sub(r'_\s*\\(perp|parallel|max|min|infty|circ|ast|star|text\s*\{[^{}]*\})', lambda m: '_{' + re.sub(r'^text\s*\{|\}$', '', m.group(1)) + '}', t)
     t = re.sub(r'_\s*\{\s*\\(?:rm|mathrm|text|textrm)\s*\{?([^{}]*)\}?\s*\}', r'_{\1}', t)

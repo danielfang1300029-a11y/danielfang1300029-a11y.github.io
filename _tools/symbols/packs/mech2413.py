@@ -26,7 +26,9 @@ def _trx(tok):
     return bb + (r'\}?' if ' ' in b else '') + tail
 def S(tex, meaning, toks=None, n=None, g=None):
     """entry from a list of symbols (space-separated tokens joined by ' | '); n = note sections, g = guide sections"""
-    toks = toks or tex
+    if toks is None:
+        parts = [x.strip() for x in re.split(r',\s*(?:\\\s)?', tex) if x.strip()]
+        toks = ' | '.join(x for x in parts if x not in ('\\dots', '\\ldots'))
     rx = '|'.join(_trx(t.strip()) for t in toks.split(' | '))
     return (tex, meaning, rx, 'm', n, g)
 
