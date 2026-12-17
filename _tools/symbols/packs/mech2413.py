@@ -848,3 +848,5 @@ D['S2'] += [S('V_{AB},\\ V_{BC},\\dots', 'shear force in segment \\(AB\\), \\(BC
 D['S4'] += [S('A_4', 'area of piece 4')]
 D['PREV'] += [S('N_A', 'teeth on the annulus', g=['D2-4'])]
 D['D3'] += [S('L', 'lift from the rotor', n=['s8'], g=[])]
+D['D3'] += [S('\\Delta v_{1\\ stage},\\ \\Delta v_{2\\ stages}', 'total speed gain with one stage / with two stages', '\\Delta v_{1 stage} | \\Delta v_{2 stages}')]
+D['PREV'] += [S('|a|_{40\\ km}', 'deceleration at 40 km altitude', 'a_{40 km}', g=RN)]

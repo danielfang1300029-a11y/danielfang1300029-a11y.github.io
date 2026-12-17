@@ -15,6 +15,7 @@ TOK = re.compile(r'(' + MOD + r'*)(' + BASE + r')(\s*\})?((?:\s*\'|\^\{?\\prime\
 
 def tokens(tex):
     tex = tex.replace('\\\\', ' ')
+    tex = re.sub(r'_\s*\{([^{}]*?)\\(?:text|textrm|mathrm)\s*\{([^{}]*)\}([^{}]*)\}', r'_{\1\2\3}', tex)
     tex = re.sub(r'\\(int|iint|oint|sum|prod)\s*_\s*\\text\s*\{[^{}]*\}', r'\\\1', tex)
     t = re.sub(r'\\mathrm\s*\{\s*d\s*\}|\\mathrm\s*d(?![A-Za-z]{2})|\\(?:,|;|!)\s*d(?=\s*\\?[A-Za-z])', ' ', tex)
     t = re.sub(r'_\s*\\(perp|parallel|max|min|infty|circ|ast|star|text\s*\{[^{}]*\})', lambda m: '_{' + re.sub(r'^text\s*\{|\}$', '', m.group(1)) + '}', t)
@@ -29,6 +30,7 @@ def tokens(tex):
     t = re.sub(r'\^\s*(?:\{[^{}]*\}|\\circ|[A-Za-z0-9*])(?=\s*_)', '', t)
     t = re.sub(r'\^\s*\{?\s*\\circ\s*\}?', '', t)
     t = re.sub(r'\\mu\s*\\text\s*\{\s*m\s*\}', ' ', t)
+    t = re.sub(r'\\mathrm\s*[A-Za-z](?![A-Za-z])', ' ', t)
     t = re.sub(r'\\pi(?![A-Za-z])', ' ', t)
     t = re.sub(r'\|([^|]{1,24})\|_', r'\1_', t)
     t = re.sub(r'(?<=[)\]}])_\s*(?:\{[^{}]*\}|[A-Za-z0-9])', ' ', t)
